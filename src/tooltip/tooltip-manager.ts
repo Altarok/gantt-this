@@ -102,6 +102,8 @@ export default class TooltipManager implements HoverParent {
     const eventSvg: SVGSVGElement | null = target.closest('svg')
     if (!eventSvg) return
 
+    this.chartView.clearHoverLayer()
+
     this.verticalLineRenderer.render(target, ganttItem, eventSvg)
     this.eventHighlightRenderer.render(target, ganttItem, eventSvg)
   }
@@ -139,6 +141,7 @@ export default class TooltipManager implements HoverParent {
     // debug.info(`hideTooltip >> ${_msg}`)
     if (this.lastHoverTarget) delete this.lastHoverTarget.dataset.hasPopover
     this.verticalLineRenderer.destroy()
+    // this.eventHighlightRenderer.destroy()
     this.chartView.clearHoverLayer() // hide highlights
     return null
   }
