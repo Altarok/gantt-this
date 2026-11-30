@@ -1,5 +1,5 @@
 import {TFile} from 'obsidian'
-import {GanttItem} from '../types/event-types'
+import {GanttItem, NO_GROUP} from '../types/event-types'
 import {EventFileReader} from './event-file-reader'
 import {getFilteredFiles} from './file-collector'
 import {ChartContext} from '../model/chart-context'
@@ -37,7 +37,7 @@ export class ChartDataLoader {
 
         for (const group of queryResults) {
           fileCount += group.files.length
-          const groupName = group.groupName ?? '--no group--'
+          const groupName = group.groupName ?? NO_GROUP
           const tempEvents = await eventReader.parseFiles(group.files)
           for (const event of tempEvents) {
             event.group = groupName
