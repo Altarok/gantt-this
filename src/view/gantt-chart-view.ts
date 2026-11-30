@@ -250,8 +250,7 @@ export class GanttChartView {
    */
   drawVerticalGridlineBehindEvents(xPos: number, y2: number): void {
     this.gridLayer.createSvg('line', {
-      cls: Css.axis.gridline,
-      attr: {x1: xPos, y1: 0, x2: xPos, y2}
+      cls: Css.axis.gridline, attr: {x1: xPos, y1: 0, x2: xPos, y2}
     })
   }
 

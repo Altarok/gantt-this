@@ -335,7 +335,6 @@ export class GanttRenderEngine {
     })
   }
 
-
   private drawTimeSpan(xStart: number,
                        xEnd: number,
                        displayType: GanttItemDisplayTypeTimespans,
@@ -483,7 +482,7 @@ export class GanttRenderEngine {
 
       let tickStep = this.viewModel.stepDays
 
-      const loopStartDay = Math.max(absoluteStartDay, Math.floor(effectiveStartDay / tickStep) * tickStep - tickStep)
+      const loopStartDay = Math.max(absoluteStartDay, Math.floor(effectiveStartDay / tickStep) * tickStep - tickStep) + 1
       const loopEndDay = Math.min(absoluteEndDay, Math.ceil(effectiveEndDay / tickStep) * tickStep + tickStep)
 
       for (let currDays = loopStartDay; currDays <= loopEndDay; currDays += tickStep) {
