@@ -67,7 +67,7 @@ export class EventFileReader {
       if (err instanceof GanttError) this.chartCtx.addErr(err)
     }
 
-    findPredecessorsAndSuccessors(items, this.propertyReader)
+    findPredecessorsAndSuccessors(this.chartCtx.plugin.app, items, this.propertyReader)
 
     return items
   }
