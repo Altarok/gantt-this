@@ -3,6 +3,9 @@ import {GanttItemDisplayType, isTimespan, isTimestamp, NO_GROUP} from '../types/
 import {BasesContext} from '../model/bases-context'
 import {SettingsContext} from '../model/settings-context'
 
+/*
+ * TODO use this more often!
+ */
 function stripObsidianLinkBrackets(input?: string): string | undefined {
   if (!input) return input
   if (input.startsWith('[[') && input.endsWith(']]'))
@@ -55,7 +58,6 @@ export class EventPropertyReader {
       ?? this.basesCtx?.readPropertyValue(file, key)
       ?? undefined
   }
-
 
   /*
    * Default key: 'gantt-calendar-definition'
