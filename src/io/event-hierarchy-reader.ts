@@ -68,7 +68,7 @@ function stripObsidianLinkBrackets(input: string): string {
  * @param rawLink
  * @param sourcePath
  * @param itemsByFilePath
- * @returns matching events
+ * @returns Matching `GanttItem` entries for the resolved target file, or `undefined` if unresolved or unmapped.
  */
 function resolveLinkedItems(app: App,
                             rawLink: string,
