@@ -88,8 +88,8 @@ export class EventHighlightRenderer extends TooltipRendererHelper {
 
     let shape: SVGElement | null
 
-    const centreX = x + width / 2
-    const centreY = y + height / 2
+    const centerX = x + width / 2
+    const centerY = y + height / 2
 
     if (ganttItem.displayType === 'bar' || ganttItem.displayType === 'box') {
       shape = createSvg('rect', cssClass, {
@@ -98,10 +98,10 @@ export class EventHighlightRenderer extends TooltipRendererHelper {
       })
     } else if (ganttItem.displayType === 'point') {
       shape = createSvg('circle', cssClass, {
-        cx: String(centreX), cy: String(centreY), r: String(width / 2 + 3), stroke: this.overlayColor
+        cx: String(centerX), cy: String(centerY), r: String(width / 2 + 3), stroke: this.overlayColor
       })
     } else {
-      const points = this.calculatePolygonPointsForOverlay(centreX, centreY, ganttItem.displayType)
+      const points = this.calculatePolygonPointsForOverlay(centerX, centerY, ganttItem.displayType)
       shape = createSvg('polygon', cssClass, {points, stroke: this.overlayColor})
     }
 

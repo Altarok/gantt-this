@@ -73,8 +73,11 @@ export class SvgDrawerUtil {
   private addIconIfPresent(d: GanttItem,
                            x: number, y: number,
                            container: SVGElement): boolean {
-    if (!d.displayIcon || this.eventManager?.isDragging) return false
+    if (!d.svgIconID || this.eventManager?.isDragging) return false
 
+    /*
+     * todo clean remove
+     */
     // const foreignObj = createSvg('foreignObject',
     //   Css.preventUserInteraction, {x, y, width: this.iconSize, height: this.iconSize}
     // )
@@ -86,9 +89,8 @@ export class SvgDrawerUtil {
     // // }
     // container.appendChild(foreignObj)
 
-    const iconSvg = this.getCachedIconTemplate(d.displayIcon)
+    const iconSvg = this.getCachedIconTemplate(d.svgIconID)
     if (!iconSvg) return false
-
 
     const iconClone = iconSvg.cloneNode(true) as SVGSVGElement
     iconClone.setAttribute('class', `${Css.item.iconContainer} ${Css.preventUserInteraction}`)
@@ -96,7 +98,7 @@ export class SvgDrawerUtil {
     iconClone.setAttribute('y', String(y))
     iconClone.setAttribute('width', String(this.iconSize))
     iconClone.setAttribute('height', String(this.iconSize))
-    iconClone.style.color = d.displayIconColor ?? 'currentColor'
+    iconClone.style.color = d.svgIconColor ?? 'currentColor'
     container.appendChild(iconClone)
 
     return true
@@ -448,7 +450,7 @@ export class SvgDrawerUtil {
   }
 
   private getEventLayer(d: GanttItem) {
-    return this.view.getLayerForEvent(d.isRecurringInstance ?? false)
+    return this.view.getLayerForEvent(d.isRecurringInstance)
   }
 }
 

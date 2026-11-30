@@ -92,8 +92,8 @@ export class GanttRenderEngine {
     const endValues: number[] = []
 
     this.rawData.forEach((item) => {
-      startValues.push(item.startDays)
-      endValues.push(Math.max(item.startDays, item.endDays))
+      startValues.push(item.startDay)
+      endValues.push(Math.max(item.startDay, item.endDay))
     })
 
     const lowerBound = Math.min(...startValues)
@@ -126,8 +126,8 @@ export class GanttRenderEngine {
       }
       this.drawnData.forEach(item => {
         const gName = item.group || this.settings.defaultGroup
-        if (!groupedMap.has(gName)) groupedMap.set(gName, [])
-        groupedMap.get(gName)?.push(item)
+        if (!groupedMap.has(gName)) groupedMap.set(gName, [item])
+        else groupedMap.get(gName)?.push(item)
       })
 
       groupedMap.forEach((items, groupName) => {
@@ -272,16 +272,23 @@ export class GanttRenderEngine {
     })
   }
 
+  /**
+   * Groups a swimlane group's items by lane index and sorts each lane's items
+   * by their horizontal start position.
+   *
+   * @param group - The timeline group containing items to organize into lanes.
+   * @returns A map from zero-based lane index to items sorted by start X coordinate.
+   */
   private mapLaneItems(group: GanttGroup): Map<number, GanttItem[]> {
     const laneItemsMap = new Map<number, GanttItem[]>()
     group.items.forEach(item => {
       const lane = item.lane ?? 0
-      if (!laneItemsMap.has(lane)) laneItemsMap.set(lane, [])
-      laneItemsMap.get(lane)?.push(item)
+      if (!laneItemsMap.has(lane)) laneItemsMap.set(lane, [item])
+      else laneItemsMap.get(lane)?.push(item)
     })
-    laneItemsMap.forEach(items => {
-      items.sort((a, b) => this.getXPosition(a.startDays) - this.getXPosition(b.startDays))
-    })
+    laneItemsMap.forEach(items =>
+      items.sort((a, b) => this.getXPosition(a.startDayWithTimeOfDay) - this.getXPosition(b.startDayWithTimeOfDay))
+    )
     return laneItemsMap
   }
 
@@ -292,8 +299,6 @@ export class GanttRenderEngine {
     const totalChartHeight = this.calculateTotalChartHeight()
 
     const headerHeight = this.viewModel.getGroupHeaderHeight
-
-    const isMoveEventsByTimeOfDay: boolean = this.settings.moveEventsByTimeOfDay
 
     this.groups.forEach(group => {
       const groupContentHeight = (group.lanes ?? 1) * this.viewModel.eventRowHeight
@@ -307,17 +312,11 @@ export class GanttRenderEngine {
         const laneY = groupYStart + (lane ?? 0) * this.viewModel.eventRowHeight
         const displayType: GanttItemDisplayType = d.displayType
 
-        const x1 = isMoveEventsByTimeOfDay
-          ? this.getXPosition(d.startDayWithTimeOfDay)
-          : this.getXPosition(d.startDays)
+        const x1 = this.getStartXPosition(d)
 
         if (isTimespan(displayType)) {
 
-          const x2 = isMoveEventsByTimeOfDay
-            ? this.getXPosition(d.endDayWithTimeOfDay)
-            : this.getXPosition(d.endDays)
-
-
+          const x2 = this.getEndXPosition(d)
           return this.drawTimeSpan(x1, Math.max(x1, x2), displayType, d, laneY, firstYValue, group, totalChartHeight, totalGroupHeight)
 
         } else if (isTimestamp(displayType)) {
@@ -326,12 +325,12 @@ export class GanttRenderEngine {
           const currentLaneItems = laneItemsMap.get(d.lane ?? 0) ?? []
           const currentIndex = currentLaneItems.indexOf(d)
           const nextItem = currentIndex !== -1 ? currentLaneItems[currentIndex + 1] : undefined
-          const nextX = nextItem ? this.getXPosition(nextItem.startDays) : this.currRenderWidth
+          const nextX = nextItem ? this.getStartXPosition(nextItem) : this.currRenderWidth
           const availableWidth = Math.max(0, nextX - x1 - 10) // 10px padding buffer
           return this.drawTimeStamp(x1, displayType, d, laneY, firstYValue, group, totalChartHeight, totalGroupHeight, availableWidth)
         }
 
-      }) // end loop group.items.forEach(GanttItem)
+      })
     })
   }
 
@@ -661,6 +660,14 @@ export class GanttRenderEngine {
     const renderWidth = this.currRenderWidth
     const percentage = (days - this.viewModel.minDays) / (this.viewModel.totalDaysSpan)
     return (percentage * renderWidth * this.viewModel.zoomFactor) + this.viewModel.panTranslateX
+  }
+
+  getStartXPosition(event: GanttItem): number {
+    return this.settings.moveEventsByTimeOfDay ? this.getXPosition(event.startDayWithTimeOfDay) : this.getXPosition(event.startDay)
+  }
+
+  getEndXPosition(event: GanttItem): number {
+    return this.settings.moveEventsByTimeOfDay ? this.getXPosition(event.endDayWithTimeOfDay) : this.getXPosition(event.endDay)
   }
 
   filterActiveEventData(): GanttItem[] {

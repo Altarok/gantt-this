@@ -295,8 +295,8 @@ export class GanttChartView {
     return this.chartEventContainer
   }
 
-  getLayerForEvent(isRecurringInstance: boolean): SVGElement {
-    return isRecurringInstance ? this.repeaterEventLayer : this.eventLayer
+  getLayerForEvent(isRepeaterEvent: boolean): SVGElement {
+    return isRepeaterEvent ? this.repeaterEventLayer : this.eventLayer
   }
 
   findSvgElementById<T extends SVGElement = SVGElement>(id: string): T | null {

@@ -1,90 +1,117 @@
 import {FrontMatterCache, TFile} from 'obsidian'
-import {EventId, GanttItem, GanttItemDisplayType, NO_GROUP, RepeatRule, TimeOfDayParsed} from '../types/event-types'
+import {
+  EventId,
+  GanttItem,
+  GanttItemDisplayType,
+  NO_GROUP,
+  ParsedDate,
+  RepeatRule,
+  TimeOfDayParsed
+} from '../types/event-types'
 
 export class GanttItemImpl implements GanttItem {
   predecessors: EventId[] = []
   successors: EventId[] = []
 
-  repeatRule: RepeatRule | undefined
+  /* stuff for repetition: */
   isRecurringInstance = false
+  repeatRule: RepeatRule | undefined
   parentEventId: string | undefined = undefined
+
   lane: number | undefined = undefined
-  private readonly isEndDateAfterStartDate: boolean
+  /**
+   * If a user groups events not by their default `gantt-group` property, this field will overwrite the default group.
+   */
+  private overwriteGroup: string | undefined = undefined
 
   constructor(readonly id: string,
+              readonly isTimeSpan: boolean,
               readonly name: string,
-              // readonly startDate: ParsedDate,
-              // readonly endDate: ParsedDate,
-              readonly startDateDisplayRaw: string,
-              readonly endDateDisplayRaw: string, /* TODO unused */
-              readonly startDays: number,
-              readonly endDays: number,
-              readonly startTimeOfDay: TimeOfDayParsed,
-              readonly endTimeOfDay: TimeOfDayParsed,
-              private groupValue: string,
+              readonly startDate: ParsedDate,
+              readonly endDate: ParsedDate,
+              private readonly groupValue: string,
               readonly displayType: GanttItemDisplayType,
-              readonly displayIcon: string | undefined,
-              readonly displayIconColor: string,
+              private readonly displayIcon: string | undefined,
+              private readonly displayIconColor: string,
               readonly calendarId: string,
               readonly color: string | undefined,
               readonly link: string | undefined,
               readonly frontMatter: FrontMatterCache,
               readonly file: TFile) {
-    this.isEndDateAfterStartDate = this.endDay >= this.startDay
-      && this.endDayWithTimeOfDay > this.startDayWithTimeOfDay
   }
 
   get startDateDisplay(): string {
-    return this.startDateDisplayRaw.trim()
+    return this.startDate.display.trim()
   }
 
   get isNotInAGroup(): boolean {
-    return this.groupValue === NO_GROUP
+    return this.group === NO_GROUP
   }
 
   get group(): string {
-    return this.groupValue
+    return this.overwriteGroup ?? this.groupValue
   }
 
+  /**
+   * Called when grouping with Bases.
+   * @param val overwrite value for group
+   */
   set group(val: string) {
-    this.groupValue = val
-  }
-
-  get isTimeSpan(): boolean {
-    return this.isEndDateAfterStartDate
+    this.overwriteGroup = val
   }
 
   get startDay(): number {
-    return this.startDays
+    return this.startDate.days
   }
 
   get endDay(): number {
-    return this.endDays
+    return this.endDate.days
+  }
+
+  get duration(): number {
+    return this.isTimeSpan ? (this.endDay - this.startDay) : 0
   }
 
   get startDayWithTimeOfDay(): number {
-    return this.startDays + this.startTimeOfDay.value
+    return this.startDay + (this.startDate.timeOfDay?.value ?? 0)
   }
 
   get endDayWithTimeOfDay(): number {
-    return this.endDays + this.endTimeOfDay.value
+    return this.endDay + (this.endDate.timeOfDay?.value ?? 0)
   }
 
-  clone(startDays: number, duration: number): GanttItem {
-    const endDays = this.endDays ? startDays + duration : startDays
-    const clone = new GanttItemImpl(`${this.id}-rep-${startDays}`,
+  get startTimeOfDay(): TimeOfDayParsed | undefined {
+    return this.startDate.timeOfDay
+  }
+
+  get endTimeOfDay(): TimeOfDayParsed | undefined {
+    return this.endDate.timeOfDay
+  }
+
+  get svgIconID(): string | undefined {
+    return this.displayIcon
+  }
+
+  get svgIconColor(): string {
+    return this.displayIconColor
+  }
+
+  cloneRepeatEvent(startDay: number, duration: number): GanttItem {
+    const endDay = this.isTimeSpan ? startDay + duration : startDay
+
+    const newStartDate: ParsedDate = {...this.startDate, days: startDay}
+    const newEndDate: ParsedDate = {...this.endDate, days: endDay}
+
+    const clone = new GanttItemImpl(`${this.id}-rep-${startDay}`,
+      this.isTimeSpan,
       this.name,
-      this.startDateDisplayRaw,
-      this.endDateDisplayRaw,
-      startDays,
-      endDays,
-      this.startTimeOfDay,
-      this.endTimeOfDay,
+      newStartDate,
+      newEndDate,
       this.groupValue,
       this.displayType,
       this.displayIcon,
       this.displayIconColor,
-      this.calendarId, /* todo mv calendarID */
+      this.calendarId,
       this.color,
       this.link,
       this.frontMatter,
@@ -103,11 +130,11 @@ export class GanttItemImpl implements GanttItem {
   }
 
   /*
-   * TODO maybe extend?
+   * TODO extend!
    */
   compare(other: GanttItem): boolean {
-    return this.startDays === other.startDays
-      && this.endDays === other.endDays
+    return this.startDay === other.startDay
+      && this.endDay === other.endDay
       && this.name === other.name
       && this.displayType === other.displayType
       && JSON.stringify(this.predecessors) === JSON.stringify(other.predecessors)

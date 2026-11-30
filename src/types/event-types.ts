@@ -59,37 +59,45 @@ export type ParsedDate = {
   repeatRule?: RepeatRule
   timeOfDay?: TimeOfDayParsed
 }
+export const NO_TIME_OF_DAY: TimeOfDayParsed = {input: '', value: 0, timeOfDayFractions: []}
 
 export type EventId = string
 
-/** Calendar event */
+/** Chart event */
 export type GanttItem = {
   id: EventId
   name: string
+  /** True if event has different start and end time values. */
+  isTimeSpan: boolean
+  /** Raw start date as given by event file. */
   get startDateDisplay(): string
-  // startDateDisplay: string /* human-readable for UI */
-  // endDateDisplay: string
-  startDays: number /* Quantized timeline tracking unit: Days from default point zero */
-  endDays: number
-  get isTimeSpan(): boolean
+  /** Absolute value ignoring time of day. */
   get startDay(): number
+  /** Absolute value ignoring time of day. */
   get endDay(): number
-  /*
-   * TODO make this optional
-   */
-  startTimeOfDay: TimeOfDayParsed
-  /*
-   * TODO make this optional
-   */
-  endTimeOfDay: TimeOfDayParsed
+  /** Absolute value ignoring time of day. */
+  get duration(): number
+  /** Absolute value including time of day. */
+  get startDayWithTimeOfDay(): number
+  /** Absolute value including time of day. */
+  get endDayWithTimeOfDay(): number
+  /** Time of day of event start. */
+  get startTimeOfDay(): TimeOfDayParsed | undefined
+  /** Time of day of event end. */
+  get endTimeOfDay(): TimeOfDayParsed | undefined
   get isNotInAGroup(): boolean
+  /**
+   * Returns the `gantt-group` property value or something else when grouping by Bases.
+   */
   get group(): string
   set group(val: string)
+
   displayType: GanttItemDisplayType
-  displayIcon?: string /* SVG icon ID */
-  displayIconColor: string
-  calendarId: string
   color?: string
+
+  get svgIconID(): string | undefined
+  get svgIconColor(): string
+  calendarId: string
   /*
    * todo change to contain entire path
    */
@@ -102,14 +110,9 @@ export type GanttItem = {
 
   /* stuff for repetition: */
   repeatRule?: RepeatRule
-  // repeatEveryDays?: number // X interval in days from your regex
-  // repeatUntilDays?: number // Optional upper end bound for recurrence
-  isRecurringInstance?: boolean
+  isRecurringInstance: boolean
   parentEventId?: EventId
 
-  get startDayWithTimeOfDay(): number
-  get endDayWithTimeOfDay(): number
-  clone(startDays: number, duration: number): GanttItem
+  cloneRepeatEvent(startDays: number, duration: number): GanttItem
   compare(other: GanttItem): boolean
 }
-

@@ -130,7 +130,7 @@ export class EventPropertyReader {
   /*
    * Default key: 'gantt-displayIcon'
    */
-  getEventIconID(frontMatter: FrontMatterCache, file: TFile): string | undefined {
+  getSvgIconID(frontMatter: FrontMatterCache, file: TFile): string | undefined {
     const key = this.settings.frontMatterProperty_event_icon_name
     return frontMatter[key] as string
       ?? this.basesCtx?.readPropertyValue(file, key)
@@ -140,7 +140,7 @@ export class EventPropertyReader {
   /*
    * Default key: 'gantt-displayIconColor'
    */
-  getEventIconColor(frontMatter: FrontMatterCache, file: TFile): string {
+  getSvgIconColor(frontMatter: FrontMatterCache, file: TFile): string {
     const key = this.settings.frontMatterProperty_event_icon_color
     return frontMatter[key] as string
       ?? this.basesCtx?.readPropertyValue(file, key)

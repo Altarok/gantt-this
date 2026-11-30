@@ -1,16 +1,20 @@
 import {GroupOrCalendarSettings} from '../types/settings-types'
-import {EventId, GanttItem, GanttItemDisplayType, ParsedDate, TimeOfDayParsed} from '../types/event-types'
+import {
+  EventId,
+  GanttItem,
+  GanttItemDisplayType,
+  NO_TIME_OF_DAY,
+  ParsedDate,
+  TimeOfDayParsed
+} from '../types/event-types'
 import {CalendarConfig} from '../types/calendar-types'
 import {FrontMatterCache, TFile} from 'obsidian'
-import {EventPropertyReader} from './event-property-reader'
 import {parseEventDate, parseTimeOfDay} from '../date-calculations/event-date-input-calc'
-import {findPredecessorsAndSuccessors} from './event-hierarchy-analysis'
+import {findPredecessorsAndSuccessors} from './event-hierarchy-reader'
 import {getCalendarDefinition} from './calendar-file-reader'
 import {GanttError} from '../model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {GanttItemImpl} from '../model/gantt-item'
-
-const NO_TIME_OF_DAY: TimeOfDayParsed = {input: '', value: 0, timeOfDayFractions: []}
 
 export class EventFileReader {
   /**
@@ -20,6 +24,10 @@ export class EventFileReader {
 
   constructor(private readonly chartCtx: ChartContext) {
     /* Mainly used to reset the ID*/
+  }
+
+  private get propertyReader() {
+    return this.chartCtx.propertyReader
   }
 
   /**
@@ -38,14 +46,14 @@ export class EventFileReader {
 
       if (!frontMatter) continue
 
-      let {startDate, endDate} = this.chartCtx.propertyReader.getEventTimestamps(frontMatter, file)
+      let {startDate, endDate} = this.propertyReader.getEventTimestamps(frontMatter, file)
 
       if (startDate === undefined || startDate === null || startDate === '') {
         if (this.chartCtx.settings.useFilenameAsFallbackStartDate) startDate = file.basename
         else continue
       }
 
-      const calendarId: string = this.chartCtx.propertyReader.getEventCalendarName(frontMatter, file)
+      const calendarId: string = this.propertyReader.getEventCalendarName(frontMatter, file)
 
       if (!calendarId || (mappedCalendarConfigs[calendarId] && !mappedCalendarConfigs[calendarId].visible)) continue
 
@@ -59,7 +67,7 @@ export class EventFileReader {
       if (err instanceof GanttError) this.chartCtx.addErr(err)
     }
 
-    findPredecessorsAndSuccessors(items, this.chartCtx.propertyReader)
+    findPredecessorsAndSuccessors(items, this.propertyReader)
 
     return items
   }
@@ -74,7 +82,7 @@ export class EventFileReader {
              frontMatter: FrontMatterCache,
              id: EventId): GanttItem | null {
 
-    const eventPropertyReader: EventPropertyReader = this.chartCtx.propertyReader
+    // const eventPropertyReader: EventPropertyReader = this.chartCtx.propertyReader
 
     let startDate: ParsedDate | undefined
     let endDate: ParsedDate | undefined
@@ -88,18 +96,15 @@ export class EventFileReader {
       return null
     }
 
-    const fallbackTimeOfDay: TimeOfDayParsed = parseTimeOfDay(this.chartCtx.propertyReader.getEventTimeOfDay(frontMatter, file), calendarConfig)
+    const fallbackTimeOfDay: TimeOfDayParsed = parseTimeOfDay(this.propertyReader.getEventTimeOfDay(frontMatter, file), calendarConfig)
       ?? NO_TIME_OF_DAY
 
-
     startDate.timeOfDay ??= fallbackTimeOfDay
-    // startDate.days = startDate.days + (startDate.timeOfDay?.value ?? 0)
 
     let isTimeSpan = false
 
     if (endDateInput && endDate) {
       endDate.timeOfDay ??= fallbackTimeOfDay
-      // endDate.days = endDate.days + (endDate.timeOfDay?.value ?? 0)
 
       if (endDate.days + (endDate.timeOfDay?.value ?? 0) > startDate.days + (startDate.timeOfDay?.value ?? 0)) {
         isTimeSpan = true
@@ -112,27 +117,21 @@ export class EventFileReader {
     endDate ??= startDate
     endDate.timeOfDay ??= fallbackTimeOfDay
 
-    let displayType: GanttItemDisplayType = eventPropertyReader.getEventSymbol(frontMatter, file, isTimeSpan)
+    const displayType: GanttItemDisplayType = this.propertyReader.getEventSymbol(frontMatter, file, isTimeSpan)
 
-    const group = eventPropertyReader.getEventGroup(frontMatter, file)
-    const color = eventPropertyReader.getEventColor(frontMatter, file, group, calendarId)
+    const group = this.propertyReader.getEventGroup(frontMatter, file)
+    const color = this.propertyReader.getEventColor(frontMatter, file, group, calendarId)
 
-    const item = new GanttItemImpl(id,
-      eventPropertyReader.getEventName(frontMatter, file),
-      // startDate, endDate,
-      startDate.display,
-      endDate.display,
-      startDate.days,
-      endDate.days,
-      startDate.timeOfDay,
-      endDate.timeOfDay,
+    const item = new GanttItemImpl(id, isTimeSpan,
+      this.propertyReader.getEventName(frontMatter, file),
+      startDate, endDate,
       group,
       displayType,
-      eventPropertyReader.getEventIconID(frontMatter, file),
-      eventPropertyReader.getEventIconColor(frontMatter, file),
+      this.propertyReader.getSvgIconID(frontMatter, file),
+      this.propertyReader.getSvgIconColor(frontMatter, file),
       calendarId,
       color,
-      file.path + eventPropertyReader.getHeaderToLinkTo(frontMatter, file),
+      file.path + this.propertyReader.getHeaderToLinkTo(frontMatter, file),
       frontMatter,
       file)
 

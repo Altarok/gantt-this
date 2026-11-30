@@ -11,14 +11,13 @@ function toStep(input: string | undefined): Step | null {
   else return null
 }
 
-/** Parse input like /^after 1-9\d* (days|years)$/ */
+/**
+ * Parses raw input string like `/^after 1-9\d* (days|years)$/` to `{delta: number, step: Step}`.
+ */
 function parseFirstPart(input?: string): { delta: number, step: Step } | null {
-  if (!input)
-    return null
-  else if (input === 'yearly')
-    return {delta: 1, step: 'year'}
-  else if (input === 'daily')
-    return {delta: 1, step: 'day'}
+  if (!input) return null
+  else if (input === 'yearly') return {delta: 1, step: 'year'}
+  else if (input === 'daily') return {delta: 1, step: 'day'}
 
   const parts: string[] = input.trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return null
@@ -28,9 +27,8 @@ function parseFirstPart(input?: string): { delta: number, step: Step } | null {
     if (!Number.isNaN(rawNum) && Number.isFinite(rawNum)) {
       const delta = Math.round(rawNum)
       const step = toStep(parts[2])
-      if (delta > 0 && step) {
-        return {delta, step}
-      }
+      if (delta > 0 && step) return {delta, step}
+
     }
   }
 
@@ -152,8 +150,6 @@ function duplicateEventWithYearDelta(chartCtx: ChartContext,
   if (calendarConfig?.type !== 'rule-based') return
   if (!calendarConfig.ruleBasedDetails) return // continue loop in calling method
 
-  const duration = item.endDays ? (item.endDays - item.startDays) : 0
-
   /* Extract date parts components from item's start date */
   const startDate: string = item.startDateDisplay
   let dateParts: string[]
@@ -190,8 +186,8 @@ function duplicateEventWithYearDelta(chartCtx: ChartContext,
 
   /* Calculate starting year offset. Jump closer to the visible window to minimize unnecessary iterations */
   let yearOffset = effectiveDelta
-  if (item.startDays < visibleMinDays) {
-    const estimatedYearSpan = Math.max(0, (visibleMinDays - item.startDays) / approxDaysPerYear)
+  if (item.startDay < visibleMinDays) {
+    const estimatedYearSpan = Math.max(0, (visibleMinDays - item.startDay) / approxDaysPerYear)
     const estimatedSteps = Math.floor(estimatedYearSpan / effectiveDelta)
     if (estimatedSteps > 0) {
       yearOffset = estimatedSteps * effectiveDelta
@@ -222,7 +218,7 @@ function duplicateEventWithYearDelta(chartCtx: ChartContext,
 
     /* Only push if it falls within the visible screen area */
     if (nextStartDays >= visibleMinDays && nextStartDays >= item.repeatRule.startDay) {
-      expanded.push(item.clone(nextStartDays, duration))
+      expanded.push(item.cloneRepeatEvent(nextStartDays, item.duration))
     }
 
     yearOffset += effectiveDelta // delta
@@ -239,8 +235,6 @@ function duplicateEventWithDayDelta(item: GanttItem,
   if (!item.repeatRule) return /* continue loop in calling method */
   const {delta} = item.repeatRule
 
-  const duration = item.endDays ? (item.endDays - item.startDays) : 0
-
   /* Compute minimum multiplier cleanly in O(1) without iterating */
   const pixelSpacingPerInterval = delta * pixelsPerDay
   let minIntervalMultiplier = 1
@@ -252,7 +246,7 @@ function duplicateEventWithDayDelta(item: GanttItem,
   if (step <= 0 || !Number.isFinite(step)) return /* continue loop in calling method */
 
   /* 1. Get real bounds of event's rule */
-  const ruleStart = item.repeatRule.startDay !== -Infinity ? Math.max(item.startDays, item.repeatRule.startDay) : item.startDays
+  const ruleStart = item.repeatRule.startDay !== -Infinity ? Math.max(item.startDay, item.repeatRule.startDay) : item.startDay
   const ruleEnd = item.repeatRule.endDay !== +Infinity ? item.repeatRule.endDay : renderEngine.viewModel.maxDays
 
   /* 2. Intersect rule bounds strictly with physical screen viewport (+/- 1 step buffer) */
@@ -267,7 +261,7 @@ function duplicateEventWithDayDelta(item: GanttItem,
   let iterations = 0
 
   while (currentStart <= renderMax && iterations < 100) {
-    expanded.push(item.clone(currentStart, duration))
+    expanded.push(item.cloneRepeatEvent(currentStart, item.duration))
     currentStart += step
     iterations++
   }

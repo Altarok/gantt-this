@@ -95,18 +95,18 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
     if (item.isTimeSpan) {
       const dateRow1 = container.createDiv({cls: Css.tooltip.repeatRow})
       dateRow1.createSpan({
-        text: `From: ${dateInExtensiveFormat(item.startDay, item.startTimeOfDay, calConfig)}`,
+        text: `From: ${dateInExtensiveFormat(item.startDay, calConfig, item.startTimeOfDay)}`,
         cls: Css.tooltip.suffixRow
       })
       const dateRow2 = container.createDiv({cls: Css.tooltip.repeatRow})
       dateRow2.createSpan({
-        text: `To: ${dateInExtensiveFormat(item.endDay, item.endTimeOfDay, calConfig)}`,
+        text: `To: ${dateInExtensiveFormat(item.endDay, calConfig, item.endTimeOfDay)}`,
         cls: Css.tooltip.suffixRow
       })
     } else {
       const dateRow = container.createDiv({cls: Css.tooltip.repeatRow})
       dateRow.createSpan({
-        text: `Date: ${dateInExtensiveFormat(item.startDay, item.startTimeOfDay, calConfig)}`,
+        text: `Date: ${dateInExtensiveFormat(item.startDay, calConfig, item.startTimeOfDay)}`,
         cls: Css.tooltip.suffixRow
       })
     }
@@ -139,8 +139,8 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
   }
 }
 
-function dateInExtensiveFormat(days: number, timeOfDay: TimeOfDayParsed, cc: CalendarConfig): string {
+function dateInExtensiveFormat(days: number, cc: CalendarConfig, timeOfDay?: TimeOfDayParsed): string {
   const date = createAxisDateDescription(days, cc, false, false, false, true)
-  const time = Time.toHumanReadableTime(timeOfDay, cc, true)
+  const time = timeOfDay ? Time.toHumanReadableTime(timeOfDay, cc, true) : null
   return date + (time ? ` at ${time}` : '')
 }

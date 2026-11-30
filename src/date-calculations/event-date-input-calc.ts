@@ -150,10 +150,7 @@ function parseDateWithPositionalConfig(date: string, calendarConfig: PositionalC
     displaySegments = segments.slice(start)
   }
 
-  return {
-    days: calendarConfig.offsetToDayZero + totalDays,
-    display: displaySegments.join(delimiter)
-  }
+  return {days: calendarConfig.offsetToDayZero + totalDays, display: displaySegments.join(delimiter)}
 }
 
 /**

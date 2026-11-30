@@ -51,7 +51,7 @@ export class LaneAssigner {
       }
     }
 
-    const recurringInstances = items.filter(i => i.displayType !== 'era' && i.isRecurringInstance === true)
+    const recurringInstances = items.filter(i => i.displayType !== 'era' && i.isRecurringInstance)
     recurringInstances.forEach(item => {
       item.lane = (item.parentEventId !== undefined) ? (laneIndexByEventId.get(item.parentEventId) ?? 0) : 0
     })
