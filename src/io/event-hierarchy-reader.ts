@@ -39,27 +39,20 @@ export function findPredecessorsAndSuccessors(app: App,
     if (predecessors) for (const p of predecessors) if (p) {
       const targetItems = resolveLinkedItems(app, p, file.path, itemsByFilePath)
       if (!targetItems) continue
-
-      targetItems.forEach(predecessorGtItem => {
-        if (!predecessorGtItem.successors.includes(item.id))
-          predecessorGtItem.successors.push(item.id)
-        if (!item.predecessors.includes(predecessorGtItem.id))
-          item.predecessors.push(predecessorGtItem.id)
-      })
+      targetItems.forEach(predecessor => linkItems(predecessor, item))
     }
 
     if (successors) for (const s of successors) if (s) {
       const targetItems = resolveLinkedItems(app, s, file.path, itemsByFilePath)
       if (!targetItems) continue
-
-      targetItems.forEach(successorGtItem => {
-        if (!successorGtItem.predecessors.includes(item.id))
-          successorGtItem.predecessors.push(item.id)
-        if (!item.successors.includes(successorGtItem.id))
-          item.successors.push(successorGtItem.id)
-      })
+      targetItems.forEach(successor => linkItems(item, successor))
     }
   })
+}
+
+function linkItems(predecessor: GanttItem, successor: GanttItem) {
+  if (!predecessor.successors.includes(successor.id)) predecessor.successors.push(successor.id)
+  if (!successor.predecessors.includes(predecessor.id)) successor.predecessors.push(predecessor.id)
 }
 
 function stripObsidianLinkBrackets(input: string): string {
@@ -75,6 +68,7 @@ function stripObsidianLinkBrackets(input: string): string {
  * @param rawLink
  * @param sourcePath
  * @param itemsByFilePath
+ * @returns matching events
  */
 function resolveLinkedItems(app: App,
                             rawLink: string,
