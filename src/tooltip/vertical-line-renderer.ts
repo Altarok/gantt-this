@@ -93,7 +93,7 @@ export class VerticalLineRenderer extends TooltipRendererHelper {
     line.upper.setAttribute('x2', xS)
     line.upper.setAttribute('y2', String(totalChartHeight))
 
-    const cal = this.engine.viewModel.drawnCals[ganttItem.calendarType]
+    const cal = this.engine.viewModel.drawnCals[ganttItem.calendarId]
     if (cal) {
       /* should exist */
       line.lower.setAttribute('x1', xS)

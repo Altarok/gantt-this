@@ -1,39 +1,53 @@
 import {FrontMatterCache, TFile} from 'obsidian'
-import {GanttItem, GanttItemDisplayType, RepeatRule, TimeOfDayParsed} from '../types/event-types'
+import {EventId, GanttItem, GanttItemDisplayType, NO_GROUP, RepeatRule, TimeOfDayParsed} from '../types/event-types'
 
 export class GanttItemImpl implements GanttItem {
-  predecessors: string[]
-  successors: string[]
+  predecessors: EventId[] = []
+  successors: EventId[] = []
 
   repeatRule: RepeatRule | undefined
   isRecurringInstance = false
   parentEventId: string | undefined = undefined
   lane: number | undefined = undefined
-  private isEndDateAfterStartDate: boolean
+  private readonly isEndDateAfterStartDate: boolean
 
   constructor(readonly id: string,
               readonly name: string,
               // readonly startDate: ParsedDate,
               // readonly endDate: ParsedDate,
-              readonly startDateDisplay: string,
-              readonly endDateDisplay: string, /* TODO unused */
+              readonly startDateDisplayRaw: string,
+              readonly endDateDisplayRaw: string, /* TODO unused */
               readonly startDays: number,
               readonly endDays: number,
               readonly startTimeOfDay: TimeOfDayParsed,
               readonly endTimeOfDay: TimeOfDayParsed,
-              public group: string,
+              private groupValue: string,
               readonly displayType: GanttItemDisplayType,
               readonly displayIcon: string | undefined,
               readonly displayIconColor: string,
-              readonly calendarType: string,
+              readonly calendarId: string,
               readonly color: string | undefined,
               readonly link: string | undefined,
               readonly frontMatter: FrontMatterCache,
               readonly file: TFile) {
-    this.predecessors = []
-    this.successors = []
     this.isEndDateAfterStartDate = this.endDay >= this.startDay
       && this.endDayWithTimeOfDay > this.startDayWithTimeOfDay
+  }
+
+  get startDateDisplay(): string {
+    return this.startDateDisplayRaw.trim()
+  }
+
+  get isNotInAGroup(): boolean {
+    return this.groupValue === NO_GROUP
+  }
+
+  get group(): string {
+    return this.groupValue
+  }
+
+  set group(val: string) {
+    this.groupValue = val
   }
 
   get isTimeSpan(): boolean {
@@ -60,17 +74,17 @@ export class GanttItemImpl implements GanttItem {
     const endDays = this.endDays ? startDays + duration : startDays
     const clone = new GanttItemImpl(`${this.id}-rep-${startDays}`,
       this.name,
-      this.startDateDisplay,
-      this.endDateDisplay,
+      this.startDateDisplayRaw,
+      this.endDateDisplayRaw,
       startDays,
       endDays,
       this.startTimeOfDay,
       this.endTimeOfDay,
-      this.group,
+      this.groupValue,
       this.displayType,
       this.displayIcon,
       this.displayIconColor,
-      this.calendarType, /* todo mv calendarID */
+      this.calendarId, /* todo mv calendarID */
       this.color,
       this.link,
       this.frontMatter,
@@ -86,6 +100,18 @@ export class GanttItemImpl implements GanttItem {
     clone.lane = this.lane
 
     return clone
+  }
+
+  /*
+   * TODO maybe extend?
+   */
+  compare(other: GanttItem): boolean {
+    return this.startDays === other.startDays
+      && this.endDays === other.endDays
+      && this.name === other.name
+      && this.displayType === other.displayType
+      && JSON.stringify(this.predecessors) === JSON.stringify(other.predecessors)
+      && JSON.stringify(this.successors) === JSON.stringify(other.successors)
   }
 
 }

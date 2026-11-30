@@ -66,8 +66,9 @@ export type EventId = string
 export type GanttItem = {
   id: EventId
   name: string
-  startDateDisplay: string /* human-readable for UI */
-  endDateDisplay: string
+  get startDateDisplay(): string
+  // startDateDisplay: string /* human-readable for UI */
+  // endDateDisplay: string
   startDays: number /* Quantized timeline tracking unit: Days from default point zero */
   endDays: number
   get isTimeSpan(): boolean
@@ -81,12 +82,17 @@ export type GanttItem = {
    * TODO make this optional
    */
   endTimeOfDay: TimeOfDayParsed
-  group: string
+  get isNotInAGroup(): boolean
+  get group(): string
+  set group(val: string)
   displayType: GanttItemDisplayType
   displayIcon?: string /* SVG icon ID */
   displayIconColor: string
-  calendarType: string
+  calendarId: string
   color?: string
+  /*
+   * todo change to contain entire path
+   */
   link?: string
   lane?: number
   frontMatter: FrontMatterCache
@@ -104,5 +110,6 @@ export type GanttItem = {
   get startDayWithTimeOfDay(): number
   get endDayWithTimeOfDay(): number
   clone(startDays: number, duration: number): GanttItem
+  compare(other: GanttItem): boolean
 }
 

@@ -5,8 +5,7 @@ import {
   GanttItemDisplayTypeTimespans,
   GanttItemDisplayTypeTimestamp,
   isTimespan,
-  isTimestamp,
-  NO_GROUP
+  isTimestamp
 } from '../types/event-types'
 import {CalendarColors, CalendarConfig} from '../types/calendar-types'
 import {GanttEventManager} from '../ctrl/event-manager'
@@ -109,7 +108,7 @@ export class GanttRenderEngine {
   initLayout() {
     let activeItems: GanttItem[] = this.filterActiveEventData()
 
-    this.viewModel.activeCalendarNames = Array.from(new Set(activeItems.map(d => d.calendarType)))
+    this.viewModel.activeCalendarNames = Array.from(new Set(activeItems.map(d => d.calendarId)))
     this.viewModel.activeGroupNames = Array.from(new Set(activeItems.map(d => d.group || this.settings.defaultGroup)))
 
     Priorities.sortCalendarAxisByPriority(this.viewModel.activeCalendarNames, this.settings.local.calConfigs)
@@ -353,7 +352,7 @@ export class GanttRenderEngine {
       case 'bar':
         return this.svgDrawerUtil.drawBar(d, x1, x2, laneY + this.viewModel.eventRowHeightHalf)
       case 'era': {
-        const isNotInAGroup = d.group === NO_GROUP
+        const {isNotInAGroup} = d
         const y: number = isNotInAGroup ? firstYValue : group.yOffset
         const height: number = isNotInAGroup ? totalChartHeight : totalGroupHeight
         return this.svgDrawerUtil.drawEra(d, x1, x2, y, height)
@@ -378,7 +377,7 @@ export class GanttRenderEngine {
       case 'box':
         return this.svgDrawerUtil.drawBox(d, x1, laneY + halfRowHeight, availableWidth)
       case 'vertical-line': {
-        const isNotInAGroup = d.group === NO_GROUP
+        const {isNotInAGroup} = d
         const y: number = isNotInAGroup ? firstYValue : group.yOffset
         const height: number = isNotInAGroup ? totalChartHeight : totalGroupHeight
         return this.svgDrawerUtil.drawVerticalLine(d, x1, y, y + height)
@@ -671,7 +670,7 @@ export class GanttRenderEngine {
 
     return this.rawData.filter(d => {
 
-      const eventCalendar = d.calendarType || this.settings.defaultCalendar
+      const eventCalendar = d.calendarId || this.settings.defaultCalendar
       const eventGroup = d.group || this.settings.defaultGroup
 
       this.viewModel.addDistinctCalendar(eventCalendar)

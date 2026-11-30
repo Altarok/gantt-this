@@ -74,7 +74,7 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
    */
   private addDetailedDate(innerContent: HTMLDivElement, item: GanttItem) {
 
-    const calendarConfig = this.chartCtx.calendarCache.get(item.calendarType)
+    const calendarConfig = this.chartCtx.calendarCache.get(item.calendarId)
     if (!calendarConfig) return
     const datesContainer = innerContent.createDiv({cls: Css.tooltip.dateDetails})
 

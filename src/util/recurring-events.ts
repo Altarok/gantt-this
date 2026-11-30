@@ -147,14 +147,15 @@ function duplicateEventWithYearDelta(chartCtx: ChartContext,
   const {delta} = item.repeatRule
 
   // 1. Resolve calendar config
-  const calendarConfig = chartCtx.calendarCache.get(item.calendarType)
+  const calendarConfig = chartCtx.calendarCache.get(item.calendarId)
+
   if (calendarConfig?.type !== 'rule-based') return
   if (!calendarConfig.ruleBasedDetails) return // continue loop in calling method
 
   const duration = item.endDays ? (item.endDays - item.startDays) : 0
 
   /* Extract date parts components from item's start date */
-  const startDate: string = item.startDateDisplay.trim()
+  const startDate: string = item.startDateDisplay
   let dateParts: string[]
   if (calendarConfig.delimiter === '-' && startDate.startsWith('-')) {
     /*

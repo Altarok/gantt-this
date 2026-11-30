@@ -170,6 +170,12 @@ export class ChartManager {
   }
 }
 
+/**
+ * Check whether Gantt items have changed.
+ * @param prev
+ * @param next
+ * @return true if a difference was found
+ */
 function compareQueryResults(prev: GanttItem[], next: GanttItem[]): boolean {
   if (prev.length !== next.length) return true
 
@@ -178,16 +184,7 @@ function compareQueryResults(prev: GanttItem[], next: GanttItem[]): boolean {
   for (const nextItem of next) {
     const prevItem = prevMap.get(nextItem.file.path)
     if (!prevItem) return true
-
-    if (prevItem.startDays !== nextItem.startDays
-      || prevItem.endDays !== nextItem.endDays
-      || prevItem.name !== nextItem.name
-      || prevItem.displayType !== nextItem.displayType
-      || JSON.stringify(prevItem.predecessors) !== JSON.stringify(nextItem.predecessors)
-      || JSON.stringify(prevItem.successors) !== JSON.stringify(nextItem.successors)
-    ) {
-      return true
-    }
+    if (!prevItem.compare(nextItem)) return true
   }
 
   return false
