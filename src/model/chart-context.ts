@@ -3,7 +3,7 @@ import FantasyGanttPlugin from '../main'
 import {DiagnosticsContext} from './diagnostics-context'
 import {SettingsContext} from './settings-context'
 import {EventPropertyReader} from '../io/event-property-reader'
-import BasesContext from './bases-context'
+import {BasesContext, GroupedQueryResults} from './bases-context'
 import TextWidthCache from '../render/text-space-cache'
 import {CalendarConfig} from '../types/calendar-types'
 import {GanttError} from './gantt-error'
@@ -48,7 +48,7 @@ export class ChartContext {
     return this.basesCtx
   }
 
-  get getFilesFilteredByBase(): TFile[] {
+  get getFilesFilteredByBase(): GroupedQueryResults[] {
     return this.basesCtx!.filterQueryResults(this.eventPropertyReader)
   }
 

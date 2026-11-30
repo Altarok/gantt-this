@@ -1,6 +1,6 @@
 import {FrontMatterCache, TFile} from 'obsidian'
 import {GanttItemDisplayType, isTimespan, isTimestamp, NO_GROUP} from '../types/event-types'
-import BasesContext from '../model/bases-context'
+import {BasesContext} from '../model/bases-context'
 import {SettingsContext} from '../model/settings-context'
 
 function stripObsidianLinkBrackets(input?: string): string | undefined {

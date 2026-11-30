@@ -1,5 +1,6 @@
 import {
   BasesEntry,
+  BasesEntryGroup,
   BasesPropertyId,
   BasesQueryResult,
   BasesView,
@@ -13,7 +14,12 @@ import FantasyGanttPlugin from '../main'
 import {GanttItem} from '../types/event-types'
 import {EventPropertyReader} from '../io/event-property-reader'
 
-export default class BasesContext {
+export type GroupedQueryResults = {
+  groupName?: string
+  files: TFile[]
+}
+
+export class BasesContext {
   constructor(private readonly plugin: FantasyGanttPlugin,
               private readonly base: BasesView) {
   }
@@ -83,10 +89,34 @@ export default class BasesContext {
   }
 
   /** Filter base's query results by start date and checkbox */
-  filterQueryResults(eventPropertyReader: EventPropertyReader) {
+  filterQueryResults(eventPropertyReader: EventPropertyReader): GroupedQueryResults[] {
     const isCheckboxMarkerOptional = this.plugin.settings.frontMatterProperty_gantt_this_optional
+    const queryResultsGrouped: BasesEntryGroup[] = this.queryResultsGrouped
 
-    return this.queryResults.filter(entry => {
+    const result: GroupedQueryResults[] = []
+
+    if (queryResultsGrouped.length < 1) {
+      /* todo add warning ? */
+    } else if (queryResultsGrouped.length === 1) {
+      result.push({
+        groupName: undefined,
+        files: this.queryResultsToFiles(queryResultsGrouped[0]!.entries, eventPropertyReader, isCheckboxMarkerOptional)
+      })
+    } else {
+      for (const queryResult of queryResultsGrouped) {
+        const groupName = queryResult.key?.isTruthy() ? queryResult.key.toString() : undefined
+        const files = this.queryResultsToFiles(queryResult.entries, eventPropertyReader, isCheckboxMarkerOptional)
+        result.push({groupName, files})
+      }
+    }
+
+    return result
+  }
+
+  private queryResultsToFiles(queryResults: BasesEntry[],
+                              eventPropertyReader: EventPropertyReader,
+                              isCheckboxMarkerOptional: boolean) {
+    return queryResults.filter(entry => {
       const cache = this.plugin.app.metadataCache.getFileCache(entry.file)
       const frontmatter = cache?.frontmatter
       if (!frontmatter) return false
@@ -120,6 +150,11 @@ export default class BasesContext {
   /** Complete Bases query result split into file-related objects */
   private get queryResults(): BasesEntry[] {
     return this.queryResult.data
+  }
+
+  /** Complete Bases query result split into file-related objects */
+  private get queryResultsGrouped(): BasesEntryGroup[] {
+    return this.queryResult.groupedData
   }
 
   /** Complete Bases query result */

@@ -21,7 +21,7 @@ export class GanttItemImpl implements GanttItem {
               readonly endDays: number,
               readonly startTimeOfDay: TimeOfDayParsed,
               readonly endTimeOfDay: TimeOfDayParsed,
-              readonly group: string,
+              public group: string,
               readonly displayType: GanttItemDisplayType,
               readonly displayIcon: string | undefined,
               readonly displayIconColor: string,

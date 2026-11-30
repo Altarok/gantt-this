@@ -1,8 +1,10 @@
 import {TFile} from 'obsidian'
 import {GanttItem} from '../types/event-types'
-import {parseFiles} from './event-reader'
+import {EventReader} from './event-reader'
 import {getFilteredFiles} from './file-collector'
 import {ChartContext} from '../model/chart-context'
+import {GroupedQueryResults} from '../model/bases-context'
+import {debug} from '../util/debug'
 
 export class ChartDataLoader {
   constructor(private readonly chartCtx: ChartContext) {
@@ -12,18 +14,50 @@ export class ChartDataLoader {
    * Fetches and parses Gantt items from Bases query results or fallback file collections.
    */
   async getGanttItems(): Promise<GanttItem[]> {
-    let files: TFile[]
+    debug.info(`getGanttItems >>`)
+    let fileCount = 0
+    let events: GanttItem[] = []
+
+    const eventReader = new EventReader(this.chartCtx)
+
     if (this.chartCtx.hasBasesContext) {
-      files = this.chartCtx.getFilesFilteredByBase
+
+      const queryResults: GroupedQueryResults[] = this.chartCtx.getFilesFilteredByBase
+
+      if (queryResults.length === 1 && queryResults[0]?.groupName === undefined) {
+        debug.info(`getGanttItems -- load from base w/o grouping`)
+
+        const queryResult = queryResults[0]!
+
+        const files: TFile[] = queryResult.files
+        events = await eventReader.parseFiles(files)
+        fileCount = files.length
+      } else {
+        debug.info(`getGanttItems -- load from base with grouping`)
+
+        for (const group of queryResults) {
+          fileCount += group.files.length
+          const groupName = group.groupName ?? '--no group--'
+          const tempEvents = await eventReader.parseFiles(group.files)
+          for (const event of tempEvents) {
+            event.group = groupName
+            events.push(event)
+          }
+        }
+      }
+
     } else {
-      files = getFilteredFiles(this.chartCtx)
+      debug.info(`getGanttItems -- load code block`)
+
+      const files: TFile[] = getFilteredFiles(this.chartCtx)
+      events = await eventReader.parseFiles(files)
+      fileCount = files.length
     }
 
-    const events = await parseFiles(files, this.chartCtx)
-
-    this.chartCtx.diagnostics.contextFilesCount = files.length
+    this.chartCtx.diagnostics.contextFilesCount = fileCount
     this.chartCtx.diagnostics.contextEventCount = events.length
 
+    debug.info(`getGanttItems << fileCount (${fileCount}), events (${events.length})`)
     return events
   }
 }
