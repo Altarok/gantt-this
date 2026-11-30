@@ -73,7 +73,7 @@ async function getCalendarDefinitions(calendarIDs: string[],
 
   // const mappedFiles: Record<string, TFile> = filterMatchingCalendarFiles(allFiles, calendarsNotAlreadyLoaded, chartCtx)
   //   > !chartCtx.calendarCache.get(c))
-// }
+  // }
   for (const file of allFiles) {
     const fileMetadata = chartCtx.metadataCache.getFileCache(file)
     if (!fileMetadata?.frontmatter) continue

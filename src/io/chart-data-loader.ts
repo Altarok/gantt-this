@@ -1,6 +1,6 @@
 import {TFile} from 'obsidian'
 import {GanttItem} from '../types/event-types'
-import {EventReader} from './event-reader'
+import {EventFileReader} from './event-file-reader'
 import {getFilteredFiles} from './file-collector'
 import {ChartContext} from '../model/chart-context'
 import {GroupedQueryResults} from '../model/bases-context'
@@ -18,7 +18,7 @@ export class ChartDataLoader {
     let fileCount = 0
     let events: GanttItem[] = []
 
-    const eventReader = new EventReader(this.chartCtx)
+    const eventReader = new EventFileReader(this.chartCtx)
 
     if (this.chartCtx.hasBasesContext) {
 

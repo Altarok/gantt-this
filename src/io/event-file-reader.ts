@@ -5,14 +5,14 @@ import {FrontMatterCache, TFile} from 'obsidian'
 import {EventPropertyReader} from './event-property-reader'
 import {parseEventDate, parseTimeOfDay} from '../date-calculations/event-date-input-calc'
 import {findPredecessorsAndSuccessors} from './event-hierarchy-analysis'
-import {getCalendarDefinition} from './calendar-reader'
+import {getCalendarDefinition} from './calendar-file-reader'
 import {GanttError} from '../model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {GanttItemImpl} from '../model/gantt-item'
 
 const NO_TIME_OF_DAY: TimeOfDayParsed = {input: '', value: 0, timeOfDayFractions: []}
 
-export class EventReader {
+export class EventFileReader {
   /**
    * This is the unique ID of each event. Necessary to quickly find events.
    */
