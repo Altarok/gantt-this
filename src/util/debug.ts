@@ -2,7 +2,6 @@ const isDebug = false
 
 export const debug = {
   log,
-  debug: log,
   warn,
   info,
   trace

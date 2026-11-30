@@ -412,7 +412,7 @@ export class GanttRenderEngine {
   }
 
   private drawAxes(reset: RedrawOption) {
-    debug.debug('drawAxes >>')
+    debug.log('drawAxes >>')
     this.view.clearCalendarLayer(reset.redrawEverything)
 
     const itemsAreaHeight = this.viewModel.eventsAreaHeight
@@ -524,7 +524,7 @@ export class GanttRenderEngine {
         this.view.drawCalendarBadge(calBadgeTextContent.toUpperCase(), calendarConfig.link, currentAxisYStart)
       }
     })
-    debug.debug('drawAxes <<')
+    debug.log('drawAxes <<')
   }
 
   /**
