@@ -5,7 +5,7 @@ import {GregorianCalendar} from '../const/fallback-calendar'
 import {getCalendarFiles} from './io-util'
 import {GanttError, throwGanttError} from '../model/gantt-error'
 import {ChartContext} from '../model/chart-context'
-import {parseCalendar} from './calendar-yaml-parser'
+import {parseAndCleanCalendar} from './calendar-yaml-parser'
 import {debug} from '../util/debug'
 
 const yamlRegex = /```yaml\s([\s\S]*?)```/
@@ -80,7 +80,7 @@ async function loadCalendar(chartCtx: ChartContext, calendarID: string, file?: T
 
   try {
     const newCalendarConfig = parseYaml(match[1]) as CalendarConfig
-    parseCalendar(newCalendarConfig, file.path, calendarID, chartCtx)
+    parseAndCleanCalendar(newCalendarConfig, file.path, calendarID, chartCtx)
   } catch (err) {
     if (err instanceof GanttError) {
       chartCtx.addErr(err, file)

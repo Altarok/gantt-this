@@ -8,7 +8,10 @@ import {throwGanttError} from '../model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 
 
-export function parseCalendar(newCalendarConfig: CalendarConfig, filePath: string, calendarID: string, chartCtx: ChartContext): void {
+export function parseAndCleanCalendar(newCalendarConfig: CalendarConfig,
+                                      filePath: string,
+                                      calendarID: string,
+                                      chartCtx: ChartContext): void {
 
   newCalendarConfig.link = filePath
 
@@ -28,7 +31,7 @@ export function parseCalendar(newCalendarConfig: CalendarConfig, filePath: strin
   } else if (newCalendarConfig.type === 'rule-based') {
     safetyCheckRuleBasedConfig(newCalendarConfig)
   } else {
-    throwGanttError('unknownCalendarType', {type, calendarID: id})
+    throwGanttError('unknownCalendarType', {type})
   }
 
   addTodayDateAsAbsoluteDay(newCalendarConfig)

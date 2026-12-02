@@ -71,14 +71,14 @@ export function parseEventDate(doCheckForRepetitions: boolean,
  * @throws GanttError on fail - 4/4 checked
  */
 export function createParsedDate(cleanInput: string, config: CalendarConfig): ParsedDate {
-  const {type, id} = config
+  const {type} = config
   switch (type) {
     case 'positional':
       return parseDateWithPositionalConfig(cleanInput, config)
     case 'rule-based':
       return parseDateWithRuleBasedConfig(cleanInput, config)
     default:
-      throwGanttError('unknownCalendarType', {type, calendarID: id})
+      throwGanttError('unknownCalendarType', {type})
   }
 }
 
