@@ -1,7 +1,7 @@
 export type Moon = {
   /** New moon gets drawn here */
   offset: number
-  cycle: number
+  cycle: number | number[]
   color?: string
   colorBg?: string
   phases?: number

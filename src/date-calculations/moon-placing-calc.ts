@@ -7,11 +7,10 @@ import {getDivisors} from '../util/mathe'
 const MIN_ICON_SPACING_PX = 20
 
 function calculatePhaseStepsForThisMoon(engine: GanttRenderEngine,
-                                        moon: Moon): number | null {
-  let result: number | null = null
+                                        cycle: number,
+                                        phases: number): number | null {
 
-  const cycle = moon.cycle
-  const phases = moon.phases ?? 4
+  let result: number | null = null
   const singleStep = cycle / phases
 
   const x0 = engine.getXPosition(0)
@@ -59,26 +58,35 @@ export function calculateMoonPositions(engine: GanttRenderEngine,
 
   if (moons.length === 0) return moonDrawData /* fast-fail */
 
+
   moons.forEach((moon: Moon, index) => {
-    if (Number.isNaN(moon.cycle) || moon.cycle <= 0 || Number.isNaN(moon.offset)) {
-      /* fast-fail TODO add error */
-      return
+    if (Number.isNaN(moon.offset)) return  /* fast-fail TODO add error ? */
+
+    const cycles: number[] = (typeof moon.cycle === 'number') ? [moon.cycle] : moon.cycle
+    const cyclesCount = cycles.length
+    if (cycles.length === 0) return  /* fast-fail TODO add error ? */
+    // const maxCycle = Math.max(...cycles)
+    const totalCycleLength = cycles.reduce((sum, c) => sum + c, 0)
+    const phases = moon.phases ?? 4
+    const phaseSteps: number[] = []
+
+    for (const cycle of cycles) {
+      if (Number.isNaN(cycle) || cycle <= 0) return /* fast-fail TODO add error ? */
+
+      const phaseStep: number | null = calculatePhaseStepsForThisMoon(engine, cycle, phases)
+      if (!phaseStep) return /* fast-fail */
+      phaseSteps.push(phaseStep)
     }
 
-    const phaseStep: number | null = calculatePhaseStepsForThisMoon(engine, moon)
-
-    if (!phaseStep) return /* fast-fail */
-
-    const cycle = moon.cycle
-    const phases = moon.phases ?? 4
-    const offset = (moon.offset + calendarConfig.offsetToDayZero) % cycle
+    /* Use first moon for offset calculation */
+    const offset = (moon.offset + calendarConfig.offsetToDayZero) % cycles[0]!
 
     /*
      * Determine the range of cycle indices (k) that intersect with the
      * current viewport boundaries (plus a 1-cycle safety buffer).
      */
-    const minK = Math.floor(effectiveStartDay / cycle) - 1
-    const maxK = Math.ceil(effectiveEndDay / cycle) + 1
+    const minSuperCycle = Math.floor((effectiveStartDay - offset) / totalCycleLength) - 1
+    const maxSuperCycle = Math.ceil((effectiveEndDay - offset) / totalCycleLength) + 1
 
     const singleMoonDrawData: SingleMoonDrawData = createDefaultSingleMoonData(index, moon)
     moonDrawData.moons.push(singleMoonDrawData)
@@ -91,14 +99,24 @@ export function calculateMoonPositions(engine: GanttRenderEngine,
     }
 
     /* Iterate through all lunar cycles falling within the visible render range */
-    for (let k = minK; k <= maxK; k++) {
-      /* Iterate through all lunar cycles falling within 2 new moons */
-      for (let step = 0; step < phases; step = step + phaseStep) {
-        const progress = step / phases
-        const exactDay = (k + progress) * cycle + offset
+    for (let superIndex = minSuperCycle; superIndex <= maxSuperCycle; superIndex++) {
+      let cycleStartDay = superIndex * totalCycleLength + offset
 
-        const xPos = engine.getXPosition(exactDay)
-        renderPhaseIfVisible(xPos, exactDay, step, phases)
+      for (let cycleIndex = 0; cycleIndex < cyclesCount; cycleIndex++) {
+        const currentCycle = cycles[cycleIndex]!
+        const currentPhaseStep = phaseSteps[cycleIndex]!
+
+        /* Iterate through all lunar cycles falling within 2 new moons */
+        for (let step = 0; step < phases; step = step + currentPhaseStep) {
+          const progress = step / phases
+          const exactDay = cycleStartDay + progress * currentCycle
+
+          const xPos = engine.getXPosition(exactDay)
+          renderPhaseIfVisible(xPos, exactDay, step, phases)
+        }
+
+        cycleStartDay += currentCycle
+
       }
     }
 
