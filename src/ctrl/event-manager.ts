@@ -2,6 +2,8 @@ import {GanttRenderEngine} from '../render/svg-drawer'
 import {ChartContext} from '../model/chart-context'
 import {GanttChartModel} from '../model/gantt-chart-model'
 import {debug} from '../util/debug'
+import {resolveEventTarget} from './event-target-resolver'
+import {GanttItem} from '../types/event-types'
 
 export type GanttEventManager = {
   /** Whether a drag or gesture interaction is currently in progress */
@@ -95,12 +97,8 @@ export abstract class GanttEventManagerBase implements GanttEventManager {
   }
 
   protected openEventFileInNewTab(target?: HTMLElement): void {
-    let dataID = target?.getAttribute?.('data-id')
-    debug.log(`openEventFileInNewTab >> data-id ${dataID}`)
-    if (!dataID) return
-    if (dataID.contains('-rep-')) dataID = dataID.replace(/-rep-.*/, '')
-    const link = this.engine.rawData.find(d => d.id === dataID)?.link
-    if (link) void this.chartCtx.workspace.openLinkText(link, '', true)
+    const ganttEvent: GanttItem | undefined = resolveEventTarget(this.engine.rawData, target)
+    this.chartCtx.openInNewTab(ganttEvent?.link)
   }
 
   /**

@@ -1,4 +1,4 @@
-import {apiVersion, MetadataCache, PluginManifest, TFile} from 'obsidian'
+import {apiVersion, App, FrontMatterCache, MetadataCache, PluginManifest, TFile} from 'obsidian'
 import FantasyGanttPlugin from '../main'
 import {DiagnosticsContext} from './diagnostics-context'
 import {SettingsContext} from './settings-context'
@@ -9,6 +9,8 @@ import {CalendarConfig} from '../types/calendar-types'
 import {GanttError} from './gantt-error'
 import {ChartDiagnostics, ErrorId} from '../types/error-types'
 import {ToolbarView} from '../view/toolbar-view'
+import {Popup} from '../util/popup'
+import {GanttItem} from '../types/event-types'
 
 /**
  * Each chart has 1 of these
@@ -107,5 +109,52 @@ export class ChartContext {
   addLog(id: ErrorId, params?: Record<string, string | number>, file?: TFile): void {
     this.diagnosticsContext.addErrorLog(id, params, file?.path)
     this.toolbarView?.setHasWarnings()
+  }
+
+  openInNewTab(filePath?: string) {
+    if (filePath) this.openFile(filePath, true)
+  }
+
+  // openInCurrentTab(filePath?: string) {
+  //   if (filePath) this.openFile(filePath, false)
+  // }
+
+  openToTheRight(filePath?: string) {
+    if (filePath) this.openFile(filePath, 'split')
+  }
+
+  openInNewWindow(filePath?: string) {
+    if (filePath) this.openFile(filePath, 'window')
+  }
+
+  private openFile(filePath: string, newLeaf: 'tab' | 'split' | 'window' | boolean) {
+    /*
+     * TODO add source (empty string in next line)
+     */
+    try {
+      void this.workspace.openLinkText(filePath, '', newLeaf)
+    } catch (err) {
+      Popup.nok('Failed to open file.', err)
+    }
+  }
+
+  showInSystemExplorer(filePath?: string) {
+    type AppWithInternal = App & {
+      showInFolder(path: string): Promise<void>
+    }
+
+    if (filePath) void (this.plugin.app as AppWithInternal).showInFolder(filePath)
+  }
+
+  async changeEventGroup(event: GanttItem, groupName?: string) {
+
+    const frontmatterKey = this.settings.frontMatterProperty_event_group
+
+    await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
+      if (groupName)
+        frontmatter[frontmatterKey] = groupName
+      else
+        delete frontmatter[frontmatterKey]
+    })
   }
 }

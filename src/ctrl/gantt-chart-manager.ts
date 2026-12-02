@@ -165,8 +165,7 @@ export class ChartManager {
 
     if (this.diagnosticsContext.hasWarnings) tv.setHasWarnings()
 
-
-    new ContextMenuBuilder(this.plugin, this.renderEngine.view, this.settingsContext).build()
+    new ContextMenuBuilder(this.plugin, this.renderEngine, this.chartContext).build()
   }
 }
 

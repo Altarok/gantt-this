@@ -1,13 +1,61 @@
-import {Menu} from 'obsidian'
+import {Menu, MenuItem} from 'obsidian'
 import FantasyGanttPlugin from '../main'
 import {Popup} from '../util/popup'
-import {SettingsContext} from '../model/settings-context'
-import {GanttChartView} from '../view/gantt-chart-view'
+import {GanttRenderEngine} from '../render/svg-drawer'
+import {ChartContext} from '../model/chart-context'
+import {resolveEventTarget} from './event-target-resolver'
+import {GroupOrCalendarSettings} from '../types/settings-types'
+import {GanttItem} from '../types/event-types'
 
+type MenuItemWithSubmenu = MenuItem & {
+  setSubmenu?: () => Menu
+}
+
+/**
+ * #Right-click #rightclick menu
+ *
+ * Potential extensions for the future.
+ *
+ * This is an Obsidian context menu, which uses the Lucide icon set.
+ * Add link: link
+ * Add external link: external-link
+ * Edit link: text-cursor-input
+ * Paragraph: pilcrow
+ * Insert: list-plus
+ * Cut: scissors
+ * Copy: copy
+ * Paste: clipboard-check
+ * Paste as plain text: clipboard-type
+ * Select all: box-select (renamed square-dashed in newer Lucide versions)
+ * Copy path: clipboard
+ * Rename...: edit-3 (renamed pen-line in newer Lucide versions)
+ * Move file to...: folder-tree
+ * Bookmark...: bookmark
+ * Rename this heading...: edit-3 (pen-line)
+ * Bookmark this heading...: bookmark
+ * Extract this heading...: git-fork
+ * Change icon: hash
+ * Open in default app: arrow-up-right
+ * Show in system explorer: arrow-up-right
+ * Reveal file in navigation: folder
+ * (Note: The submenu arrows on the right use chevron-right.)
+ */
 export class ContextMenuBuilder {
   constructor(readonly plugin: FantasyGanttPlugin,
-              readonly view: GanttChartView,
-              readonly settings: SettingsContext) {
+              readonly renderEngine: GanttRenderEngine,
+              readonly chartContext: ChartContext) {
+  }
+
+  private get view() {
+    return this.renderEngine.view
+  }
+
+  private get viewModel() {
+    return this.renderEngine.viewModel
+  }
+
+  private get settings() {
+    return this.chartContext.settings
   }
 
   build() {
@@ -15,67 +63,158 @@ export class ContextMenuBuilder {
       event.preventDefault() // prevents standard browser context menu TODO instead extend?
 
       const menu = new Menu()
+
+      const ganttEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, event.target as HTMLElement)
+      if (ganttEvent?.link) {
+        const ganttEventFilePath = ganttEvent.link
+        this.addMenuItem_OpenInNewTab(menu, ganttEventFilePath)
+        this.addMenuItem_OpenToTheRight(menu, ganttEventFilePath)
+        this.addMenuItem_OpenInNewWindow(menu, ganttEventFilePath)
+        this.addSeparator(menu)
+        this.addMenuItem_ChangeGroupDropdown(menu, ganttEvent)
+        this.addSeparator(menu)
+        this.addMenuItem_ShowInSystemExplorer(menu, ganttEventFilePath)
+        this.addSeparator(menu)
+      }
       this.addCopySvgAsPngMenuItem(menu)
+
       menu.showAtPosition({x: event.clientX, y: event.clientY})
     })
   }
 
+  /** Context menu option: Copy current view port of SVG to clipboard as PNG */
   private addCopySvgAsPngMenuItem(menu: Menu) {
-    /* Context menu option 2: Copy SVG as PNG (as of version 0.3.0 ) */
     menu.addItem((item) =>
-      item
-      .setTitle('Copy as image (PNG)')
-      .setIcon('copy')
-      .onClick(() => {
-        try {
-          /* Get the raw XML string from your actual generated SVG element */
-          const svgData = combineSvgsToData(this.view.calendarSvg, this.view.eventSvg)
+      item.setIcon('images').setTitle('Copy chart image to clipboard').onClick(
+        () => {
+          try {
+            /* Get the raw XML string from your actual generated SVG element */
+            const svgData = combineSvgsToData(this.view.calendarSvg, this.view.eventSvg)
 
-          /* Create a hidden canvas element wrapper to convert vector to pixel raster data */
-          const canvas: HTMLCanvasElement = window.createEl('canvas')
-          const ctx = canvas.getContext('2d')
-          if (!ctx) return
+            /* Create a hidden canvas element wrapper to convert vector to pixel raster data */
+            const canvas: HTMLCanvasElement = window.createEl('canvas')
+            const ctx = canvas.getContext('2d')
+            if (!ctx) return
 
-          /* Standard boundaries based on your active dimensions */
-          const dimensions0 = this.view.eventSvg.getBoundingClientRect()
-          const dimensions1 = this.view.calendarSvg.getBoundingClientRect()
-          canvas.width = dimensions0.width
-          canvas.height = dimensions0.height + dimensions1.height
+            /* Standard boundaries based on your active dimensions */
+            const dimensions0 = this.view.eventSvg.getBoundingClientRect()
+            const dimensions1 = this.view.calendarSvg.getBoundingClientRect()
+            canvas.width = dimensions0.width
+            canvas.height = dimensions0.height + dimensions1.height
 
-          /* Set up a modern blob image conversion pipeline */
-          const img = new window.Image()
-          const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'})
-          const url = URL.createObjectURL(svgBlob)
+            /* Set up a modern blob image conversion pipeline */
+            const img = new window.Image()
+            const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'})
+            const url = URL.createObjectURL(svgBlob)
 
 
-          img.onload = () => {
-            // try {
-            ctx.drawImage(img, 0, 0)
-            URL.revokeObjectURL(url)
+            img.onload = () => {
+              // try {
+              ctx.drawImage(img, 0, 0)
+              URL.revokeObjectURL(url)
 
-            /* Extract standard PNG image blob from canvas cache data without a leaking promise */
-            canvas.toBlob((pngBlob) => {
-              if (!pngBlob) {
-                Popup.nok('Copy failed', new Error('Failed to export PNG blob'))
-                return
-              }
-              void copyImageToClipboard(pngBlob)
-            }, 'image/png')
+              /* Extract standard PNG image blob from canvas cache data without a leaking promise */
+              canvas.toBlob((pngBlob) => {
+                if (!pngBlob) {
+                  Popup.nok('Copy failed', new Error('Failed to export PNG blob'))
+                  return
+                }
+                void copyImageToClipboard(pngBlob)
+              }, 'image/png')
 
-            // } catch (err) {
-            //   Popup.nok('Copy failed', err)
-            // } finally {
-            //   URL.revokeObjectURL(url)
-            // }
+              // } catch (err) {
+              //   Popup.nok('Copy failed', err)
+              // } finally {
+              //   URL.revokeObjectURL(url)
+              // }
+            }
+
+            img.src = url
+          } catch (err) {
+            Popup.nok('Copy failed', err)
           }
-
-          img.src = url
-        } catch (err) {
-          Popup.nok('Copy failed', err)
-        }
-      })
+        })
     )
   }
+
+  /** Menu option: Open in new tab */
+  private addMenuItem_OpenInNewTab(menu: Menu, ganttEventFilePath: string) {
+    menu.addItem((item) =>
+      item.setIcon('file-plus').setTitle('Open in new tab').onClick(
+        () => this.chartContext.openInNewTab(ganttEventFilePath))
+    )
+  }
+
+  /** Menu item: Open file in a split view to the right */
+  private addMenuItem_OpenToTheRight(menu: Menu, ganttEventFilePath: string) {
+    menu.addItem((item) =>
+      item.setIcon('separator-vertical').setTitle('Open to the right').onClick(
+        () => this.chartContext.openToTheRight(ganttEventFilePath))
+    )
+  }
+
+  /** Menu item: Open file in a new window */
+  private addMenuItem_OpenInNewWindow(menu: Menu, ganttEventFilePath: string) {
+    menu.addItem((item) =>
+      item.setIcon('picture-in-picture-2').setTitle('Open in new window').onClick(
+        () => this.chartContext.openInNewWindow(ganttEventFilePath))
+    )
+  }
+
+
+  /** Menu item: Open file in a new window */
+  private addMenuItem_ChangeGroupDropdown(menu: Menu, ganttEvent: GanttItem) {
+    menu.addItem((item) => {
+
+      item.setIcon('timeline').setTitle('Change event group')
+      const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
+      if (!submenu) return
+
+      const currentGroupConfigs = this.getCurrentGroupConfigs()
+
+      for (const group of currentGroupConfigs) {
+        submenu.addItem((subItem) => subItem
+        .setTitle(group.id)
+        .onClick(() => this.chartContext.changeEventGroup(ganttEvent, group.id)))
+      }
+    })
+  }
+
+  private getCurrentGroupConfigs(): GroupOrCalendarSettings[] {
+    const groupConfigs: GroupOrCalendarSettings[] = []
+
+    this.viewModel.distinctGroupNames.forEach(groupName => groupConfigs.push(this.settings.getOrCreateGroupConfig(groupName)))
+    groupConfigs.sort((a, b) => {
+      if (a.id === 'general') return -1
+      if (b.id === 'general') return 1
+      return a.id.localeCompare(b.id)
+    })
+    return groupConfigs
+  }
+
+//   menu.addItem((item) => {
+//   item.setTitle('Change group').setIcon('layers')
+//
+//   const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
+//   if (submenu) {
+//     submenu.addItem((subItem) => {
+//       subItem.setTitle('Group A').onClick(() => {})
+//     })
+//   }
+// })
+
+  /** Menu item: Open file in a new window */
+  private addMenuItem_ShowInSystemExplorer(menu: Menu, ganttEventFilePath: string) {
+    menu.addItem((item) =>
+      item.setIcon('arrow-up-right').setTitle('Show in system explorer').onClick(
+        () => this.chartContext.showInSystemExplorer(ganttEventFilePath))
+    )
+  }
+
+  private addSeparator(menu: Menu) {
+    menu.addSeparator()
+  }
+
 }
 
 
