@@ -13,7 +13,7 @@ export function formatErrorMessage(template: string, params?: Record<string, str
  */
 export function throwGanttError(id: ErrorId,
                                 params?: Record<string, string | number>,
-                                file?: TFile): never /* never -> method never returns normally */ {
+                                file?: TFile): never /* -> method never returns normally */ {
   const errorDef = knownErrors[id]
   if (!errorDef) throw new GanttError(id, 'error', 'Unknown error', 'unknown')
 

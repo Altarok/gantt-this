@@ -156,7 +156,7 @@ export const knownErrors: Record<string, ErrorDef> = {
   unknownCalendarType: {
     level: 'error',
     type: 'calendar',
-    messageTemplate: `Unknown calendar type: {type}`
+    messageTemplate: `Unknown calendar type: '{type}'. Please fix '{calendarID}'.`
   },
   unregisteredCalendar: {
     level: 'warn',
