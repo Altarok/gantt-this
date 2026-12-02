@@ -23,12 +23,12 @@ export function parseAndCleanCalendar(newCalendarConfig: CalendarConfig,
   cleanupWeekdays(newCalendarConfig)
 
 
-  const {type, id} = newCalendarConfig
+  const {type} = newCalendarConfig
 
   if (type === 'positional') {
     safetyCheckPositionalConfig(newCalendarConfig)
     extendPositionalConfigDetails(newCalendarConfig)
-  } else if (newCalendarConfig.type === 'rule-based') {
+  } else if (type === 'rule-based') {
     safetyCheckRuleBasedConfig(newCalendarConfig)
   } else {
     throwGanttError('unknownCalendarType', {type})
