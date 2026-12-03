@@ -203,6 +203,8 @@ export class ContextMenuBuilder {
 
   /** Menu item: Change group of event */
   private addMenuItem_ChangeGroup(menu: Menu, ganttEvent: GanttItem) {
+    if (this.chartContext.hasBasesContext && this.chartContext.bases?.areQueryResultsGrouped()) return
+
     menu.addItem((item) => {
 
       item.setIcon('timeline').setTitle('Group')

@@ -170,4 +170,9 @@ export class BasesContext {
   private get config(): BasesViewConfig {
     return this.base.config
   }
+
+  areQueryResultsGrouped(): boolean {
+    const queryResultsGrouped: BasesEntryGroup[] = this.queryResultsGrouped
+    return queryResultsGrouped.length > 1 || (queryResultsGrouped[0]?.hasKey() ?? false)
+  }
 }
