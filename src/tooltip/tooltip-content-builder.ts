@@ -9,8 +9,8 @@ import {formatIntegerWithCommas} from '../util/mathe'
 import {Time} from '../date-calculations/time'
 
 export class TooltipContentBuilder extends TooltipRendererHelper {
-
-  constructor(chartCtx: ChartContext, engine: GanttRenderEngine) {
+  constructor(chartCtx: ChartContext,
+              engine: GanttRenderEngine) {
     super(chartCtx, engine)
   }
 
@@ -64,7 +64,7 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
   /** Adds hint 'Click to open in new tab' to tooltip. */
   private addClickToOpenHint(innerContent: HTMLDivElement, event: GanttItem) {
     if (event.displayType === 'era')
-      innerContent.createDiv({text: '(right-click era events to open related file)', cls: Css.tooltip.link})
+      innerContent.createDiv({text: 'Right-click era events to open related file', cls: Css.tooltip.link})
     else
       innerContent.createDiv({text: 'Click to open in new tab', cls: Css.tooltip.link})
   }
