@@ -86,9 +86,9 @@ export type GanttItem = {
   /** Time of day of event end. */
   get endTimeOfDay(): TimeOfDayParsed | undefined
   get isNotInAGroup(): boolean
-  /**
-   * Returns the `gantt-group` property value or something else when grouping by Bases.
-   */
+  /** Returns the `gantt-group` property value. 'fm' = frontmatter */
+  get fmGroup(): string
+  /** Returns the `gantt-group` property value or overwrite value when grouping by Bases. */
   get group(): string
   set group(val: string)
 

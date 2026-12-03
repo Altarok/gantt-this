@@ -3,9 +3,10 @@ import FantasyGanttPlugin from '../main'
 import {Popup} from '../util/popup'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {ChartContext} from '../model/chart-context'
-import {resolveEventTarget} from './event-target-resolver'
-import {GroupOrCalendarSettings} from '../types/settings-types'
+import {resolveEventTarget} from '../ctrl/event-target-resolver'
 import {GanttItem} from '../types/event-types'
+import {IconPickerModal, IconPickerModalOptions} from './icon-picker-modal'
+import {getAvailableIconIds} from './icon-id-provider'
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu
@@ -54,10 +55,6 @@ export class ContextMenuBuilder {
     return this.renderEngine.viewModel
   }
 
-  private get settings() {
-    return this.chartContext.settings
-  }
-
   build() {
     this.view.chartContainer.addEventListener('contextmenu', (event: MouseEvent) => {
       event.preventDefault() // prevents standard browser context menu TODO instead extend?
@@ -71,7 +68,9 @@ export class ContextMenuBuilder {
         this.addMenuItem_OpenToTheRight(menu, ganttEventFilePath)
         this.addMenuItem_OpenInNewWindow(menu, ganttEventFilePath)
         this.addSeparator(menu)
-        this.addMenuItem_ChangeGroupDropdown(menu, ganttEvent)
+        this.addMenuItem_ChangeShape(menu, ganttEvent)
+        this.addMenuItem_ChangeGroup(menu, ganttEvent)
+        this.addMenuItem_ChangeIcon(menu, ganttEvent)
         this.addSeparator(menu)
         this.addMenuItem_ShowInSystemExplorer(menu, ganttEventFilePath)
         this.addSeparator(menu)
@@ -161,35 +160,81 @@ export class ContextMenuBuilder {
     )
   }
 
+  /** Menu item: Change shape of event */
+  private addMenuItem_ChangeShape(menu: Menu, ganttEvent: GanttItem) {
+    const {isTimeSpan} = ganttEvent
 
-  /** Menu item: Open file in a new window */
-  private addMenuItem_ChangeGroupDropdown(menu: Menu, ganttEvent: GanttItem) {
+    const shapedAndIcons: Record<string, string> = isTimeSpan
+      ?
+      {bar: 'lucide-chart-bar', era: 'lucide-chart-bar-big'}
+      : {
+        point: 'circle',
+        triangle: 'triangle',
+        box: 'square',
+        diamond: 'diamond',
+        pentagon: 'pentagon',
+        hexagon: 'hexagon',
+        octagon: 'octagon',
+        star: 'star',
+        'vertical-line': 'tally-1'
+      }
+
+    const menuIcon = shapedAndIcons[ganttEvent.displayType] ?? 'diamond'
+
     menu.addItem((item) => {
 
-      item.setIcon('timeline').setTitle('Change event group')
+      item.setIcon(menuIcon).setTitle('Shape')
       const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
       if (!submenu) return
 
-      const currentGroupConfigs = this.getCurrentGroupConfigs()
+
+      Object.keys(shapedAndIcons).forEach(key => {
+
+        submenu.addItem((subItem) => subItem
+        .setIcon(shapedAndIcons[key] ?? '')
+        .setTitle(key)
+        .setChecked(key === ganttEvent.displayType)
+        .onClick(() => this.chartContext.changeEventShape(ganttEvent, key)))
+
+      })
+
+    })
+  }
+
+  /** Menu item: Change group of event */
+  private addMenuItem_ChangeGroup(menu: Menu, ganttEvent: GanttItem) {
+    menu.addItem((item) => {
+
+      item.setIcon('timeline').setTitle('Group')
+      const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
+      if (!submenu) return
+
+      const currentGroupConfigs = this.viewModel.distinctGroupConfigs
 
       for (const group of currentGroupConfigs) {
         submenu.addItem((subItem) => subItem
         .setTitle(group.id)
+        .setChecked(group.id === ganttEvent.fmGroup)
         .onClick(() => this.chartContext.changeEventGroup(ganttEvent, group.id)))
       }
     })
   }
 
-  private getCurrentGroupConfigs(): GroupOrCalendarSettings[] {
-    const groupConfigs: GroupOrCalendarSettings[] = []
+  /** Menu item: Change icon of event */
+  private addMenuItem_ChangeIcon(menu: Menu, ganttEvent: GanttItem) {
 
-    this.viewModel.distinctGroupNames.forEach(groupName => groupConfigs.push(this.settings.getOrCreateGroupConfig(groupName)))
-    groupConfigs.sort((a, b) => {
-      if (a.id === 'general') return -1
-      if (b.id === 'general') return 1
-      return a.id.localeCompare(b.id)
-    })
-    return groupConfigs
+    const iconPickerOptions: IconPickerModalOptions = {
+      iconIds: getAvailableIconIds(),
+      initialValue: ganttEvent.svgIconID,
+      onSelect: (iconId: string) =>
+        void this.chartContext.changeEventIcon(ganttEvent, iconId)
+    }
+
+    menu.addItem((item) =>
+      item.setIcon('palette').setTitle('Icon').onClick(() =>
+        new IconPickerModal(this.plugin.app, iconPickerOptions).open()
+      )
+    )
   }
 
 //   menu.addItem((item) => {

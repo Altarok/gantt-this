@@ -146,6 +146,19 @@ export class ChartContext {
     if (filePath) void (this.plugin.app as AppWithInternal).showInFolder(filePath)
   }
 
+  async changeEventShape(event: GanttItem, shapeName?: string) {
+
+    const frontmatterKey = this.settings.frontMatterProperty_event_symbol
+
+    await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
+      if (shapeName)
+        frontmatter[frontmatterKey] = shapeName
+      else
+        delete frontmatter[frontmatterKey]
+    })
+
+  }
+
   async changeEventGroup(event: GanttItem, groupName?: string) {
 
     const frontmatterKey = this.settings.frontMatterProperty_event_group
@@ -157,4 +170,18 @@ export class ChartContext {
         delete frontmatter[frontmatterKey]
     })
   }
+
+  async changeEventIcon(event: GanttItem, iconId?: string) {
+
+    const frontmatterKey = this.settings.frontMatterProperty_event_icon_name
+
+    await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
+      if (iconId)
+        frontmatter[frontmatterKey] = iconId
+      else
+        delete frontmatter[frontmatterKey]
+    })
+  }
+
+
 }

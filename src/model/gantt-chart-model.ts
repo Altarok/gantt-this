@@ -1,5 +1,5 @@
 import {Consts} from '../const/constants'
-import {GroupOrCalendarDrawerData} from '../types/settings-types'
+import {GroupOrCalendarDrawerData, GroupOrCalendarSettings} from '../types/settings-types'
 import {SettingsContext} from './settings-context'
 import {debug} from '../util/debug'
 
@@ -32,6 +32,18 @@ export class GanttChartModel {
 
   get distinctGroupNames(): readonly string[] {
     return this.distinctGrpNames
+  }
+
+  get distinctGroupConfigs(): readonly GroupOrCalendarSettings[] {
+    const groupConfigs: GroupOrCalendarSettings[] = []
+
+    this.distinctGroupNames.forEach(groupName => groupConfigs.push(this.settings.getOrCreateGroupConfig(groupName)))
+    groupConfigs.sort((a, b) => {
+      if (a.id === 'general') return -1
+      if (b.id === 'general') return 1
+      return a.id.localeCompare(b.id)
+    })
+    return groupConfigs
   }
 
   addDistinctCalendar(cal: string) {

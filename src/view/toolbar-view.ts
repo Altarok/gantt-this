@@ -4,7 +4,7 @@ import {GanttChartModel} from '../model/gantt-chart-model'
 import {GanttChartView} from './gantt-chart-view'
 import {ChartContext} from '../model/chart-context'
 import {SettingsContext} from '../model/settings-context'
-import {Destroyable, GroupOrCalendarSettings} from '../types/settings-types'
+import {Destroyable} from '../types/settings-types'
 import {RedrawOption} from '../model/redraw-options'
 import {ChartDropdownMenu} from './toolbar-view-dropdown'
 
@@ -122,7 +122,7 @@ export class ToolbarView implements Destroyable {
     this.createDropdownMenu(button, 'Toggle group visibility', (menu: ChartDropdownMenu) => {
 
       let containsUnknownGroups = false
-      const currentGroupConfigs = this.getCurrentGroupConfigs()
+      const currentGroupConfigs = this.viewModel.distinctGroupConfigs
       for (const group of currentGroupConfigs) {
         let text: string
 
@@ -144,18 +144,6 @@ export class ToolbarView implements Destroyable {
 
   private get settings(): SettingsContext {
     return this.chartCtx.settings
-  }
-
-  private getCurrentGroupConfigs(): GroupOrCalendarSettings[] {
-    const groupConfigs: GroupOrCalendarSettings[] = []
-
-    this.viewModel.distinctGroupNames.forEach(groupName => groupConfigs.push(this.settings.getOrCreateGroupConfig(groupName)))
-    groupConfigs.sort((a, b) => {
-      if (a.id === 'general') return -1
-      if (b.id === 'general') return 1
-      return a.id.localeCompare(b.id)
-    })
-    return groupConfigs
   }
 
   handleToggleBarsButtonClick(): void {

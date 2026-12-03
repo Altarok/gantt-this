@@ -82,8 +82,6 @@ export class EventFileReader {
              frontMatter: FrontMatterCache,
              id: EventId): GanttItem | null {
 
-    // const eventPropertyReader: EventPropertyReader = this.chartCtx.propertyReader
-
     let startDate: ParsedDate | undefined
     let endDate: ParsedDate | undefined
 

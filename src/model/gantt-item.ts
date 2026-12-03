@@ -48,6 +48,10 @@ export class GanttItemImpl implements GanttItem {
     return this.group === NO_GROUP
   }
 
+  get fmGroup(): string {
+    return this.groupValue
+  }
+
   get group(): string {
     return this.overwriteGroup ?? this.groupValue
   }
