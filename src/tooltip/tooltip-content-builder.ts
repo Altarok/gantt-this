@@ -30,7 +30,7 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
     /* Keep method order! */
     this.addTitle(innerContent, event)
     this.addSelectedBasePropertiesTable(innerContent, event)
-    this.addClickToOpenHint(innerContent)
+    this.addClickToOpenHint(innerContent, event)
     this.addDetailedDate(innerContent, event)
   }
 
@@ -62,8 +62,11 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
   }
 
   /** Adds hint 'Click to open in new tab' to tooltip. */
-  private addClickToOpenHint(innerContent: HTMLDivElement) {
-    innerContent.createDiv({text: 'Click to open in new tab', cls: Css.tooltip.link})
+  private addClickToOpenHint(innerContent: HTMLDivElement, event: GanttItem) {
+    if (event.displayType === 'era')
+      innerContent.createDiv({text: '(right-click era events to open related file)', cls: Css.tooltip.link})
+    else
+      innerContent.createDiv({text: 'Click to open in new tab', cls: Css.tooltip.link})
   }
 
   /**
