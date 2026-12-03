@@ -452,7 +452,7 @@ body.is-popout-window svg.gt-svg-canvas {
 }
 
 .gt-item.timespan.era {
-  pointer-events: none;
+  cursor: grab;
   user-select: none;
 }
 

@@ -61,7 +61,7 @@ export class ContextMenuBuilder {
 
       const menu = new Menu()
 
-      const ganttEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, event.target as HTMLElement)
+      const ganttEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, event.target as HTMLElement, {allowEra: true})
       if (ganttEvent?.link) {
         const ganttEventFilePath = ganttEvent.link
         this.addMenuItem_OpenInNewTab(menu, ganttEventFilePath)

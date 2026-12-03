@@ -3,6 +3,7 @@ import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttEventManagerBase} from './event-manager'
 import TooltipManager from '../tooltip/tooltip-manager'
 import {ChartContext} from '../model/chart-context'
+import {resolveEventTarget} from './event-target-resolver'
 
 export class GanttDesktopEventManager extends GanttEventManagerBase {
 
@@ -16,7 +17,8 @@ export class GanttDesktopEventManager extends GanttEventManagerBase {
   private readonly boundSvgClick: (e: MouseEvent) => void
 
 
-  constructor(chartCtx: ChartContext, engine: GanttRenderEngine,
+  constructor(chartCtx: ChartContext,
+              engine: GanttRenderEngine,
               private readonly tooltipManager: TooltipManager) {
     super(chartCtx, engine, false)
 
@@ -72,12 +74,13 @@ export class GanttDesktopEventManager extends GanttEventManagerBase {
     }
   }
 
-  private handleWindowMouseMove(e: MouseEvent) {
+  private handleWindowMouseMove(e: MouseEvent): void {
     if (this.isDragging) super.handleDragInteraction(e.clientX, e.clientY)
   }
 
-  private handleSvgMouseDown(e: MouseEvent) {
-    if ((e.target as HTMLElement).hasAttribute('data-id')) return
+  private handleSvgMouseDown(e: MouseEvent): void {
+    if (resolveEventTarget(this.engine.rawData, e.target as HTMLElement))
+      return
 
     super.startDragInteraction(e.clientX, e.clientY)
   }
