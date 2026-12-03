@@ -28,7 +28,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "esbuild": "^0.28.1",
     "eslint": "^10.13.0",
-    "eslint-plugin-obsidianmd": "^0.4.2",
+    "eslint-plugin-obsidianmd": "^0.6.0",
     "obsidian": "^1.14.4",
     "stylelint": "^17.13.0",
     "stylelint-config-standard": "^40.0.0",
