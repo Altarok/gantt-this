@@ -2,7 +2,7 @@ import {apiVersion, App, FrontMatterCache, MetadataCache, PluginManifest, TFile}
 import FantasyGanttPlugin from '../main'
 import {DiagnosticsContext} from './diagnostics-context'
 import {SettingsContext} from './settings-context'
-import {EventPropertyReader} from '../io/event-property-reader'
+import {FrontmatterReader} from '../io/frontmatter-reader'
 import {BasesContext, GroupedQueryResults} from './bases-context'
 import TextWidthCache from '../render/text-space-cache'
 import {CalendarConfig} from '../types/calendar-types'
@@ -21,7 +21,7 @@ export class ChartContext {
   constructor(readonly plugin: FantasyGanttPlugin,
               private readonly diagnosticsContext: DiagnosticsContext,
               private readonly settingsContext: SettingsContext,
-              private readonly eventPropertyReader: EventPropertyReader,
+              private readonly eventPropertyReader: FrontmatterReader,
               private readonly textWidthCache: TextWidthCache,
               private readonly basesCtx?: BasesContext) {
   }

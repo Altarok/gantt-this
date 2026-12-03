@@ -1,6 +1,6 @@
 import {App} from 'obsidian'
 import {GanttItem} from '../types/event-types'
-import {EventPropertyReader} from './event-property-reader'
+import {FrontmatterReader} from './frontmatter-reader'
 
 /**
  * Resolves predecessor and successor links across Gantt items using Obsidian's
@@ -17,7 +17,7 @@ import {EventPropertyReader} from './event-property-reader'
  */
 export function findPredecessorsAndSuccessors(app: App,
                                               items: GanttItem[],
-                                              eventPropertyReader: EventPropertyReader) {
+                                              eventPropertyReader: FrontmatterReader) {
   const itemsByFilePath: Record<string, GanttItem[]> = {}
 
   items.forEach(item => {

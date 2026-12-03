@@ -13,7 +13,7 @@ function stripObsidianLinkBrackets(input?: string): string | undefined {
   return input
 }
 
-export class EventPropertyReader {
+export class FrontmatterReader {
   constructor(private readonly settings: SettingsContext,
               private readonly basesCtx?: BasesContext) {
   }

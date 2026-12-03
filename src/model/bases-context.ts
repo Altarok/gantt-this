@@ -12,7 +12,7 @@ import {
 } from 'obsidian'
 import FantasyGanttPlugin from '../main'
 import {GanttItem} from '../types/event-types'
-import {EventPropertyReader} from '../io/event-property-reader'
+import {FrontmatterReader} from '../io/frontmatter-reader'
 
 export type GroupedQueryResults = {
   groupName?: string
@@ -89,7 +89,7 @@ export class BasesContext {
   }
 
   /** Filter base's query results by start date and checkbox */
-  filterQueryResults(eventPropertyReader: EventPropertyReader): GroupedQueryResults[] {
+  filterQueryResults(eventPropertyReader: FrontmatterReader): GroupedQueryResults[] {
     const isCheckboxMarkerOptional = this.plugin.settings.frontMatterProperty_gantt_this_optional
     const queryResultsGrouped: BasesEntryGroup[] = this.queryResultsGrouped
 
@@ -114,7 +114,7 @@ export class BasesContext {
   }
 
   private queryResultsToFiles(queryResults: BasesEntry[],
-                              eventPropertyReader: EventPropertyReader,
+                              eventPropertyReader: FrontmatterReader,
                               isCheckboxMarkerOptional: boolean) {
     return queryResults.filter(entry => {
       const cache = this.plugin.app.metadataCache.getFileCache(entry.file)

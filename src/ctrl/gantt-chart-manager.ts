@@ -7,7 +7,7 @@ import {setToolbarReactions} from './toolbar-controller'
 import TextWidthCache from '../render/text-space-cache'
 import {BasesContext} from '../model/bases-context'
 import {GanttChartModel} from '../model/gantt-chart-model'
-import {EventPropertyReader} from '../io/event-property-reader'
+import {FrontmatterReader} from '../io/frontmatter-reader'
 import {SettingsContext} from '../model/settings-context'
 import {cacheKnownCalendars} from '../io/calendar-file-reader'
 import {ChartDataLoader} from '../io/chart-data-loader'
@@ -25,7 +25,7 @@ import {ContextMenuBuilder} from './context-menu'
 export class ChartManager {
   private readonly diagnosticsContext: DiagnosticsContext
   private readonly settingsContext: SettingsContext
-  private readonly eventPropertyReader: EventPropertyReader
+  private readonly eventPropertyReader: FrontmatterReader
   private readonly chartContext: ChartContext
   private readonly dataLoader: ChartDataLoader
   private readonly uiManager: ChartUiManager
@@ -45,7 +45,7 @@ export class ChartManager {
               readonly basesCtx?: BasesContext) {
     this.diagnosticsContext = new DiagnosticsContext()
     this.settingsContext = new SettingsContext(plugin.settings, rawChartInput)
-    this.eventPropertyReader = new EventPropertyReader(this.settingsContext, basesCtx)
+    this.eventPropertyReader = new FrontmatterReader(this.settingsContext, basesCtx)
 
     this.chartContext = new ChartContext(plugin, this.diagnosticsContext, this.settingsContext,
       this.eventPropertyReader, new TextWidthCache(), basesCtx)
