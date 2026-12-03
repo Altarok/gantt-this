@@ -1,7 +1,7 @@
 {
   "id": "gantt-this",
   "name": "Gantt this",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "minAppVersion": "1.14.0",
   "description": "A Gantt chart showing multiple TTRPG calendars at once.",
   "author": "Altarok",
