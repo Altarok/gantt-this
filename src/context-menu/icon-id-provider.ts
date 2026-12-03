@@ -7,7 +7,7 @@ export function getAvailableIconIds(): string[] {
 
   for (const id of uniqueIds) {
     try {
-      if (!id.contains(' ') && getIcon(id) !== null) {
+      if (!id.includes(' ') && getIcon(id) !== null) {
         validIds.push(id)
       }
     } catch {
