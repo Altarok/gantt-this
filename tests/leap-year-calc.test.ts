@@ -1,8 +1,7 @@
 import {describe, expect, it} from 'vitest'
 import {isCustomLeapYear, isGregorianLeapYear} from '../src/date-calculations/leap-year-calc'
 import {gregorianConfig, mayanConfig, MockCalendarConfig, shireConfig} from './test-configs'
-import {CalendarConfig, RuleBasedCalendarConfig} from '../src/types/settings-types'
-
+import {CalendarConfig, RuleBasedCalendarConfig} from '../src/types/calendar-types'
 
 const bullshitCalendarConfig: CalendarConfig = {
   ...MockCalendarConfig,
@@ -70,7 +69,7 @@ describe('Leap year calculations should be skipped for', () => {
   })
 
   it('nonsense data', () => {
-    bullshitCalendarConfig.ruleBasedDetails!.leapYearRule.ruleType = 'interval'
+    bullshitCalendarConfig.ruleBasedDetails!.leapYearRule!.ruleType = 'interval'
     expect(isCustomLeapYear(0, bullshitCalendarConfig)).toBe(false)
 
     // @ts-ignore bullshit data
@@ -79,7 +78,7 @@ describe('Leap year calculations should be skipped for', () => {
   })
 
   it('no data', () => {
-    expect(isCustomLeapYear(0, null)).toBe(false)
+    expect(isCustomLeapYear(0, null as unknown as CalendarConfig)).toBe(false)
   })
 })
 
