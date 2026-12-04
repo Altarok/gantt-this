@@ -151,10 +151,8 @@ export class ChartContext {
     const frontmatterKey = this.settings.frontMatterProperty_event_symbol
 
     await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
-      if (shapeName)
-        frontmatter[frontmatterKey] = shapeName
-      else
-        delete frontmatter[frontmatterKey]
+      if (shapeName) frontmatter[frontmatterKey] = shapeName
+      else delete frontmatter[frontmatterKey]
     })
 
   }
@@ -164,10 +162,8 @@ export class ChartContext {
     const frontmatterKey = this.settings.frontMatterProperty_event_group
 
     await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
-      if (groupName)
-        frontmatter[frontmatterKey] = groupName
-      else
-        delete frontmatter[frontmatterKey]
+      if (groupName) frontmatter[frontmatterKey] = groupName
+      else delete frontmatter[frontmatterKey]
     })
   }
 
@@ -176,12 +172,19 @@ export class ChartContext {
     const frontmatterKey = this.settings.frontMatterProperty_event_icon_name
 
     await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
-      if (iconId)
-        frontmatter[frontmatterKey] = iconId
-      else
-        delete frontmatter[frontmatterKey]
+      if (iconId) frontmatter[frontmatterKey] = iconId
+      else delete frontmatter[frontmatterKey]
     })
   }
 
+  async changeEventIconColor(event: GanttItem, hexColor?: string) {
+
+    const frontmatterKey = this.settings.frontMatterProperty_event_icon_color
+
+    await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
+      if (hexColor) frontmatter[frontmatterKey] = hexColor
+      else delete frontmatter[frontmatterKey]
+    })
+  }
 
 }

@@ -7,6 +7,7 @@ import {resolveEventTarget} from '../ctrl/event-target-resolver'
 import {GanttItem} from '../types/event-types'
 import {IconPickerModal, IconPickerModalOptions} from './icon-picker-modal'
 import {getAvailableIconIds} from './icon-id-provider'
+import {openColorPicker} from './color-picker'
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu
@@ -68,9 +69,9 @@ export class ContextMenuBuilder {
         this.addMenuItem_OpenToTheRight(menu, ganttEventFilePath)
         this.addMenuItem_OpenInNewWindow(menu, ganttEventFilePath)
         this.addSeparator(menu)
-        this.addMenuItem_ChangeShape(menu, ganttEvent)
+        this.addMenuItem_ChangeShape(menu, ganttEvent, event.x, event.y)
         this.addMenuItem_ChangeGroup(menu, ganttEvent)
-        this.addMenuItem_ChangeIcon(menu, ganttEvent)
+        this.addMenuItem_ChangeIcon(menu, ganttEvent, event.x, event.y)
         this.addSeparator(menu)
         this.addMenuItem_ShowInSystemExplorer(menu, ganttEventFilePath)
         this.addSeparator(menu)
@@ -161,7 +162,9 @@ export class ContextMenuBuilder {
   }
 
   /** Menu item: Change shape of event */
-  private addMenuItem_ChangeShape(menu: Menu, ganttEvent: GanttItem) {
+  private addMenuItem_ChangeShape(menu: Menu,
+                                  ganttEvent: GanttItem,
+                                  x: number, y: number) {
     const {isTimeSpan} = ganttEvent
 
     const shapedAndIcons: Record<string, string> = isTimeSpan
@@ -183,7 +186,7 @@ export class ContextMenuBuilder {
 
     menu.addItem((item) => {
 
-      item.setIcon(menuIcon).setTitle('Shape')
+      item.setIcon( /* 'shapes' */  menuIcon).setTitle('Shape')
       const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
       if (!submenu) return
 
@@ -194,7 +197,17 @@ export class ContextMenuBuilder {
         .setChecked(key === ganttEvent.displayType)
         .onClick(() => this.chartContext.changeEventShape(ganttEvent, key)))
       })
+
       submenu.addSeparator()
+      submenu.addItem((subItem) => {
+        subItem.setIcon('palette').setTitle('Color').onClick(
+          () => {
+            openColorPicker(ganttEvent.svgIconColor,
+              (hexColor?: string) => void this.chartContext.changeEventIconColor(ganttEvent, hexColor),
+              x, y
+            )
+          })
+      })
       submenu.addItem((subItem) => subItem
       .setIcon('x').setTitle('Remove')
       .setChecked(!ganttEvent.displayType)
@@ -231,16 +244,18 @@ export class ContextMenuBuilder {
   }
 
   /** Menu item: Change icon of event */
-  private addMenuItem_ChangeIcon(menu: Menu, ganttEvent: GanttItem) {
+  private addMenuItem_ChangeIcon(menu: Menu,
+                                 ganttEvent: GanttItem,
+                                 x: number, y: number) {
 
     menu.addItem((item) => {
 
-      item.setIcon('palette').setTitle('Icon')
+      item.setIcon('smile-plus').setTitle('Icon')
       const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
       if (!submenu) return
 
       submenu.addItem((subItem) => subItem
-      .setIcon('pencil').setTitle('Change')
+      .setIcon('pencil').setTitle('Icon')
       .onClick(() => {
         const iconPickerOptions: IconPickerModalOptions = {
           iconIds: getAvailableIconIds(),
@@ -250,6 +265,15 @@ export class ContextMenuBuilder {
         }
         new IconPickerModal(this.plugin.app, iconPickerOptions).open()
       }))
+      submenu.addItem((subItem) => {
+        subItem.setIcon('palette').setTitle('Color').onClick(
+          () => {
+            openColorPicker(ganttEvent.svgIconColor,
+              (hexColor?: string) => void this.chartContext.changeEventIconColor(ganttEvent, hexColor),
+              x, y
+            )
+          })
+      })
       submenu.addSeparator()
       submenu.addItem((subItem) => subItem
       .setIcon('x').setTitle('Remove')
