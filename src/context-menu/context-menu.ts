@@ -187,16 +187,18 @@ export class ContextMenuBuilder {
       const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
       if (!submenu) return
 
-
       Object.keys(shapedAndIcons).forEach(key => {
-
         submenu.addItem((subItem) => subItem
         .setIcon(shapedAndIcons[key] ?? '')
         .setTitle(key)
         .setChecked(key === ganttEvent.displayType)
         .onClick(() => this.chartContext.changeEventShape(ganttEvent, key)))
-
       })
+      submenu.addSeparator()
+      submenu.addItem((subItem) => subItem
+      .setIcon('x').setTitle('Remove')
+      .setChecked(!ganttEvent.displayType)
+      .onClick(() => this.chartContext.changeEventShape(ganttEvent)))
 
     })
   }
@@ -219,36 +221,41 @@ export class ContextMenuBuilder {
         .setChecked(group.id === ganttEvent.fmGroup)
         .onClick(() => this.chartContext.changeEventGroup(ganttEvent, group.id)))
       }
+      submenu.addSeparator()
+      submenu.addItem((subItem) => subItem
+      .setIcon('x').setTitle('Remove')
+      .setChecked(!ganttEvent.displayType)
+      .onClick(() => this.chartContext.changeEventGroup(ganttEvent)))
+
     })
   }
 
   /** Menu item: Change icon of event */
   private addMenuItem_ChangeIcon(menu: Menu, ganttEvent: GanttItem) {
 
-    const iconPickerOptions: IconPickerModalOptions = {
-      iconIds: getAvailableIconIds(),
-      initialValue: ganttEvent.svgIconID,
-      onSelect: (iconId: string) =>
-        void this.chartContext.changeEventIcon(ganttEvent, iconId)
-    }
+    menu.addItem((item) => {
 
-    menu.addItem((item) =>
-      item.setIcon('palette').setTitle('Icon').onClick(() =>
+      item.setIcon('palette').setTitle('Icon')
+      const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
+      if (!submenu) return
+
+      submenu.addItem((subItem) => subItem
+      .setIcon('pencil').setTitle('Change')
+      .onClick(() => {
+        const iconPickerOptions: IconPickerModalOptions = {
+          iconIds: getAvailableIconIds(),
+          initialValue: ganttEvent.svgIconID,
+          onSelect: (iconId: string) =>
+            void this.chartContext.changeEventIcon(ganttEvent, iconId)
+        }
         new IconPickerModal(this.plugin.app, iconPickerOptions).open()
-      )
-    )
+      }))
+      submenu.addSeparator()
+      submenu.addItem((subItem) => subItem
+      .setIcon('x').setTitle('Remove')
+      .onClick(() => this.chartContext.changeEventIcon(ganttEvent)))
+    })
   }
-
-//   menu.addItem((item) => {
-//   item.setTitle('Change group').setIcon('layers')
-//
-//   const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
-//   if (submenu) {
-//     submenu.addItem((subItem) => {
-//       subItem.setTitle('Group A').onClick(() => {})
-//     })
-//   }
-// })
 
   /** Menu item: Open file in a new window */
   private addMenuItem_ShowInSystemExplorer(menu: Menu, ganttEventFilePath: string) {
