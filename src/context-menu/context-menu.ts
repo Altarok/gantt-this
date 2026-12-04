@@ -69,8 +69,8 @@ export class ContextMenuBuilder {
         this.addMenuItem_OpenToTheRight(menu, ganttEventFilePath)
         this.addMenuItem_OpenInNewWindow(menu, ganttEventFilePath)
         this.addSeparator(menu)
-        this.addMenuItem_ChangeShape(menu, ganttEvent, event.x, event.y)
         this.addMenuItem_ChangeGroup(menu, ganttEvent)
+        this.addMenuItem_ChangeShape(menu, ganttEvent, event.x, event.y)
         this.addMenuItem_ChangeIcon(menu, ganttEvent, event.x, event.y)
         this.addSeparator(menu)
         this.addMenuItem_ShowInSystemExplorer(menu, ganttEventFilePath)
@@ -161,6 +161,28 @@ export class ContextMenuBuilder {
     )
   }
 
+  /** Menu item: Change group of event */
+  private addMenuItem_ChangeGroup(menu: Menu, ganttEvent: GanttItem) {
+    if (this.chartContext.hasBasesContext && this.chartContext.bases?.areQueryResultsGrouped()) return
+
+    menu.addItem((item) => {
+
+      item.setIcon('timeline').setTitle('Group')
+      const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
+      if (!submenu) return
+
+      const currentGroupConfigs = this.viewModel.distinctGroupConfigs
+
+      for (const group of currentGroupConfigs) {
+        submenu.addItem(subItem => subItem.setTitle(group.id).setChecked(group.id === ganttEvent.fmGroup)
+          .onClick(() => this.frontmatterWriter.changeEventGroup(ganttEvent, group.id)))
+      }
+      submenu.addSeparator()
+      submenu.addItem(subItem => subItem.setIcon('x').setTitle('Remove')
+        .onClick(() => this.frontmatterWriter.changeEventGroup(ganttEvent)))
+    })
+  }
+
   /** Menu item: Change shape of event */
   private addMenuItem_ChangeShape(menu: Menu,
                                   ganttEvent: GanttItem,
@@ -191,57 +213,23 @@ export class ContextMenuBuilder {
       if (!submenu) return
 
       Object.keys(shapedAndIcons).forEach(key => {
-        submenu.addItem((subItem) => subItem
-        .setIcon(shapedAndIcons[key] ?? '')
-        .setTitle(key)
-        .setChecked(key === ganttEvent.displayType)
-        .onClick(() => this.chartContext.changeEventShape(ganttEvent, key)))
+        submenu.addItem((subItem) => subItem.setIcon(shapedAndIcons[key] ?? '')
+          .setTitle(key).setChecked(key === ganttEvent.displayType)
+          .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent, key)))
       })
 
       submenu.addSeparator()
       submenu.addItem((subItem) => {
         subItem.setIcon('palette').setTitle('Color').onClick(
-          () => {
-            openColorPicker(ganttEvent.svgIconColor,
-              (hexColor?: string) => void this.chartContext.changeEventIconColor(ganttEvent, hexColor),
-              x, y
-            )
-          })
+          () => openColorPicker(ganttEvent.svgIconColor,
+            (hexColor?: string) => void this.frontmatterWriter.changeEventShapeColor(ganttEvent, hexColor), x, y)
+        )
       })
-      submenu.addItem((subItem) => subItem
-      .setIcon('x').setTitle('Remove')
-      .setChecked(!ganttEvent.displayType)
-      .onClick(() => this.chartContext.changeEventShape(ganttEvent)))
-
+      submenu.addItem((subItem) => subItem.setIcon('x').setTitle('Remove')
+        .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent)))
     })
   }
 
-  /** Menu item: Change group of event */
-  private addMenuItem_ChangeGroup(menu: Menu, ganttEvent: GanttItem) {
-    if (this.chartContext.hasBasesContext && this.chartContext.bases?.areQueryResultsGrouped()) return
-
-    menu.addItem((item) => {
-
-      item.setIcon('timeline').setTitle('Group')
-      const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
-      if (!submenu) return
-
-      const currentGroupConfigs = this.viewModel.distinctGroupConfigs
-
-      for (const group of currentGroupConfigs) {
-        submenu.addItem((subItem) => subItem
-        .setTitle(group.id)
-        .setChecked(group.id === ganttEvent.fmGroup)
-        .onClick(() => this.chartContext.changeEventGroup(ganttEvent, group.id)))
-      }
-      submenu.addSeparator()
-      submenu.addItem((subItem) => subItem
-      .setIcon('x').setTitle('Remove')
-      .setChecked(!ganttEvent.displayType)
-      .onClick(() => this.chartContext.changeEventGroup(ganttEvent)))
-
-    })
-  }
 
   /** Menu item: Change icon of event */
   private addMenuItem_ChangeIcon(menu: Menu,
@@ -255,29 +243,24 @@ export class ContextMenuBuilder {
       if (!submenu) return
 
       submenu.addItem((subItem) => subItem
-      .setIcon('pencil').setTitle('Icon')
-      .onClick(() => {
-        const iconPickerOptions: IconPickerModalOptions = {
-          iconIds: getAvailableIconIds(),
-          initialValue: ganttEvent.svgIconID,
-          onSelect: (iconId: string) =>
-            void this.chartContext.changeEventIcon(ganttEvent, iconId)
-        }
-        new IconPickerModal(this.plugin.app, iconPickerOptions).open()
-      }))
-      submenu.addItem((subItem) => {
-        subItem.setIcon('palette').setTitle('Color').onClick(
-          () => {
-            openColorPicker(ganttEvent.svgIconColor,
-              (hexColor?: string) => void this.chartContext.changeEventIconColor(ganttEvent, hexColor),
-              x, y
-            )
-          })
-      })
+        .setIcon('pencil').setTitle('Icon')
+        .onClick(() => {
+          const iconPickerOptions: IconPickerModalOptions = {
+            iconIds: getAvailableIconIds(),
+            initialValue: ganttEvent.svgIconID,
+            onSelect: (iconId: string) => void this.frontmatterWriter.changeEventIcon(ganttEvent, iconId)
+          }
+          new IconPickerModal(this.plugin.app, iconPickerOptions).open()
+        }))
       submenu.addSeparator()
-      submenu.addItem((subItem) => subItem
-      .setIcon('x').setTitle('Remove')
-      .onClick(() => this.chartContext.changeEventIcon(ganttEvent)))
+      submenu.addItem((subItem) => {
+        subItem.setIcon('palette').setTitle('Color')
+          .onClick(() => openColorPicker(ganttEvent.svgIconColor,
+            (hexColor?: string) => void this.frontmatterWriter.changeEventIconColor(ganttEvent, hexColor), x, y)
+          )
+      })
+      submenu.addItem((subItem) => subItem.setIcon('x').setTitle('Remove')
+        .onClick(() => this.frontmatterWriter.changeEventIcon(ganttEvent)))
     })
   }
 
@@ -291,6 +274,10 @@ export class ContextMenuBuilder {
 
   private addSeparator(menu: Menu) {
     menu.addSeparator()
+  }
+
+  private get frontmatterWriter() {
+    return this.chartContext.frontmatterWriter
   }
 
 }

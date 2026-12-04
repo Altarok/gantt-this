@@ -1,4 +1,4 @@
-import {apiVersion, App, FrontMatterCache, MetadataCache, PluginManifest, TFile} from 'obsidian'
+import {apiVersion, App, MetadataCache, PluginManifest, TFile} from 'obsidian'
 import FantasyGanttPlugin from '../main'
 import {DiagnosticsContext} from './diagnostics-context'
 import {SettingsContext} from './settings-context'
@@ -10,12 +10,13 @@ import {GanttError} from './gantt-error'
 import {ChartDiagnostics, ErrorId} from '../types/error-types'
 import {ToolbarView} from '../view/toolbar-view'
 import {Popup} from '../util/popup'
-import {GanttItem} from '../types/event-types'
+import {FrontmatterWriter} from '../io/frontmatter-writer'
 
 /**
  * Each chart has 1 of these
  */
 export class ChartContext {
+  readonly frontmatterWriter: FrontmatterWriter
   toolbarView?: ToolbarView
 
   constructor(readonly plugin: FantasyGanttPlugin,
@@ -24,6 +25,7 @@ export class ChartContext {
               private readonly eventPropertyReader: FrontmatterReader,
               private readonly textWidthCache: TextWidthCache,
               private readonly basesCtx?: BasesContext) {
+    this.frontmatterWriter = new FrontmatterWriter(plugin, settingsContext)
   }
 
   get settings(): SettingsContext {
@@ -144,47 +146,6 @@ export class ChartContext {
     }
 
     if (filePath) void (this.plugin.app as AppWithInternal).showInFolder(filePath)
-  }
-
-  async changeEventShape(event: GanttItem, shapeName?: string) {
-
-    const frontmatterKey = this.settings.frontMatterProperty_event_symbol
-
-    await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
-      if (shapeName) frontmatter[frontmatterKey] = shapeName
-      else delete frontmatter[frontmatterKey]
-    })
-
-  }
-
-  async changeEventGroup(event: GanttItem, groupName?: string) {
-
-    const frontmatterKey = this.settings.frontMatterProperty_event_group
-
-    await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
-      if (groupName) frontmatter[frontmatterKey] = groupName
-      else delete frontmatter[frontmatterKey]
-    })
-  }
-
-  async changeEventIcon(event: GanttItem, iconId?: string) {
-
-    const frontmatterKey = this.settings.frontMatterProperty_event_icon_name
-
-    await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
-      if (iconId) frontmatter[frontmatterKey] = iconId
-      else delete frontmatter[frontmatterKey]
-    })
-  }
-
-  async changeEventIconColor(event: GanttItem, hexColor?: string) {
-
-    const frontmatterKey = this.settings.frontMatterProperty_event_icon_color
-
-    await this.plugin.app.fileManager.processFrontMatter(event.file, (frontmatter: FrontMatterCache) => {
-      if (hexColor) frontmatter[frontmatterKey] = hexColor
-      else delete frontmatter[frontmatterKey]
-    })
   }
 
 }
