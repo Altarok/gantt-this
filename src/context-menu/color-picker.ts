@@ -7,13 +7,11 @@ export function openColorPicker(initialColor: string | undefined,
 
   debug.log(`openColorPicker >> at ${x},${y}`)
 
-  const input = window.document.createElement('input')
+  const input = createEl('input', {cls: 'gt-color-picker'})
   input.type = 'color'
   input.value = normalizeHex(initialColor)
-  input.style.position = 'fixed'
   input.style.left = `${Math.round(x)}px`
   input.style.top = `${Math.round(y)}px`
-  input.style.opacity = '0.001'
 
   const cleanup = () => {
     input.remove()

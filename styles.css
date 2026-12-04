@@ -758,3 +758,8 @@ body.is-popout-window svg.gt-svg-canvas {
   min-width: 20px;
   min-height: 20px;
 }
+
+.gt-color-picker {
+  position: fixed;
+  opacity: 0.001;
+}
