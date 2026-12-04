@@ -7,7 +7,7 @@ export function openColorPicker(initialColor: string | undefined,
 
   debug.log(`openColorPicker >> at ${x},${y}`)
 
-  const input = createEl('input', {cls: 'gt-color-picker'})
+  const input = window.createEl('input', {cls: 'gt-color-picker'})
   input.type = 'color'
   input.value = normalizeHex(initialColor)
   input.style.left = `${Math.round(x)}px`
