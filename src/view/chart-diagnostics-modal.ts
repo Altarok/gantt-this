@@ -59,7 +59,7 @@ export class ChartDiagnosticsModal extends Modal {
 
         this.plugin.registerDomEvent(link as HTMLElement, 'click', (e) => {
           e.preventDefault()
-          void this.plugin.app.workspace.openLinkText(filepath, '', true)
+          void this.chartCtx.openInNewTab(filepath)
         })
       }
     }

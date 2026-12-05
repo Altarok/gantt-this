@@ -41,7 +41,8 @@ export default class FantasyGanttPlugin extends Plugin {
       name: 'Gantt this',
       icon: 'lucide-chart-bar-stacked',
       factory: (controller, containerEl) => {
-        return new GanttThisBasesView(this, controller, containerEl)
+        const currentFile = this.app.workspace.getActiveFile()
+        return new GanttThisBasesView(this, controller, containerEl, currentFile?.path ?? '')
       },
       options: () => ([
         {
@@ -101,7 +102,7 @@ export default class FantasyGanttPlugin extends Plugin {
 
     const rawChartInput: RawChartInput = readCodeBlock(currentFile.parent.path, source)
 
-    const chartManager = new ChartManager(this, el, rawChartInput)
+    const chartManager = new ChartManager(this, el, rawChartInput, currentFile.path ?? '')
 
     await chartManager.renderGantt()
 

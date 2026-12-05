@@ -269,7 +269,7 @@ export class GanttChartView {
 
     if (sourceFilePath) {
       this.chartCtx.plugin.registerDomEvent(badge as unknown as HTMLElement,
-        'click', () => void this.chartCtx.workspace.openLinkText(sourceFilePath, '', true)
+        'click', () => void this.chartCtx.openInNewTab(sourceFilePath)
       )
     }
   }

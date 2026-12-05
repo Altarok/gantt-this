@@ -21,7 +21,8 @@ export class GanttThisBasesView extends BasesView {
 
   constructor(readonly plugin: FantasyGanttPlugin,
               readonly controller: QueryController,
-              parentEl: HTMLElement) {
+              parentEl: HTMLElement,
+              private readonly chartFilePath: string) {
     super(controller)
     this.containerEl = parentEl.createDiv('bases-example-view-container')
     this.basesCtx = new BasesContext(this.plugin, this)
@@ -53,7 +54,7 @@ export class GanttThisBasesView extends BasesView {
   private completeRedraw(rawChartInput: RawChartInput) {
     this.containerEl.empty()
     this.chartManager?.reset()
-    this.chartManager = new ChartManager(this.plugin, this.containerEl, rawChartInput, this.basesCtx)
+    this.chartManager = new ChartManager(this.plugin, this.containerEl, rawChartInput, this.chartFilePath, this.basesCtx)
     try {
       void this.chartManager.renderGantt()
     } catch {

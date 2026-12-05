@@ -45,7 +45,8 @@ export class CodeBlockCreatorModal extends Modal {
         calendarPathSearchRecursive: output.calendarPathSearchRecursive as boolean ?? undefined
       }
 
-      const renderer = new ChartManager(this.plugin, previewEl, rawChartInput)
+      const currentFile = this.app.workspace.getActiveFile()
+      const renderer = new ChartManager(this.plugin, previewEl, rawChartInput, currentFile?.path ?? '')
 
       void renderer.renderGantt()
     }

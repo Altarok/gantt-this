@@ -42,12 +42,13 @@ export class ChartManager {
   constructor(readonly plugin: FantasyGanttPlugin,
               readonly container: HTMLElement,
               readonly rawChartInput: RawChartInput,
+              chartFilePath: string,
               readonly basesCtx?: BasesContext) {
     this.diagnosticsContext = new DiagnosticsContext()
     this.settingsContext = new SettingsContext(plugin.settings, rawChartInput)
     this.eventPropertyReader = new FrontmatterReader(this.settingsContext, basesCtx)
 
-    this.chartContext = new ChartContext(plugin, this.diagnosticsContext, this.settingsContext,
+    this.chartContext = new ChartContext(plugin, chartFilePath, this.diagnosticsContext, this.settingsContext,
       this.eventPropertyReader, new TextWidthCache(), basesCtx)
 
     this.rerenderCooldownMs = 1000 * this.settingsContext.rerenderCooldownSeconds

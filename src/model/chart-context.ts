@@ -11,6 +11,7 @@ import {ChartDiagnostics, ErrorId} from '../types/error-types'
 import {ToolbarView} from '../view/toolbar-view'
 import {Popup} from '../util/popup'
 import {FrontmatterWriter} from '../io/frontmatter-writer'
+import {debug} from '../util/debug'
 
 /**
  * Each chart has 1 of these
@@ -20,11 +21,13 @@ export class ChartContext {
   toolbarView?: ToolbarView
 
   constructor(readonly plugin: FantasyGanttPlugin,
+              private readonly chartFilePath: string,
               private readonly diagnosticsContext: DiagnosticsContext,
               private readonly settingsContext: SettingsContext,
               private readonly eventPropertyReader: FrontmatterReader,
               private readonly textWidthCache: TextWidthCache,
               private readonly basesCtx?: BasesContext) {
+    debug.info(`ChartContext ** in file '${chartFilePath}'`)
     this.frontmatterWriter = new FrontmatterWriter(plugin, settingsContext)
   }
 
@@ -134,7 +137,7 @@ export class ChartContext {
      * TODO add source (empty string in next line)
      */
     try {
-      void this.workspace.openLinkText(filePath, '', newLeaf)
+      void this.workspace.openLinkText(filePath, this.chartFilePath, newLeaf)
     } catch (err) {
       Popup.nok('Failed to open file.', err)
     }
