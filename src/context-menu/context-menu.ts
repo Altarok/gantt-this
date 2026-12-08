@@ -8,6 +8,7 @@ import {GanttItem} from '../types/event-types'
 import {IconPickerModal, IconPickerModalOptions} from './icon-picker-modal'
 import {getAvailableIconIds} from './icon-id-provider'
 import {openColorPicker} from './color-picker'
+import {createAxisDateDescription} from "../date-calculations/dates";
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu
@@ -65,6 +66,7 @@ export class ContextMenuBuilder {
       const ganttEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, event.target as HTMLElement, {allowEra: true})
       if (ganttEvent?.link) {
         const ganttEventFilePath = ganttEvent.link
+        this.addHeaderItem_EventDate(menu, ganttEvent)
         this.addMenuItem_OpenInNewTab(menu, ganttEventFilePath)
         this.addMenuItem_OpenToTheRight(menu, ganttEventFilePath)
         this.addMenuItem_OpenInNewWindow(menu, ganttEventFilePath)
@@ -80,6 +82,23 @@ export class ContextMenuBuilder {
 
       menu.showAtPosition({x: event.clientX, y: event.clientY})
     })
+  }
+
+  private addHeaderItem_EventDate(menu: Menu, ganttEvent: GanttItem) {
+    const {calendarId, startDay} = ganttEvent
+    const calConfig = this.chartContext.calendarCache.get(calendarId)
+    if (!calConfig) return
+    const date = createAxisDateDescription(startDay, calConfig, true)
+    if (!date) return
+    menu.addItem(item => item.setIcon('calendar').setTitle(date).setDisabled(true))
+    menu.addItem(item => item.setIcon('ruler').setTitle('Measure time distance'))
+    /*
+     * TODO
+     * add statemachine
+     * add param map to createAxisDateDescription
+     * skip day / month in createAxisDateDescription when input hs no day or month
+     */
+    this.addSeparator(menu)
   }
 
   /** Context menu option: Copy current view port of SVG to clipboard as PNG */
