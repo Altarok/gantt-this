@@ -10,7 +10,6 @@ import {getAvailableIconIds} from './icon-id-provider'
 import {openColorPicker} from './color-picker'
 import {createAxisDateDescription} from '../date-calculations/dates'
 import {TimeDistanceRuler} from '../render/time-diff-ruler'
-import {EventHighlightRenderer} from '../tooltip/event-highlight-renderer'
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu
@@ -89,7 +88,7 @@ export class ContextMenuBuilder {
 
   private addHeaderItem_EventDate(menu: Menu,
                                   ganttEvent: GanttItem,
-                                  event: MouseEvent) {
+                                  mouseEvent: MouseEvent) {
     const {calendarId, startDay} = ganttEvent
     const calConfig = this.chartContext.calendarCache.get(calendarId)
     if (!calConfig) return
@@ -101,23 +100,13 @@ export class ContextMenuBuilder {
 
       this.chartContext.stateMachine.startMeasuring()
 
-      const targetHtml = event.target as HTMLElement
-      const targetSvg = targetHtml.closest('svg')!
-      const eventHighlightRenderer = new EventHighlightRenderer(this.chartContext, this.renderEngine, this.renderEngine.svgDrawerUtil)
+      // const targetHtml = mouseEvent.target as HTMLElement
+      // const targetSvg = targetHtml.closest('svg')!
+      // const eventHighlightRenderer = new EventHighlightRenderer(this.chartContext, this.renderEngine, this.renderEngine.svgDrawerUtil)
 
-      new TimeDistanceRuler({
-        context: this.chartContext,
-        svgEl: targetSvg,
-        event: ganttEvent,
-        clientX: event.x,
-        getDayFromPosition: (x: number) => this.renderEngine.getDayFromPosition(x),
-        getXPosition: (days: number) => this.renderEngine.getXPosition(days),
-        setEventHighlighted: (highlighted: boolean) => {
-          if (highlighted) eventHighlightRenderer.render(targetHtml, ganttEvent, targetSvg)
-          else eventHighlightRenderer.destroy()
-        }
-        // onMeasureComplete? : (anchorDays: number, targetDays: number) => (),
-      })
+      new TimeDistanceRuler(this.renderEngine, this.chartContext, ganttEvent, mouseEvent
+      )
+
     }))
     /*
      * TODO

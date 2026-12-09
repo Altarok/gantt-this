@@ -32,8 +32,8 @@ export class GanttChartView {
   private repeaterEventLayer!: SVGGElement
   /** Inside foregroundLayer > dataLayer : event layer used for other events */
   private eventLayer!: SVGGElement
-  /** For arrows btw events and shapes around hovered events. */
-  private upperHoverLayer!: SVGGElement
+  /** For arrows and events and shapes around hovered events. */
+  upperHoverLayer!: SVGGElement
 
   /** Inside foregroundLayer: calendars */
   private dynamicCalendarLayer!: SVGGElement

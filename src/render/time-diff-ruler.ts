@@ -1,16 +1,17 @@
 import {ChartContext} from '../model/chart-context'
 import {GanttItem} from '../types/event-types'
+import {GanttRenderEngine} from './svg-drawer'
+import {EventHighlightRenderer} from '../tooltip/event-highlight-renderer'
 
-export type TimeDistanceRulerOptions = {
-  context: ChartContext
-  svgEl: SVGSVGElement
-  event: GanttItem
-  clientX: number
-  getDayFromPosition: (x: number) => number
-  getXPosition: (days: number) => number
-  setEventHighlighted: (highlighted: boolean) => void
-  // onMeasureComplete?: (anchorDays: number, targetDays: number) => void
-}
+// export type TimeDistanceRulerOptions = {
+//   context: ChartContext
+//   svgEl: SVGSVGElement
+//   clientX: number
+//   getDayFromPosition: (x: number) => number
+//   getXPosition: (days: number) => number
+//   setEventHighlighted: (highlighted: boolean) => void
+//   // onMeasureComplete?: (anchorDays: number, targetDays: number) => void
+// }
 
 
 /**
@@ -18,14 +19,8 @@ export type TimeDistanceRulerOptions = {
  * anchor to the pointer and cleans up all listeners and DOM nodes on destroy.
  */
 export class TimeDistanceRuler {
-  private readonly context: ChartContext
   private readonly svgEl: SVGSVGElement
-  private readonly event: GanttItem
-  private readonly getDayFromPosition: (x: number) => number
-  private readonly getXPosition: (days: number) => number
-  private readonly setEventHighlighted: (highlighted: boolean) => void
-  // private readonly onMeasureComplete?: (anchorDays: number, targetDays: number) => void
-
+  private readonly eventHighlightRenderer: EventHighlightRenderer
   private readonly overlayGroup: SVGGElement
   private readonly rulerLine: SVGLineElement
   private readonly anchorDot: SVGCircleElement
@@ -39,22 +34,24 @@ export class TimeDistanceRuler {
   private readonly handleClickBound: (e: MouseEvent) => void
   private readonly handleKeyDownBound: (e: KeyboardEvent) => void
   private readonly handleContextMenuBound: (e: MouseEvent) => void
+  private targetHtml: HTMLElement
 
-  constructor(options: TimeDistanceRulerOptions) {
-    this.context = options.context
-    this.svgEl = options.svgEl
-    this.event = options.event
-    this.getDayFromPosition = options.getDayFromPosition
-    this.getXPosition = options.getXPosition
-    this.setEventHighlighted = options.setEventHighlighted
-    // this.onMeasureComplete = options.onMeasureComplete
+  constructor(readonly renderEngine: GanttRenderEngine,
+              readonly chartContext: ChartContext,
+              readonly ganttEvent: GanttItem,
+              readonly mouseEvent: MouseEvent) {
+    this.targetHtml = mouseEvent.target as HTMLElement
+    this.svgEl = this.targetHtml.closest('svg')!
+    this.eventHighlightRenderer = new EventHighlightRenderer(this.chartContext, this.renderEngine, this.renderEngine.svgDrawerUtil)
 
-    const svgPoint = this.clientToSvgPoint(options.clientX, 0)
+    const svgPoint = this.clientToSvgPoint(mouseEvent.x, 0)
     this.anchorDays = this.resolveAnchorDays(svgPoint.x)
-    this.anchorX = this.getXPosition(this.anchorDays)
-    this.anchorY = this.resolveAnchorY()
+    this.anchorX = this.renderEngine.getXPosition(this.anchorDays)
+    this.anchorY = this.resolveAnchorY(this.targetHtml)
 
-    this.overlayGroup = this.createSvgElement('g')
+    this.overlayGroup = this.renderEngine.view.upperHoverLayer
+
+    // this.createSvgElement('g')
     this.overlayGroup.setAttribute('class', 'gt-time-ruler-layer')
     this.overlayGroup.setAttribute('pointer-events', 'none')
 
@@ -79,8 +76,8 @@ export class TimeDistanceRuler {
     this.handleKeyDownBound = this.handleKeyDown.bind(this)
     this.handleContextMenuBound = this.handleContextMenu.bind(this)
 
-    this.context.stateMachine.startMeasuring()
-    this.setEventHighlighted(true)
+    this.chartContext.stateMachine.startMeasuring()
+    this.eventHighlightRenderer.render(this.targetHtml, this.ganttEvent, this.svgEl)
     this.attachListeners()
   }
 
@@ -93,26 +90,24 @@ export class TimeDistanceRuler {
     this.destroyed = true
 
     this.detachListeners()
-    this.setEventHighlighted(false)
+    this.eventHighlightRenderer.destroy()
     this.overlayGroup.remove()
-    this.context.stateMachine.stopMeasuring()
+    this.chartContext.stateMachine.stopMeasuring()
   }
 
   private resolveAnchorDays(clickSvgX: number): number {
-    if (this.event.isTimeSpan) {
-      const startX = this.getXPosition(this.event.startDay)
-      const endX = this.getXPosition(this.event.endDay)
+    if (this.ganttEvent.isTimeSpan) {
+      const startX = this.renderEngine.getXPosition(this.ganttEvent.startDay)
+      const endX = this.renderEngine.getXPosition(this.ganttEvent.endDay)
       const distToStart = Math.abs(clickSvgX - startX)
       const distToEnd = Math.abs(clickSvgX - endX)
-      return distToEnd < distToStart ? this.event.endDay : this.event.startDay
+      return distToEnd < distToStart ? this.ganttEvent.endDay : this.ganttEvent.startDay
     }
-    return this.event.startDay
+    return this.ganttEvent.startDay
   }
 
-  private resolveAnchorY(): number {
-    // const eventEl = this.svgEl.querySelector<SVGGraphicsElement>(`[data-event-id="${this.event.id}"]`)
-    // if (!eventEl) return 0
-    const bbox = this.svgEl.getBoundingClientRect()
+  private resolveAnchorY(targetHtml: HTMLElement): number {
+    const bbox = targetHtml.getBoundingClientRect()
     return bbox.y + bbox.height / 2
   }
 
@@ -134,8 +129,8 @@ export class TimeDistanceRuler {
     e.preventDefault()
     e.stopPropagation()
 
-    const pt = this.clientToSvgPoint(e.clientX, e.clientY)
-    const targetDays = this.getDayFromPosition(pt.x)
+    // const pt = this.clientToSvgPoint(e.clientX, e.clientY)
+    // const targetDays = this.getDayFromPosition(pt.x)
     // this.onMeasureComplete?.(this.anchorDays, targetDays)
     this.destroy()
   }
