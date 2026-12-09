@@ -10,8 +10,12 @@ export class StateMachine {
     return this.userIsDraggingChart
   }
 
-  get isDragging() {
+  get isDragging(): boolean {
     return this.userIsDraggingChart
+  }
+
+  get isMeasuring(): boolean {
+    return this.isMeasuringTimeDiff
   }
 
   startDragging() {

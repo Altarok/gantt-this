@@ -8,7 +8,9 @@ import {GanttItem} from '../types/event-types'
 import {IconPickerModal, IconPickerModalOptions} from './icon-picker-modal'
 import {getAvailableIconIds} from './icon-id-provider'
 import {openColorPicker} from './color-picker'
-import {createAxisDateDescription} from "../date-calculations/dates";
+import {createAxisDateDescription} from '../date-calculations/dates'
+import {TimeDistanceRuler} from '../render/time-diff-ruler'
+import {EventHighlightRenderer} from '../tooltip/event-highlight-renderer'
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu
@@ -63,18 +65,19 @@ export class ContextMenuBuilder {
 
       const menu = new Menu()
 
-      const ganttEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, event.target as HTMLElement, {allowEra: true})
+      const target = event.target as HTMLElement
+      const ganttEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, target, {allowEra: true})
       if (ganttEvent?.link) {
         const ganttEventFilePath = ganttEvent.link
-        this.addHeaderItem_EventDate(menu, ganttEvent)
-        this.addMenuItem_OpenInNewTab(menu, ganttEventFilePath)
-        this.addMenuItem_OpenToTheRight(menu, ganttEventFilePath)
-        this.addMenuItem_OpenInNewWindow(menu, ganttEventFilePath)
-        this.addSeparator(menu)
+        this.addHeaderItem_EventDate(menu, ganttEvent, event)
+        // this.addSeparator(menu)
         this.addMenuItem_ChangeGroup(menu, ganttEvent)
         this.addMenuItem_ChangeShape(menu, ganttEvent, event.x, event.y)
         this.addMenuItem_ChangeIcon(menu, ganttEvent, event.x, event.y)
         this.addSeparator(menu)
+        this.addMenuItem_OpenInNewTab(menu, ganttEventFilePath)
+        this.addMenuItem_OpenToTheRight(menu, ganttEventFilePath)
+        this.addMenuItem_OpenInNewWindow(menu, ganttEventFilePath)
         this.addMenuItem_ShowInSystemExplorer(menu, ganttEventFilePath)
         this.addSeparator(menu)
       }
@@ -84,14 +87,38 @@ export class ContextMenuBuilder {
     })
   }
 
-  private addHeaderItem_EventDate(menu: Menu, ganttEvent: GanttItem) {
+  private addHeaderItem_EventDate(menu: Menu,
+                                  ganttEvent: GanttItem,
+                                  event: MouseEvent) {
     const {calendarId, startDay} = ganttEvent
     const calConfig = this.chartContext.calendarCache.get(calendarId)
     if (!calConfig) return
     const date = createAxisDateDescription(startDay, calConfig, true)
     if (!date) return
     menu.addItem(item => item.setIcon('calendar').setTitle(date).setDisabled(true))
-    menu.addItem(item => item.setIcon('ruler').setTitle('Measure time distance'))
+    menu.addItem(item => item.setIcon('ruler').setTitle('Measure time distance')
+    .onClick(() => {
+
+      this.chartContext.stateMachine.startMeasuring()
+
+      const targetHtml = event.target as HTMLElement
+      const targetSvg = targetHtml.closest('svg')!
+      const eventHighlightRenderer = new EventHighlightRenderer(this.chartContext, this.renderEngine, this.renderEngine.svgDrawerUtil)
+
+      new TimeDistanceRuler({
+        context: this.chartContext,
+        svgEl: targetSvg,
+        event: ganttEvent,
+        clientX: event.x,
+        getDayFromPosition: (x: number) => this.renderEngine.getDayFromPosition(x),
+        getXPosition: (days: number) => this.renderEngine.getXPosition(days),
+        setEventHighlighted: (highlighted: boolean) => {
+          if (highlighted) eventHighlightRenderer.render(targetHtml, ganttEvent, targetSvg)
+          else eventHighlightRenderer.destroy()
+        }
+        // onMeasureComplete? : (anchorDays: number, targetDays: number) => (),
+      })
+    }))
     /*
      * TODO
      * add statemachine
@@ -194,11 +221,11 @@ export class ContextMenuBuilder {
 
       for (const group of currentGroupConfigs) {
         submenu.addItem(subItem => subItem.setTitle(group.id).setChecked(group.id === ganttEvent.fmGroup)
-          .onClick(() => this.frontmatterWriter.changeEventGroup(ganttEvent, group.id)))
+        .onClick(() => this.frontmatterWriter.changeEventGroup(ganttEvent, group.id)))
       }
       submenu.addSeparator()
       submenu.addItem(subItem => subItem.setIcon('x').setTitle('Remove')
-        .onClick(() => this.frontmatterWriter.changeEventGroup(ganttEvent)))
+      .onClick(() => this.frontmatterWriter.changeEventGroup(ganttEvent)))
     })
   }
 
@@ -233,8 +260,8 @@ export class ContextMenuBuilder {
 
       Object.keys(shapedAndIcons).forEach(key => {
         submenu.addItem((subItem) => subItem.setIcon(shapedAndIcons[key] ?? '')
-          .setTitle(key).setChecked(key === ganttEvent.displayType)
-          .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent, key)))
+        .setTitle(key).setChecked(key === ganttEvent.displayType)
+        .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent, key)))
       })
 
       submenu.addSeparator()
@@ -245,7 +272,7 @@ export class ContextMenuBuilder {
         )
       })
       submenu.addItem((subItem) => subItem.setIcon('x').setTitle('Remove')
-        .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent)))
+      .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent)))
     })
   }
 
@@ -262,24 +289,24 @@ export class ContextMenuBuilder {
       if (!submenu) return
 
       submenu.addItem((subItem) => subItem
-        .setIcon('pencil').setTitle('Icon')
-        .onClick(() => {
-          const iconPickerOptions: IconPickerModalOptions = {
-            iconIds: getAvailableIconIds(),
-            initialValue: ganttEvent.svgIconID,
-            onSelect: (iconId: string) => void this.frontmatterWriter.changeEventIcon(ganttEvent, iconId)
-          }
-          new IconPickerModal(this.plugin.app, iconPickerOptions).open()
-        }))
+      .setIcon('pencil').setTitle('Icon')
+      .onClick(() => {
+        const iconPickerOptions: IconPickerModalOptions = {
+          iconIds: getAvailableIconIds(),
+          initialValue: ganttEvent.svgIconID,
+          onSelect: (iconId: string) => void this.frontmatterWriter.changeEventIcon(ganttEvent, iconId)
+        }
+        new IconPickerModal(this.plugin.app, iconPickerOptions).open()
+      }))
       submenu.addSeparator()
       submenu.addItem((subItem) => {
         subItem.setIcon('palette').setTitle('Color')
-          .onClick(() => openColorPicker(ganttEvent.svgIconColor,
-            (hexColor?: string) => void this.frontmatterWriter.changeEventIconColor(ganttEvent, hexColor), x, y)
-          )
+        .onClick(() => openColorPicker(ganttEvent.svgIconColor,
+          (hexColor?: string) => void this.frontmatterWriter.changeEventIconColor(ganttEvent, hexColor), x, y)
+        )
       })
       submenu.addItem((subItem) => subItem.setIcon('x').setTitle('Remove')
-        .onClick(() => this.frontmatterWriter.changeEventIcon(ganttEvent)))
+      .onClick(() => this.frontmatterWriter.changeEventIcon(ganttEvent)))
     })
   }
 

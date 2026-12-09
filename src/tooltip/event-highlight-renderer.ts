@@ -10,12 +10,11 @@ type HighLightTarget = { item: GanttItem, svg: SVGElement }
 type RelatedTargets = { predecessors: HighLightTarget[], successors: HighLightTarget[] }
 
 export class EventHighlightRenderer extends TooltipRendererHelper {
-  private arrowRenderer: ArrowRenderer
+  private arrowRenderer: ArrowRenderer | null = null
 
   constructor(chartCtx: ChartContext, engine: GanttRenderEngine,
               private readonly svgDrawerUtil: SvgDrawerUtil) {
     super(chartCtx, engine)
-    this.arrowRenderer = new ArrowRenderer(engine.view)
   }
 
   destroy(): void {
@@ -30,7 +29,7 @@ export class EventHighlightRenderer extends TooltipRendererHelper {
     if (ganttItem.displayType === 'era' || ganttItem.displayType === 'vertical-line') return
 
     if (this.highlightHoveredEvent) this.renderShapeAroundHoveredEvent(target, ganttItem, eventSvg)
-    this.renderArrowsAndHighlightRelatedEvents(target, ganttItem, eventSvg)
+    if (!this.chartCtx.stateMachine.isMeasuring) this.renderArrowsAndHighlightRelatedEvents(target, ganttItem, eventSvg)
 
   }
 
@@ -46,14 +45,16 @@ export class EventHighlightRenderer extends TooltipRendererHelper {
 
     const relatedTargets: RelatedTargets = this.findRelatedElementsToHighlight(ganttItem)
 
+    if (drawArrows) this.arrowRenderer ??= new ArrowRenderer(this.chartView)
+
     relatedTargets.predecessors.forEach(predecessor => {
       if (highlightRelatedEvents) this.renderShapeAroundRelatedEvent(predecessor.svg, predecessor.item, eventSvg)
-      if (drawArrows) this.arrowRenderer.drawCurvedArrow(predecessor.svg, target)
+      if (drawArrows) this.arrowRenderer?.drawCurvedArrow(predecessor.svg, target)
     })
 
     relatedTargets.successors.forEach(successor => {
       if (highlightRelatedEvents) this.renderShapeAroundRelatedEvent(successor.svg, successor.item, eventSvg)
-      if (drawArrows) this.arrowRenderer.drawCurvedArrow(target, successor.svg)
+      if (drawArrows) this.arrowRenderer?.drawCurvedArrow(target, successor.svg)
     })
   }
 

@@ -27,7 +27,7 @@ import {LaneAssigner} from './vertical-lane-assigner'
 import {StateMachine} from '../ctrl/state-machine'
 
 export class GanttRenderEngine {
-  private readonly svgDrawerUtil: SvgDrawerUtil
+  readonly svgDrawerUtil: SvgDrawerUtil
   private eventManager?: GanttEventManager
   private groups: GanttGroup[] = []
   private resizeObserver: ResizeObserver
@@ -662,6 +662,23 @@ export class GanttRenderEngine {
     const percentage = (days - this.viewModel.minDays) / (this.viewModel.totalDaysSpan)
     return (percentage * renderWidth * this.viewModel.zoomFactor) + this.viewModel.panTranslateX
   }
+
+  /**
+   * Pixel -> Day
+   * Converts an SVG x-coordinate back into the corresponding day offset.
+   *
+   *     @param x - Horizontal coordinate within the chart SVG space
+   */
+  getDayFromPosition(x: number): number {
+    if (this.viewModel.maxDays <= this.viewModel.minDays) return this.viewModel.minDays
+
+    const scaledWidth = this.currRenderWidth * this.viewModel.zoomFactor
+    if (scaledWidth === 0) return this.viewModel.minDays
+
+    const percentage = (x - this.viewModel.panTranslateX) / scaledWidth
+    return Math.round(this.viewModel.minDays + (percentage * this.viewModel.totalDaysSpan))
+  }
+
 
   getStartXPosition(event: GanttItem): number {
     return this.settings.moveEventsByTimeOfDay ? this.getXPosition(event.startDayWithTimeOfDay) : this.getXPosition(event.startDay)

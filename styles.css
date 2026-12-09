@@ -763,3 +763,23 @@ body.is-popout-window svg.gt-svg-canvas {
   position: fixed;
   opacity: 0.001;
 }
+
+/* --- ruler --- */
+
+.gt-time-ruler-line {
+  stroke: #000000;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.gt-time-ruler-anchor {
+  fill: #000000;
+}
+
+.theme-dark .gt-time-ruler-line {
+  stroke: #ffffff;
+}
+
+.theme-dark .gt-time-ruler-anchor {
+  fill: #ffffff;
+}
