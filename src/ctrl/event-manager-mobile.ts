@@ -88,7 +88,7 @@ export class GanttMobileEventManager extends GanttEventManagerBase {
 
       this.touchStartPos = {x: touch.clientX, y: touch.clientY}
     } else if (e.touches.length === 2) {
-      this.isDragging = false
+      this.stopDragging()
       this.isPinching = true
       this.pinchDistance = this.getTouchDistance(e.touches[0]!, e.touches[1]!)
     }

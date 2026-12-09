@@ -24,6 +24,7 @@ import {MoonDrawData} from '../types/moon-types'
 import {getCalendarColors} from '../util/calendar-utils'
 import {ColoredDateData, parseDaysToPositionalDateStringWithColor} from '../date-calculations/positional-dates'
 import {LaneAssigner} from './vertical-lane-assigner'
+import {StateMachine} from '../ctrl/state-machine'
 
 export class GanttRenderEngine {
   private readonly svgDrawerUtil: SvgDrawerUtil
@@ -528,7 +529,7 @@ export class GanttRenderEngine {
    * Triggered manually by clicking button.
    */
   resetZoomAndPan() {
-    if (this.eventManager?.isDragging) return
+    if (this.stateMachine.isDragging) return
     this.viewModel.resetPanAndZoom()
     this.handleResize(RedrawOption.ResetZoomAndPan)
   }
@@ -541,7 +542,7 @@ export class GanttRenderEngine {
     if (Math.abs(1 - factor) < 0.01) return // ignore micro-pinch zooms
 
     const renderWidth = this.currRenderWidth
-    if (this.eventManager?.isDragging || renderWidth <= 1) return
+    if (this.stateMachine.isDragging || renderWidth <= 1) return
     if (this.settings.autoRestrictZoom) {
       if (factor < 1 && this.viewModel.zoomFactor < 0.5) /* No zoom-out when already min */
         return
@@ -577,7 +578,7 @@ export class GanttRenderEngine {
    * @param percentage - positive number shifts view right, negative number shifts view left
    */
   panRelative(percentage: number) {
-    if (this.eventManager?.isDragging) return /* Triggered by buttons */
+    if (this.stateMachine.isDragging) return /* Triggered by buttons */
     this.viewModel.panTranslateX += this.currRenderWidth * percentage
     this.handlePanOrZoom()
   }
@@ -708,6 +709,10 @@ export class GanttRenderEngine {
 
   private get settings() {
     return this.chartCtx.settings
+  }
+
+  private get stateMachine(): StateMachine {
+    return this.chartCtx.stateMachine
   }
 
 }

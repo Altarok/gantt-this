@@ -4,10 +4,9 @@ import {GanttChartModel} from '../model/gantt-chart-model'
 import {debug} from '../util/debug'
 import {resolveEventTarget} from './event-target-resolver'
 import {GanttItem} from '../types/event-types'
+import {StateMachine} from './state-machine'
 
 export type GanttEventManager = {
-  /** Whether a drag or gesture interaction is currently in progress */
-  isDragging: boolean
   /** Unbinds all window and SVG listeners and cleans up pending animation frames */
   destroy(): void
 }
@@ -18,9 +17,6 @@ export type GanttEventManager = {
  * Shared code to be placed in here
  */
 export abstract class GanttEventManagerBase implements GanttEventManager {
-  /** Whether a drag or gesture interaction is currently in progress */
-  public isDragging = false
-
   /** Absolute X-coordinate of mouse pointer at start of drag */
   protected startX = 0
   protected startTranslateX = 0
@@ -51,6 +47,23 @@ export abstract class GanttEventManagerBase implements GanttEventManager {
     this.scrollableContainer = this.engine.view.getScrollableContainer(isMobile)
   }
 
+  /** Whether a drag or gesture interaction is currently in progress */
+  protected get isDragging(): boolean {
+    return this.stateMachine.isDragging
+  }
+
+  protected startDragging(): void {
+    this.stateMachine.startDragging()
+  }
+
+  protected stopDragging(): void {
+    this.stateMachine.stopDragging()
+  }
+
+  protected get stateMachine(): StateMachine {
+    return this.chartCtx.stateMachine
+  }
+
   /** Attaches or re-binds SVG event listeners */
   protected abstract attachListeners(): void
 
@@ -63,7 +76,7 @@ export abstract class GanttEventManagerBase implements GanttEventManager {
    * @param y coordinate of finger or mouse pointer
    */
   protected startDragInteraction(x: number, y: number) {
-    this.isDragging = true
+    this.startDragging()
     this.startX = x
     this.startTranslateX = this.viewModel.panTranslateX
 
@@ -108,7 +121,7 @@ export abstract class GanttEventManagerBase implements GanttEventManager {
   protected handleEndInteraction() {
     if (this.isDragging) {
       debug.log('>> handleEndInteraction')
-      this.isDragging = false
+      this.stopDragging()
       this.engine.panDiff(0)
       this.destroyAnimation()
       debug.log('<< handleEndInteraction')

@@ -15,7 +15,7 @@ export function resolveEventTarget(chartEvents: GanttItem[],
                                    eventTarget?: HTMLElement,
                                    options: { allowEra?: boolean } = {allowEra: false}): GanttItem | undefined {
   let dataID = eventTarget?.getAttribute?.('data-id')
-  debug.log(`openEventFileInNewTab >> data-id ${dataID}`)
+  debug.log(`resolveEventTarget >> data-id ${dataID}`)
   if (!dataID) return
   if (dataID.includes('-rep-')) dataID = dataID.replace(/-rep-.*/, '')
   const ganttItem = chartEvents.find((d: GanttItem) => d.id === dataID)

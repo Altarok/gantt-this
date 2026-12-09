@@ -12,12 +12,13 @@ import {ToolbarView} from '../view/toolbar-view'
 import {Popup} from '../util/popup'
 import {FrontmatterWriter} from '../io/frontmatter-writer'
 import {debug} from '../util/debug'
+import {StateMachine} from '../ctrl/state-machine'
 
 /**
  * Each chart has 1 of these
  */
 export class ChartContext {
-  readonly frontmatterWriter: FrontmatterWriter
+  readonly stateMachine: StateMachine
   toolbarView?: ToolbarView
 
   constructor(readonly plugin: FantasyGanttPlugin,
@@ -28,7 +29,7 @@ export class ChartContext {
               private readonly textWidthCache: TextWidthCache,
               private readonly basesCtx?: BasesContext) {
     debug.info(`ChartContext ** in file '${chartFilePath}'`)
-    this.frontmatterWriter = new FrontmatterWriter(plugin, settingsContext)
+    this.stateMachine = new StateMachine()
   }
 
   get settings(): SettingsContext {
@@ -89,6 +90,10 @@ export class ChartContext {
 
   get calendarCache(): Map<string, CalendarConfig> {
     return this.plugin.calendarConfigsCache
+  }
+
+  get frontmatterWriter(): FrontmatterWriter {
+    return new FrontmatterWriter(this.plugin, this.settingsContext)
   }
 
   parseRawChartInput(): void {

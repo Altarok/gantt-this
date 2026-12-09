@@ -64,13 +64,13 @@ export default class TooltipManager implements HoverParent {
       this.showNativePreview(evt, target, ganttItem.link)
     } else {
       // debug.log(`handleMouseOver -- show tooltip`)
-      this.renderTooltip(evt, target, ganttItem)
+      this.renderTooltip(target, ganttItem)
     }
 
     // debug.log(`handleMouseOver <<`)
   }
 
-  private renderTooltip(event: MouseEvent, target: HTMLElement, ganttItem: GanttItem): void {
+  private renderTooltip(target: HTMLElement, ganttItem: GanttItem): void {
     try {
       /* create single popover and populate/position it once in onload */
       const popover = new SelfAligningHoverPopover(this, target, ganttItem,
@@ -110,6 +110,9 @@ export default class TooltipManager implements HoverParent {
 
   /**
    * Try to find HTML element under mouse cursor.
+   *
+   * TODO move to `resolveEventTarget`
+   *
    * @param evt mouse event
    */
   private getTargetAndMatchingEvent(evt: MouseEvent): { target: HTMLElement, ganttItem: GanttItem } | null {
@@ -117,7 +120,7 @@ export default class TooltipManager implements HoverParent {
     if (!target) return this.hideTooltip('target missing')
     if (!target.hasAttribute('data-id')) return this.hideTooltip('not data-id') // is it a gantt chart with data?
     const id = target.getAttribute('data-id') // extract data ID (unique)
-    if (id === null) return this.hideTooltip('data-id is null')
+    if (!id) return this.hideTooltip('data-id is null')
     const ganttItem: GanttItem | undefined = this.getEventById(id)
     if (!ganttItem) return this.hideTooltip('target not a GanttItem')
     if (target.dataset.hasPopover === 'true') return this.hideTooltip('target already has a popover') // already hovering said target?

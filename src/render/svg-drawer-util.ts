@@ -6,6 +6,7 @@ import {ChartContext} from '../model/chart-context'
 import {MoonDrawData} from '../types/moon-types'
 import {MoonIconCache} from '../svg/svg-moon-icon-cache'
 import {GanttChartView} from '../view/gantt-chart-view'
+import {StateMachine} from '../ctrl/state-machine'
 
 const textLeftPadding = 3
 
@@ -73,7 +74,7 @@ export class SvgDrawerUtil {
   private addIconIfPresent(d: GanttItem,
                            x: number, y: number,
                            container: SVGElement): boolean {
-    if (!d.svgIconID || this.eventManager?.isDragging) return false
+    if (!d.svgIconID || this.stateMachine.doNotRenderIconsAndText) return false
 
     /*
      * todo clean remove
@@ -122,7 +123,7 @@ export class SvgDrawerUtil {
   private addTextIfFitting(text: string, x: number, y: number, width: number,
                            svgContainer: SVGElement,
                            textCssClass: string): void {
-    if (this.eventManager?.isDragging) return
+    if (this.stateMachine.doNotRenderIconsAndText) return
 
     const availableTextWidth = width - textLeftPadding
 
@@ -146,7 +147,7 @@ export class SvgDrawerUtil {
                                 container: SVGElement,
                                 width: number,
                                 textCssClass: string) {
-    if (this.eventManager?.isDragging) return
+    if (this.stateMachine.doNotRenderIconsAndText) return
 
     let availableWidth: number
     let targetX: number
@@ -452,5 +453,10 @@ export class SvgDrawerUtil {
   private getEventLayer(d: GanttItem) {
     return this.view.getLayerForEvent(d.isRecurringInstance)
   }
+
+  private get stateMachine(): StateMachine {
+    return this.chartCtx.stateMachine
+  }
+
 }
 
