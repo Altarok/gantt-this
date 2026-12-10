@@ -8,16 +8,15 @@ import {debug} from '../util/debug'
 import {SelfAligningHoverPopover} from './hover-popover'
 import {VerticalLineRenderer} from './vertical-line-renderer'
 import {EventHighlightRenderer} from './event-highlight-renderer'
-import {TooltipRendererHelper} from './tooltip-renderer-helper'
 import {Popup} from '../util/popup'
 import {TooltipContentBuilder} from './tooltip-content-builder'
 
 export default class TooltipManager implements HoverParent {
   hoverPopover: HoverPopover | null = null
   private lastHoverTarget: HTMLElement | null = null
-  private verticalLineRenderer: TooltipRendererHelper
-  private eventHighlightRenderer: TooltipRendererHelper
-  private tooltipContentBuilder: TooltipRendererHelper
+  private verticalLineRenderer: VerticalLineRenderer
+  private eventHighlightRenderer: EventHighlightRenderer
+  private tooltipContentBuilder: TooltipContentBuilder
 
   private readonly boundMouseOver: (evt: MouseEvent) => void
 
@@ -57,8 +56,11 @@ export default class TooltipManager implements HoverParent {
 
     this.renderEventHighlights(target, ganttItem)
 
-    /* CTRL key is reserved for native file preview */
-    if (evt.ctrlKey) {
+    if (this.chartCtx.stateMachine.isMeasuring && this.chartCtx.activeTimeDiffRuler) {
+
+      this.showTimeDiff(evt, target, ganttItem)
+
+    } else if (evt.ctrlKey) { /* CTRL key is reserved for native file preview */
       // debug.log(`handleMouseOver -- show native preview`)
       if (!ganttItem.link) return debug.log(`handleMouseOver << event missing a link`)
       this.showNativePreview(evt, target, ganttItem.link)
@@ -102,10 +104,15 @@ export default class TooltipManager implements HoverParent {
     const eventSvg: SVGSVGElement | null = target.closest('svg')
     if (!eventSvg) return
 
-    this.chartView.clearHoverLayer()
+    this.clearEventHighlights()
 
     this.verticalLineRenderer.render(target, ganttItem, eventSvg)
     this.eventHighlightRenderer.render(target, ganttItem, eventSvg)
+  }
+
+  private clearEventHighlights() {
+    this.verticalLineRenderer.destroy()
+    this.eventHighlightRenderer.destroy()
   }
 
   /**
@@ -144,8 +151,7 @@ export default class TooltipManager implements HoverParent {
     // debug.info(`hideTooltip >> ${_msg}`)
     if (this.lastHoverTarget) delete this.lastHoverTarget.dataset.hasPopover
     this.verticalLineRenderer.destroy()
-    // this.eventHighlightRenderer.destroy()
-    this.chartView.clearHoverLayer() // hide highlights
+    this.eventHighlightRenderer.destroy()
     return null
   }
 
@@ -158,4 +164,36 @@ export default class TooltipManager implements HoverParent {
   }
 
 
+  private showTimeDiff(mouseEvent: MouseEvent, target: HTMLElement, targetEvent: GanttItem) {
+
+    const anchorDays = this.chartCtx.activeTimeDiffRuler!.anchorDays
+    const currentDays = targetEvent.startDay
+
+    const el = createDistanceReadout(anchorDays, targetEvent, currentDays)
+    const containerRect = this.chartView.chartContainer.getBoundingClientRect()
+    el.style.position = 'absolute'
+    el.style.left = `${mouseEvent.clientX - containerRect.left + 12}px`
+    el.style.top = `${mouseEvent.clientY - containerRect.top + 12}px`
+    this.chartView.chartContainer.append(el)
+
+  }
+}
+
+function createDistanceReadout(anchorDays: number,
+                               targetEvent: GanttItem,
+                               currentDays: number): HTMLDivElement {
+
+  debug.log(`createDistanceReadout >> ${anchorDays} -> ${currentDays}`)
+
+  const el = window.document.createElement('div')
+  el.addClass('gt-distance-readout')
+
+  const targetDays = currentDays ?? targetEvent.startDay
+  const deltaDays = Math.abs(targetDays - anchorDays)
+  const direction = targetDays >= anchorDays ? '+' : '-'
+
+  const textContent = `${direction}${deltaDays}d (${targetEvent.name ?? targetEvent.id})`
+  el.textContent = textContent
+  debug.log(`createDistanceReadout << ${textContent}`)
+  return el
 }

@@ -9,7 +9,6 @@ import {IconPickerModal, IconPickerModalOptions} from './icon-picker-modal'
 import {getAvailableIconIds} from './icon-id-provider'
 import {openColorPicker} from './color-picker'
 import {createAxisDateDescription} from '../date-calculations/dates'
-import {TimeDistanceRuler} from '../render/time-diff-ruler'
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu
@@ -97,16 +96,8 @@ export class ContextMenuBuilder {
     menu.addItem(item => item.setIcon('calendar').setTitle(date).setDisabled(true))
     menu.addItem(item => item.setIcon('ruler').setTitle('Measure time distance')
     .onClick(() => {
-
       this.chartContext.stateMachine.startMeasuring()
-
-      // const targetHtml = mouseEvent.target as HTMLElement
-      // const targetSvg = targetHtml.closest('svg')!
-      // const eventHighlightRenderer = new EventHighlightRenderer(this.chartContext, this.renderEngine, this.renderEngine.svgDrawerUtil)
-
-      new TimeDistanceRuler(this.renderEngine, this.chartContext, ganttEvent, mouseEvent
-      )
-
+      this.chartContext.createTimeDistanceRuler(this.renderEngine, ganttEvent, mouseEvent)
     }))
     /*
      * TODO

@@ -783,3 +783,40 @@ body.is-popout-window svg.gt-svg-canvas {
 .theme-dark .gt-time-ruler-anchor {
   fill: #ffffff;
 }
+
+.gt-distance-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px;
+  width: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 4px);
+  background-color: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: var(--font-small-size);
+  line-height: var(--line-height-tight, 1.3);
+  box-sizing: border-box;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.gt-distance-readout-title {
+  font-weight: bold;
+  color: var(--text-accent);
+  margin-bottom: 2px;
+  white-space: normal;
+}
+
+.gt-distance-readout-value {
+  font-family: var(--font-monospace), monospace;
+  font-size: var(--font-ui-smaller, 0.85em);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-normal);
+}
+
+.gt-distance-readout-meta {
+  font-size: var(--font-ui-smaller, 0.85em);
+  color: var(--text-muted);
+}

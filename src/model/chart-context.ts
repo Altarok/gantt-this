@@ -13,6 +13,9 @@ import {Popup} from '../util/popup'
 import {FrontmatterWriter} from '../io/frontmatter-writer'
 import {debug} from '../util/debug'
 import {StateMachine} from '../ctrl/state-machine'
+import {TimeDistanceRuler} from '../render/time-diff-ruler'
+import {GanttRenderEngine} from '../render/svg-drawer'
+import {GanttItem} from '../types/event-types'
 
 /**
  * Each chart has 1 of these
@@ -20,6 +23,7 @@ import {StateMachine} from '../ctrl/state-machine'
 export class ChartContext {
   readonly stateMachine: StateMachine
   toolbarView?: ToolbarView
+  activeTimeDiffRuler?: TimeDistanceRuler | null = null
 
   constructor(readonly plugin: FantasyGanttPlugin,
               private readonly chartFilePath: string,
@@ -156,4 +160,7 @@ export class ChartContext {
     if (filePath) void (this.plugin.app as AppWithInternal).showInFolder(filePath)
   }
 
+  createTimeDistanceRuler(renderEngine: GanttRenderEngine, ganttEvent: GanttItem, mouseEvent: MouseEvent) {
+    this.activeTimeDiffRuler = new TimeDistanceRuler(renderEngine, this, ganttEvent, mouseEvent)
+  }
 }
