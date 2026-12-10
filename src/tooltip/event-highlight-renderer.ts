@@ -19,6 +19,7 @@ export class EventHighlightRenderer extends TooltipRendererHelper {
 
   destroy(): void {
     this.arrowRenderer?.destroy()
+    this.chartView.clearSelectiveHoverLayer('highlight')
   }
 
   /**

@@ -31,7 +31,7 @@ export class GanttChartView {
   private lowerHoverLayer!: SVGGElement
   private repeaterEventLayer!: SVGGElement
   /** Inside foregroundLayer > dataLayer : event layer used for other events */
-  private eventLayer!: SVGGElement
+  eventLayer!: SVGGElement
   /** For arrows and events and shapes around hovered events. */
   upperHoverLayer!: SVGGElement
 
@@ -133,13 +133,34 @@ export class GanttChartView {
     this.eraLayer.empty()
     this.repeaterEventLayer.empty()
     this.eventLayer.empty()
-
     this.clearHoverLayer()
   }
 
-  clearHoverLayer() {
+  private clearHoverLayer() {
     this.lowerHoverLayer.empty()
     this.upperHoverLayer.empty()
+  }
+
+  clearSelectiveHoverLayer(clearWhat: 'arrow' | 'highlight' | 'guide') {
+    // debug.info(`clearSelectiveHoverLayer >> ${clearWhat}`)
+    const selector = this.buildHoverSelector(clearWhat)
+    if (!selector) return
+    this.removeMatchingChildren(this.lowerHoverLayer, selector)
+    this.removeMatchingChildren(this.upperHoverLayer, selector)
+    this.removeMatchingChildren(this.dynamicCalendarLayer, selector)
+  }
+
+  private removeMatchingChildren(container: Element, selector: string) {
+    container.querySelectorAll(selector).forEach(el => el.remove())
+  }
+
+  private buildHoverSelector(role: 'arrow' | 'highlight' | 'guide'): string | undefined {
+    if (role === 'arrow') return `:scope > .${Css.tooltip.arrows}`
+    if (role === 'highlight') return ':scope > .gt-item.symbol-hover, :scope > .gt-item.symbol-hover-related'
+    if (role === 'guide') return `:scope > .gt-item.vertical-overlay`
+    return /* slow-fail */
+    // return `:scope > .${Css.tooltip.arrows}, :scope > .${Css.item.verticalOverlay}`
+    // `, :scope > .gt-event-highlight, :scope > .gt-vertical-guide`
   }
 
   clearCalendarLayer(completeReset = false) {

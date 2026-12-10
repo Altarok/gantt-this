@@ -49,7 +49,7 @@ export class ArrowRenderer {
   }
 
   destroy() {
-    this.view.clearHoverLayer() /* Destroys arrows */
+    this.view.clearSelectiveHoverLayer('arrow') /* Destroys _only_ arrows */
   }
 
 }

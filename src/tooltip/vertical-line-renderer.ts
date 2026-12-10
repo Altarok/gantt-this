@@ -4,6 +4,7 @@ import {createSvg} from '../render/svg-drawer-util'
 import {GanttItem} from '../types/event-types'
 import {Css} from '../const/constants'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
+import {debug} from '../util/debug'
 
 type VerticalOverlay = {
   /**
@@ -23,8 +24,12 @@ export class VerticalLineRenderer extends TooltipRendererHelper {
     super(chartCtx, engine)
   }
 
+  /**
+   * Remove vertical line(s).
+   */
   destroy(): void {
-    this.hideLines()
+    this.verticalGuides = []
+    this.chartView.clearSelectiveHoverLayer('guide')
   }
 
   /**
@@ -61,6 +66,9 @@ export class VerticalLineRenderer extends TooltipRendererHelper {
     if (this.verticalGuides.length === 2) {
       this.updateLine(ganttItem, this.verticalGuides[0]!, svgLeftX)
       this.updateLine(ganttItem, this.verticalGuides[1]!, svgRightX)
+    } else {
+      debug.warn('WTF')
+      debugger
     }
   }
 
@@ -119,17 +127,5 @@ export class VerticalLineRenderer extends TooltipRendererHelper {
       this.verticalGuides.push({upper, lower})
     }
   }
-
-  /**
-   * Remove vertical line(s).
-   */
-  hideLines() {
-    for (const lines of this.verticalGuides) {
-      lines?.upper?.remove()
-      lines?.lower?.remove()
-    }
-    this.verticalGuides = []
-  }
-
 
 }
