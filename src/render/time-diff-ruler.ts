@@ -2,6 +2,8 @@ import {ChartContext} from '../model/chart-context'
 import {GanttItem} from '../types/event-types'
 import {GanttRenderEngine} from './svg-drawer'
 import {GanttChartView} from '../view/gantt-chart-view'
+import {debug} from '../util/debug'
+import {resolveEventTarget} from '../ctrl/event-target-resolver'
 
 /**
  * Ephemeral ruler overlay that measures time distance from a clicked event
@@ -9,38 +11,42 @@ import {GanttChartView} from '../view/gantt-chart-view'
  */
 export class TimeDistanceRuler {
   private readonly eventSvgLayer: SVGSVGElement
-  private readonly eventSvgEl: SVGElement | null
+  private readonly eventSvgEl: SVGElement | undefined
   // private readonly eventHighlightRenderer: EventHighlightRenderer
   private readonly overlayGroup: SVGGElement
   private readonly rulerLine: SVGLineElement
   private readonly anchorDot: SVGCircleElement
+  private readonly targetDot: SVGCircleElement
+  private readoutEl: HTMLDivElement | null = null
 
   readonly anchorDays: number
   private readonly anchorX: number
   private readonly anchorY: number
+  private targetX = 0
+  private targetY = 0
   private destroyed = false
 
   private readonly handleMouseMoveBound: (e: MouseEvent) => void
   private readonly handleClickBound: (e: MouseEvent) => void
   private readonly handleKeyDownBound: (e: KeyboardEvent) => void
   private readonly handleContextMenuBound: (e: MouseEvent) => void
-  private readonly targetHtml: HTMLElement
+  private readonly anchorHtml: HTMLElement
 
   constructor(readonly renderEngine: GanttRenderEngine,
-              readonly chartContext: ChartContext,
+              readonly chartCtx: ChartContext,
               readonly ganttEvent: GanttItem,
               readonly mouseEvent: MouseEvent) {
-    this.targetHtml = mouseEvent.target as HTMLElement
+    this.anchorHtml = mouseEvent.target as HTMLElement
     this.eventSvgLayer = this.view.eventSvg
 
     this.eventSvgEl = this.view.findSvgElementById<SVGElement>(ganttEvent.id)
-      ?? this.targetHtml?.closest<SVGElement>('[data-id]')
-      ?? null
+      ?? this.anchorHtml?.closest<SVGElement>('[data-id]')
+      ?? undefined
 
     const svgPoint = this.clientToSvgPoint(mouseEvent.clientX, mouseEvent.clientY)
-    this.anchorDays = this.resolveAnchorDays(svgPoint.x)
+    this.anchorDays = this.resolveAnchorDays(this.ganttEvent, svgPoint.x)
     this.anchorX = this.renderEngine.getXPosition(this.anchorDays)
-    this.anchorY = this.resolveAnchorY(svgPoint.y)
+    this.anchorY = this.resolveAnchorY(svgPoint.y, this.eventSvgEl)
 
     this.overlayGroup = this.createSvgElement('g')
     this.overlayGroup.setAttribute('class', 'gt-time-ruler-layer')
@@ -59,7 +65,14 @@ export class TimeDistanceRuler {
     this.anchorDot.setAttribute('cy', String(this.anchorY))
     this.anchorDot.setAttribute('r', '4')
 
-    this.overlayGroup.append(this.rulerLine, this.anchorDot)
+    this.targetDot = this.createSvgElement('circle')
+    this.targetDot.setAttribute('class', 'gt-time-ruler-anchor')
+    this.targetDot.setAttribute('cx', String(this.anchorX))
+    this.targetDot.setAttribute('cy', String(this.anchorY))
+    this.targetDot.setAttribute('r', '4')
+    this.targetDot.setAttribute('visibility', 'hidden')
+
+    this.overlayGroup.append(this.rulerLine, this.anchorDot, this.targetDot)
     this.view.eventLayer.append(this.overlayGroup)
 
     this.handleMouseMoveBound = this.handleMouseMove.bind(this)
@@ -67,7 +80,7 @@ export class TimeDistanceRuler {
     this.handleKeyDownBound = this.handleKeyDown.bind(this)
     this.handleContextMenuBound = this.handleContextMenu.bind(this)
 
-    this.chartContext.stateMachine.startMeasuring()
+    this.chartCtx.stateMachine.startMeasuring()
     // this.eventHighlightRenderer.render(this.targetHtml, this.ganttEvent, this.svgEl)
     this.attachListeners()
   }
@@ -83,25 +96,27 @@ export class TimeDistanceRuler {
     this.detachListeners()
     // this.eventHighlightRenderer.destroy()
     this.overlayGroup.remove()
+    this.readoutEl?.remove()
+    this.readoutEl = null
     // this.rulerLine.remove()
     // this.anchorDot.remove()
-    this.chartContext.stateMachine.stopMeasuring()
+    this.chartCtx.stateMachine.stopMeasuring()
   }
 
-  private resolveAnchorDays(clickSvgX: number): number {
-    if (this.ganttEvent.isTimeSpan) {
-      const startX = this.renderEngine.getXPosition(this.ganttEvent.startDay)
-      const endX = this.renderEngine.getXPosition(this.ganttEvent.endDay)
+  private resolveAnchorDays(ganttEvent: GanttItem, clickSvgX: number): number {
+    if (ganttEvent.isTimeSpan) {
+      const startX = this.renderEngine.getXPosition(ganttEvent.startDay)
+      const endX = this.renderEngine.getXPosition(ganttEvent.endDay)
       const distToStart = Math.abs(clickSvgX - startX)
       const distToEnd = Math.abs(clickSvgX - endX)
-      return distToEnd < distToStart ? this.ganttEvent.endDay : this.ganttEvent.startDay
+      return distToEnd < distToStart ? ganttEvent.endDay : ganttEvent.startDay
     }
-    return this.ganttEvent.startDay
+    return ganttEvent.startDay
   }
 
-  private resolveAnchorY(fallbackSvgY: number): number {
+  private resolveAnchorY(fallbackSvgY: number, eventSvg?: SVGElement): number {
     if (!this.eventSvgLayer) return fallbackSvgY
-    const bbox = this.eventSvgEl?.getBoundingClientRect()
+    const bbox = eventSvg?.getBoundingClientRect()
     if (!bbox || !bbox.width && !bbox.height) return fallbackSvgY
     const svgRect = this.view.eventSvg.getBoundingClientRect()
     return (bbox.top - svgRect.top) + bbox.height / 2
@@ -115,11 +130,6 @@ export class TimeDistanceRuler {
     }
   }
 
-  private handleMouseMove(e: MouseEvent): void {
-    const pt = this.clientToSvgPoint(e.clientX, e.clientY)
-    this.rulerLine.setAttribute('x2', String(pt.x))
-    this.rulerLine.setAttribute('y2', String(pt.y))
-  }
 
   private handleClick(e: MouseEvent): void {
     e.preventDefault()
@@ -163,4 +173,103 @@ export class TimeDistanceRuler {
   private get view(): GanttChartView {
     return this.renderEngine.view
   }
+
+
+  private handleMouseMove(mouseEvent: MouseEvent): void {
+
+    const targetHtml = mouseEvent.target as HTMLElement
+    const targetEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, targetHtml, {allowEra: true})
+
+    const svgPoint = this.clientToSvgPoint(mouseEvent.clientX, mouseEvent.clientY)
+    let targetDays: number
+
+    if (targetEvent) {
+
+      const targetEventSvgEl = this.view.findSvgElementById<SVGElement>(targetEvent.id)
+        ?? targetHtml?.closest<SVGElement>('[data-id]')
+        ?? undefined
+
+      targetDays = this.resolveAnchorDays(targetEvent, svgPoint.x)
+      this.targetX = this.renderEngine.getXPosition(targetDays)
+      this.targetY = this.resolveAnchorY(svgPoint.y, targetEventSvgEl)
+
+      this.targetDot.setAttribute('cx', String(this.targetX))
+      this.targetDot.setAttribute('cy', String(this.targetY))
+      this.targetDot.setAttribute('visibility', 'visible')
+
+    } else {
+      targetDays = this.renderEngine.getDayFromPosition(svgPoint.x)
+
+      this.targetX = svgPoint.x
+      this.targetY = svgPoint.y
+
+      this.targetDot.setAttribute('visibility', 'hidden')
+    }
+
+    debug.info(`showTimeDiff >> target day ${targetDays}`)
+    this.rulerLine.setAttribute('x2', String(this.targetX))
+    this.rulerLine.setAttribute('y2', String(this.targetY))
+
+    this.showTimeDiff(targetDays, targetEvent)
+
+  }
+
+  showTimeDiff(targetDays: number, targetEvent?: GanttItem) {
+
+    this.readoutEl?.remove()
+
+    // if (this.targetY > this.anchorY) {
+    //   el.style.left = `${this.anchorX}px`
+    //   el.style.bottom = `${this.anchorY}px`
+    // } else {
+    //   el.style.left = `${this.anchorX}px`
+    //   el.style.top = `${this.anchorY}px`
+    // }
+
+    const el = createDistanceReadout(this.anchorDays, targetDays, targetEvent)
+    const containerRect = this.view.chartContainer.getBoundingClientRect()
+    const svgRect = this.eventSvgLayer.getBoundingClientRect()
+    // const offsetX = svgRect.left - containerRect.left
+    // const offsetY = svgRect.top - containerRect.top
+
+    const left = (svgRect.left - containerRect.left) + this.targetX + 8
+    const baseTop = (svgRect.top - containerRect.top) + this.targetY
+    const isAboveAnchor = this.targetY < this.anchorY
+
+
+    el.style.position = 'absolute'
+    el.style.left = `${left}px`
+
+    // el.style.left = `${offsetX + this.anchorX + 8}px`
+    // el.style.top = `${offsetY + (this.targetY > this.anchorY ? this.targetY : this.anchorY) + 8}px`
+
+
+    if (isAboveAnchor) {
+      el.style.top = `${baseTop - 8}px`
+      el.style.transform = 'translateY(-100%)'
+    } else {
+      el.style.top = `${baseTop + 8}px`
+      el.style.transform = 'none'
+    }
+    this.readoutEl = el
+    this.view.chartContainer.append(el)
+  }
+}
+
+function createDistanceReadout(anchorDays: number,
+                               targetDays: number,
+                               targetEvent?: GanttItem): HTMLDivElement {
+
+  debug.log(`createDistanceReadout >> ${anchorDays} -> ${targetDays}`)
+
+  const el = window.document.createElement('div')
+  el.addClass('gt-distance-readout')
+
+  const deltaDays = Math.abs(targetDays - anchorDays)
+  const direction = targetDays >= anchorDays ? '+' : '-'
+
+  const textContent = `${direction}${deltaDays}d (${targetEvent ? targetEvent.name ?? targetEvent.id : ''})`
+  el.textContent = textContent
+  debug.log(`createDistanceReadout << ${textContent}`)
+  return el
 }

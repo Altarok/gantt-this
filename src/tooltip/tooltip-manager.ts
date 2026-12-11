@@ -39,6 +39,10 @@ export default class TooltipManager implements HoverParent {
   }
 
   private handleMouseOver(evt: MouseEvent): void {
+    if (this.chartCtx.stateMachine.isMeasuring && this.chartCtx.activeTimeDiffRuler) {
+      return
+    }
+
     // debug.log(`handleMouseOver >> ${evt.x},${evt.y}`)
     let hoverData: { target: HTMLElement, ganttItem: GanttItem } | null = this.getTargetAndMatchingEvent(evt)
     if (!hoverData) {
@@ -56,11 +60,7 @@ export default class TooltipManager implements HoverParent {
 
     this.renderEventHighlights(target, ganttItem)
 
-    if (this.chartCtx.stateMachine.isMeasuring && this.chartCtx.activeTimeDiffRuler) {
-
-      this.showTimeDiff(evt, target, ganttItem)
-
-    } else if (evt.ctrlKey) { /* CTRL key is reserved for native file preview */
+    if (evt.ctrlKey) { /* CTRL key is reserved for native file preview */
       // debug.log(`handleMouseOver -- show native preview`)
       if (!ganttItem.link) return debug.log(`handleMouseOver << event missing a link`)
       this.showNativePreview(evt, target, ganttItem.link)
@@ -163,37 +163,4 @@ export default class TooltipManager implements HoverParent {
     return this.engine.view
   }
 
-
-  private showTimeDiff(mouseEvent: MouseEvent, target: HTMLElement, targetEvent: GanttItem) {
-
-    const anchorDays = this.chartCtx.activeTimeDiffRuler!.anchorDays
-    const currentDays = targetEvent.startDay
-
-    const el = createDistanceReadout(anchorDays, targetEvent, currentDays)
-    const containerRect = this.chartView.chartContainer.getBoundingClientRect()
-    el.style.position = 'absolute'
-    el.style.left = `${mouseEvent.clientX - containerRect.left + 12}px`
-    el.style.top = `${mouseEvent.clientY - containerRect.top + 12}px`
-    this.chartView.chartContainer.append(el)
-
-  }
-}
-
-function createDistanceReadout(anchorDays: number,
-                               targetEvent: GanttItem,
-                               currentDays: number): HTMLDivElement {
-
-  debug.log(`createDistanceReadout >> ${anchorDays} -> ${currentDays}`)
-
-  const el = window.document.createElement('div')
-  el.addClass('gt-distance-readout')
-
-  const targetDays = currentDays ?? targetEvent.startDay
-  const deltaDays = Math.abs(targetDays - anchorDays)
-  const direction = targetDays >= anchorDays ? '+' : '-'
-
-  const textContent = `${direction}${deltaDays}d (${targetEvent.name ?? targetEvent.id})`
-  el.textContent = textContent
-  debug.log(`createDistanceReadout << ${textContent}`)
-  return el
 }

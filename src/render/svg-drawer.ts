@@ -679,7 +679,6 @@ export class GanttRenderEngine {
     return Math.round(this.viewModel.minDays + (percentage * this.viewModel.totalDaysSpan))
   }
 
-
   getStartXPosition(event: GanttItem): number {
     return this.settings.moveEventsByTimeOfDay ? this.getXPosition(event.startDayWithTimeOfDay) : this.getXPosition(event.startDay)
   }
