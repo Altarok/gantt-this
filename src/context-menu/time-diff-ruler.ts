@@ -6,6 +6,7 @@ import {debug} from '../util/debug'
 import {resolveEventTarget} from '../ctrl/event-target-resolver'
 import {createAxisDateDescription} from '../date-calculations/dates'
 import {CalendarConfig} from '../types/calendar-types'
+import {shortenLargeNumber} from "../util/mathe";
 
 type Pointer = 'start' | 'end' | undefined
 
@@ -344,7 +345,7 @@ function formatLargestUnitEstimate(absoluteDays: number,
   remaining -= years * daysPerYear
 
   if (years >= 2) {
-    return `${sign}${years} years`
+    return `${sign}${shortenLargeNumber(years)} years`
   }
 
   const avgMonthDays =
