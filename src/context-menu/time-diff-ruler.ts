@@ -223,14 +223,16 @@ export class TimeDistanceRuler {
 
     this.readoutEl = this.createDistanceReadout(targetDays, targetEvent)
     const chartRect = this.view.chartContainer.getBoundingClientRect()
-    // const svgRect = this.eventSvgLayer.getBoundingClientRect()
+
+    const clipEl = this.view.chartContainer.closest('.view-content') ?? this.view.chartContainer.parentElement
+    const clipRect = clipEl ? clipEl.getBoundingClientRect() : chartRect
+    const visibleBottom = Math.min(chartRect.bottom, clipRect.bottom)
 
     const left = Math.min(Math.max(0, svgPoint.x + 8), chartRect.right - chartRect.left - this.readoutEl.clientWidth)
     this.readoutEl.style.left = `${left}px`
 
-    const top = Math.min(Math.max(0, svgPoint.y + 8), chartRect.bottom - chartRect.top - this.readoutEl.clientHeight)
+    const top = Math.min(Math.max(0, svgPoint.y + 8), visibleBottom - chartRect.top - this.readoutEl.clientHeight)
     this.readoutEl.style.top = `${top}px`
-
   }
 
   private createDistanceReadout(targetDays: number, targetEvent?: GanttItem): HTMLDivElement {
