@@ -767,21 +767,21 @@ body.is-popout-window svg.gt-svg-canvas {
 /* --- ruler --- */
 
 .gt-time-ruler-line {
-  stroke: #000000;
+  stroke: black;
   stroke-width: 2;
   stroke-dasharray: 4 3;
 }
 
 .gt-time-ruler-anchor {
-  fill: #000000;
+  fill: black;
 }
 
 .theme-dark .gt-time-ruler-line {
-  stroke: #ffffff;
+  stroke: white;
 }
 
 .theme-dark .gt-time-ruler-anchor {
-  fill: #ffffff;
+  fill: white;
 }
 
 .gt-distance-readout {
@@ -805,7 +805,7 @@ body.is-popout-window svg.gt-svg-canvas {
 .gt-distance-readout-title {
   font-weight: bold;
   color: var(--text-accent);
-  margin-bottom: 2px;
+  margin-bottom: 0;
   white-space: normal;
 }
 
@@ -819,4 +819,11 @@ body.is-popout-window svg.gt-svg-canvas {
 .gt-distance-readout-meta {
   font-size: var(--font-ui-smaller, 0.85em);
   color: var(--text-muted);
+}
+
+.gt-distance-readout-divider {
+  align-self: stretch;
+  height: 0;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--text-accent);
 }

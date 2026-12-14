@@ -6,7 +6,8 @@ import {debug} from '../util/debug'
 import {resolveEventTarget} from '../ctrl/event-target-resolver'
 import {createAxisDateDescription} from '../date-calculations/dates'
 import {CalendarConfig} from '../types/calendar-types'
-import {shortenLargeNumber} from "../util/mathe";
+import {formatIntegerWithCommas, shortenLargeNumber} from '../util/mathe'
+import {createDiv} from '../render/svg-drawer-util'
 
 type Pointer = 'start' | 'end' | undefined
 
@@ -260,45 +261,54 @@ export class TimeDistanceRuler {
 
     debug.log(`createDistanceReadout >> ${this.anchorDays} -> ${targetDays}`)
 
-    const el = window.document.createElement('div')
-    el.addClass('gt-distance-readout')
-
-    let fromLine = ''
-    let toLine = ''
-
     const anchorCalConfig = this.chartCtx.calendarCache.get(this.ganttEvent.calendarId)
+
+    const readout: HTMLDivElement = createDiv('gt-distance-readout')
+    this.renderDelta(readout, targetDays, anchorCalConfig)
+    this.renderSeparator(readout)
+
     if (anchorCalConfig) {
-      const anchorDateLabel = createAxisDateDescription(this.anchorDays, anchorCalConfig)
-      const anchorName = this.ganttEvent.name ?? this.ganttEvent.id
-      fromLine = `From: ${anchorDateLabel}${anchorName ? `, ${dateNamePrefix(this.anchorPointer)} '${anchorName}'` : ''}\n`
-      if (targetEvent && anchorCalConfig) {
-        const targetCalConfig = targetEvent ? this.chartCtx.calendarCache.get(targetEvent?.calendarId) : undefined
-        const targetDateLabel = createAxisDateDescription(targetDays, targetCalConfig ?? anchorCalConfig)
-        const targetName = targetEvent ? (targetEvent.name ?? targetEvent.id) : ''
-        toLine = `To: ${targetDateLabel}${targetName ? `, ${dateNamePrefix(this.targetPointer)} '${targetName}'` : ''}\n`
-      } else {
-        const targetDateLabel = createAxisDateDescription(targetDays, anchorCalConfig)
-        toLine = `To: ${targetDateLabel}\n`
-      }
+      this.renderAnchorDate(readout, anchorCalConfig)
+      this.renderTargetDate(readout, anchorCalConfig, targetDays, targetEvent)
     }
 
-    const deltaDays = Math.abs(targetDays - this.anchorDays)
-    const direction = targetDays >= this.anchorDays ? '+' : '-'
-    const formattedDiffEstimate = anchorCalConfig ? ` (~ ${formatLargestUnitEstimate(deltaDays, anchorCalConfig)})` : ''
-    const deltaLine = `${direction}${deltaDays} days ${formattedDiffEstimate}`
+    debug.log(`createDistanceReadout <<`)
+    return readout
+  }
 
-    const textContent = `${fromLine}${toLine}${deltaLine}`
-    el.style.whiteSpace = 'pre-line'
-    el.textContent = textContent
-    debug.log(`createDistanceReadout << ${textContent}`)
-    return el
+  private renderDelta(readout: HTMLDivElement, targetDays: number, anchorCalConfig?: CalendarConfig) {
+    const absoluteDiffDays = Math.abs(targetDays - this.anchorDays)
+    const direction = targetDays >= this.anchorDays ? '+' : '-'
+    const formattedDiffEstimate = anchorCalConfig ? ` (~${formatLargestUnitEstimate(absoluteDiffDays, anchorCalConfig)})` : ''
+
+    const deltaLine = readout.createDiv({cls: 'gt-distance-readout-title'})
+    deltaLine.textContent = `${direction}${formatIntegerWithCommas(absoluteDiffDays)} days${formattedDiffEstimate}`
+  }
+
+  private renderSeparator(readout: HTMLDivElement) {
+    readout.createDiv({cls: 'gt-distance-readout-divider'})
+  }
+
+  private renderAnchorDate(readout: HTMLDivElement, anchorCalConfig: CalendarConfig) {
+    const anchorDateLabel = createAxisDateDescription(this.anchorDays, anchorCalConfig)
+    const fromLine = readout.createDiv({cls: 'gt-distance-readout-value'})
+    fromLine.textContent = `From: ${anchorDateLabel}, (${dateNamePrefix(this.anchorPointer)}'${this.ganttEvent.name}')`
+  }
+
+  private renderTargetDate(readout: HTMLDivElement, anchorCalConfig: CalendarConfig, targetDays: number,
+                           targetEvent?: GanttItem) {
+    const targetCalConfig = targetEvent ? this.chartCtx.calendarCache.get(targetEvent?.calendarId) : undefined
+    const targetDateLabel = createAxisDateDescription(targetDays, targetCalConfig ?? anchorCalConfig)
+    const toLine = readout.createDiv({cls: 'gt-distance-readout-value'})
+    const suffix = targetEvent ? `, (${dateNamePrefix(this.targetPointer)}'${targetEvent.name}')` : ''
+    toLine.textContent = `To: ${targetDateLabel}${suffix}`
   }
 
 }
 
 function dateNamePrefix(pointer: Pointer) {
-  if (pointer === 'start') return 'start of'
-  if (pointer === 'end') return 'end of'
+  if (pointer === 'start') return 'start of '
+  if (pointer === 'end') return 'end of '
   return ''
 }
 
@@ -310,8 +320,8 @@ function formatLargestUnitEstimate(absoluteDays: number,
 
   if (calConfig.type === 'positional') {
     const sortedUnits = [...calConfig.positionalUnits]
-      .filter((u) => u.days > 0)
-      .sort((a, b) => b.days - a.days)
+    .filter((u) => u.days > 0)
+    .sort((a, b) => b.days - a.days)
 
     if (sortedUnits.length === 0) {
       return `${sign}${remaining} days`

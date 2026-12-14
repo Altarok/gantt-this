@@ -18,6 +18,14 @@ function setAttributes(el: Element, attrs: Record<string, string | number>): voi
   }
 }
 
+/**
+ * Creates a div without parent.
+ * @param cls CSS class
+ */
+export function createDiv(cls: string): HTMLDivElement {
+  return window.createDiv({cls})
+}
+
 export function createSvg<K extends keyof SVGElementTagNameMap>(tag: K,
                                                                 cssClass?: string,
                                                                 attrs?: Record<string, string | number>): SVGElementTagNameMap[K] {
