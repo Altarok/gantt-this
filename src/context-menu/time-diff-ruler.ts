@@ -7,7 +7,7 @@ import {resolveEventTarget} from '../ctrl/event-target-resolver'
 import {createAxisDateDescription} from '../date-calculations/dates'
 import {CalendarConfig} from '../types/calendar-types'
 import {formatIntegerWithCommas, shortenLargeNumber} from '../util/mathe'
-import {createDiv} from '../render/svg-drawer-util'
+import {Point} from '../types/render-types'
 
 type Pointer = 'start' | 'end' | undefined
 
@@ -128,7 +128,7 @@ export class TimeDistanceRuler {
     return (bbox.top - svgRect.top) + bbox.height / 2
   }
 
-  private clientToSvgPoint(clientX: number, clientY: number): { x: number, y: number } {
+  private clientToSvgPoint(clientX: number, clientY: number): Point {
     const rect = this.eventSvgLayer.getBoundingClientRect()
     return {
       x: clientX - rect.left,
@@ -182,7 +182,7 @@ export class TimeDistanceRuler {
     const targetHtml = mouseEvent.target as HTMLElement
     const targetEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, targetHtml, {allowEra: false})
 
-    const svgPoint = this.clientToSvgPoint(mouseEvent.clientX, mouseEvent.clientY)
+    const svgPoint: Point = this.clientToSvgPoint(mouseEvent.clientX, mouseEvent.clientY)
     let targetDays: number
 
     if (targetEvent) {
@@ -214,52 +214,41 @@ export class TimeDistanceRuler {
     this.rulerLine.setAttribute('x2', String(this.targetX))
     this.rulerLine.setAttribute('y2', String(this.targetY))
 
-    this.showTimeDiff(targetDays, targetEvent)
+    this.showTimeDiff(targetDays, svgPoint, targetEvent)
 
   }
 
-  showTimeDiff(targetDays: number, targetEvent?: GanttItem) {
+  showTimeDiff(targetDays: number, svgPoint: Point, targetEvent?: GanttItem) {
     this.readoutEl?.remove()
 
-    const el = this.createDistanceReadout(targetDays, targetEvent)
-    const containerRect = this.view.chartContainer.getBoundingClientRect()
-    const svgRect = this.eventSvgLayer.getBoundingClientRect()
+    this.readoutEl = this.createDistanceReadout(targetDays, targetEvent)
+    const chartRect = this.view.chartContainer.getBoundingClientRect()
+    // const svgRect = this.eventSvgLayer.getBoundingClientRect()
 
-    const left = (svgRect.left - containerRect.left) + this.targetX + 8
-    const baseTop = (svgRect.top - containerRect.top) + this.targetY
-    const isAboveAnchor = this.targetY < this.anchorY
+    const left = Math.min(Math.max(0, svgPoint.x + 8), chartRect.right - chartRect.left - this.readoutEl.clientWidth)
+    this.readoutEl.style.left = `${left}px`
 
-    el.style.left = `${left}px`
+    const top = Math.min(Math.max(0, svgPoint.y + 8), chartRect.bottom - chartRect.top - this.readoutEl.clientHeight)
+    this.readoutEl.style.top = `${top}px`
 
-    if (isAboveAnchor) {
-      el.style.top = `${baseTop + 8}px`
-      el.style.transform = 'none'
-    } else {
-      el.style.top = `${baseTop - 8}px`
-      el.style.transform = 'translateY(-100%)'
-    }
-    this.readoutEl = el
-    this.view.chartContainer.append(el)
   }
 
-  private createDistanceReadout(targetDays: number,
-                                targetEvent?: GanttItem): HTMLDivElement {
-
+  private createDistanceReadout(targetDays: number, targetEvent?: GanttItem): HTMLDivElement {
     debug.log(`createDistanceReadout >> ${this.anchorDays} -> ${targetDays}`)
 
     const anchorCalConfig = this.chartCtx.calendarCache.get(this.ganttEvent.calendarId)
 
-    const readout: HTMLDivElement = createDiv('gt-distance-readout')
-    this.renderDelta(readout, targetDays, anchorCalConfig)
-    this.renderSeparator(readout)
+    const el: HTMLDivElement = this.view.chartContainer.createDiv('gt-distance-readout')
+    this.renderDelta(el, targetDays, anchorCalConfig)
+    this.renderSeparator(el)
 
     if (anchorCalConfig) {
-      this.renderAnchorDate(readout, anchorCalConfig)
-      this.renderTargetDate(readout, anchorCalConfig, targetDays, targetEvent)
+      this.renderAnchorDate(el, anchorCalConfig)
+      this.renderTargetDate(el, anchorCalConfig, targetDays, targetEvent)
     }
 
     debug.log(`createDistanceReadout <<`)
-    return readout
+    return el
   }
 
   private renderDelta(readout: HTMLDivElement, targetDays: number, anchorCalConfig?: CalendarConfig) {

@@ -802,6 +802,7 @@ body.is-popout-window svg.gt-svg-canvas {
   box-sizing: border-box;
   pointer-events: none;
   white-space: nowrap;
+  z-index: 20;
 }
 
 .gt-distance-readout-title {
