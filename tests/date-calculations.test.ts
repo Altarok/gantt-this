@@ -15,7 +15,7 @@ import {CalendarConfig, RuleBasedCalendarConfig} from '../src/types/calendar-typ
 function createAxisDate(days: number,
                         calendarConfig: CalendarConfig,
                         asInput = false, hideDays = false, hideMonths = false): string {
-  return createAxisDateDescription(days, calendarConfig, asInput, hideDays, hideMonths)
+  return createAxisDateDescription(days, calendarConfig, {asInput: asInput, hideDays: hideDays, hideMonths: hideMonths})
 }
 
 describe('Verify test data is configured correctly', () => {
@@ -271,7 +271,7 @@ describe('parseDaysToNonGregorianDateString noYearZero leap check', () => {
 
     // Steps backward into negative years; passing `true` for `yearWasAlreadyShifted`
     // skips `year + 1` in `isCustomLeapYear`, checking unshifted `year` instead.
-    const result = createAxisDateDescription(-1460, config, true)
+    const result = createAxisDateDescription(-1460, config, {asInput: true})
     expect(result).toBeDefined()
   })
 })
@@ -312,7 +312,7 @@ describe('parseDaysToNonGregorianDateString noYearZero leap check', () => {
 
     // At loop year -1: `yearWasAlreadyShifted = true` checks -1 (non-leap -> 360 days, remainingDays = 360),
     // whereas `yearWasAlreadyShifted = false` shifts -1 -> 0 (leap -> 361 days, remainingDays = 361).
-    const result = createAxisDateDescription(-361, config, true)
+    const result = createAxisDateDescription(-361, config, {asInput: true})
     expect(result).toBe('-0002-M12-30')
   })
 })

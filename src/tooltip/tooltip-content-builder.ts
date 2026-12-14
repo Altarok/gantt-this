@@ -143,7 +143,7 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
 }
 
 function dateInExtensiveFormat(days: number, cc: CalendarConfig, timeOfDay?: TimeOfDayParsed): string {
-  const date = createAxisDateDescription(days, cc, false, false, false, true)
+  const date = createAxisDateDescription(days, cc, {hideMonths: true})
   const time = timeOfDay ? Time.toHumanReadableTime(timeOfDay, cc, true) : null
   return date + (time ? ` at ${time}` : '')
 }

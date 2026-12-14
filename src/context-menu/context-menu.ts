@@ -91,7 +91,7 @@ export class ContextMenuBuilder {
     const {calendarId, startDay} = ganttEvent
     const calConfig = this.chartContext.calendarCache.get(calendarId)
     if (!calConfig) return
-    const date = createAxisDateDescription(startDay, calConfig, true)
+    const date = createAxisDateDescription(startDay, calConfig, {asInput: true})
     if (!date) return
     menu.addItem(item => item.setIcon('calendar').setTitle(date).setDisabled(true))
     menu.addItem(item => item.setIcon('ruler').setTitle('Measure time distance')
