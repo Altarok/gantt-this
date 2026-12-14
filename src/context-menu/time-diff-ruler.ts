@@ -58,32 +58,23 @@ export class TimeDistanceRuler {
     this.anchorX = this.renderEngine.getXPosition(this.anchorDays)
     this.anchorY = this.resolveAnchorY(svgPoint.y, this.eventSvgEl)
 
-    this.overlayGroup = this.createSvgElement('g')
-    this.overlayGroup.setAttribute('class', 'gt-time-ruler-layer')
-    this.overlayGroup.setAttribute('pointer-events', 'none')
+    this.overlayGroup = this.view.eventLayer.createSvg('g',
+      {cls: 'gt-time-ruler-layer', attr: {'pointer-events': 'none'}})
 
-    this.rulerLine = this.createSvgElement('line')
-    this.rulerLine.setAttribute('class', 'gt-time-ruler-line')
+    this.rulerLine = this.overlayGroup.createSvg('line', {cls: 'gt-time-ruler-line'})
     this.rulerLine.setAttribute('x1', String(this.anchorX))
     this.rulerLine.setAttribute('y1', String(this.anchorY))
     this.rulerLine.setAttribute('x2', String(this.anchorX))
     this.rulerLine.setAttribute('y2', String(this.anchorY))
 
-    this.anchorDot = this.createSvgElement('circle')
-    this.anchorDot.setAttribute('class', 'gt-time-ruler-anchor')
+    this.anchorDot = this.overlayGroup.createSvg('circle', {cls: 'gt-time-ruler-anchor'})
     this.anchorDot.setAttribute('cx', String(this.anchorX))
     this.anchorDot.setAttribute('cy', String(this.anchorY))
-    this.anchorDot.setAttribute('r', '4')
 
-    this.targetDot = this.createSvgElement('circle')
-    this.targetDot.setAttribute('class', 'gt-time-ruler-anchor')
+    this.targetDot = this.overlayGroup.createSvg('circle', {cls: 'gt-time-ruler-anchor'})
     this.targetDot.setAttribute('cx', String(this.anchorX))
     this.targetDot.setAttribute('cy', String(this.anchorY))
-    this.targetDot.setAttribute('r', '4')
     this.targetDot.setAttribute('visibility', 'hidden')
-
-    this.overlayGroup.append(this.rulerLine, this.anchorDot, this.targetDot)
-    this.view.eventLayer.append(this.overlayGroup)
 
     this.handleMouseMoveBound = this.handleMouseMove.bind(this)
     this.handleClickBound = this.handleClick.bind(this)
@@ -181,10 +172,6 @@ export class TimeDistanceRuler {
     window.removeEventListener('contextmenu', this.handleContextMenuBound, {capture: true})
   }
 
-  private createSvgElement<K extends keyof SVGElementTagNameMap>(tag: K): SVGElementTagNameMap[K] {
-    return window.document.createElementNS('http://www.w3.org/2000/svg', tag)
-  }
-
   private get view(): GanttChartView {
     return this.renderEngine.view
   }
@@ -242,7 +229,6 @@ export class TimeDistanceRuler {
     const baseTop = (svgRect.top - containerRect.top) + this.targetY
     const isAboveAnchor = this.targetY < this.anchorY
 
-    el.style.position = 'absolute'
     el.style.left = `${left}px`
 
     if (isAboveAnchor) {

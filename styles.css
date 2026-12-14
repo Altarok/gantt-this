@@ -774,6 +774,7 @@ body.is-popout-window svg.gt-svg-canvas {
 
 .gt-time-ruler-anchor {
   fill: black;
+  r: 4px;
 }
 
 .theme-dark .gt-time-ruler-line {
@@ -785,6 +786,7 @@ body.is-popout-window svg.gt-svg-canvas {
 }
 
 .gt-distance-readout {
+  position: absolute;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

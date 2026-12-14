@@ -1,7 +1,6 @@
 import {getIcon} from 'obsidian'
 import {GanttItem} from '../types/event-types'
 import {Css} from '../const/constants'
-import {GanttEventManager} from '../ctrl/event-manager'
 import {ChartContext} from '../model/chart-context'
 import {MoonDrawData} from '../types/moon-types'
 import {MoonIconCache} from '../svg/svg-moon-icon-cache'
@@ -40,8 +39,6 @@ export class SvgDrawerUtil {
   private readonly shapeRadius: number // 8
   private readonly iconSize: number // 16
   private readonly iconRadius: number // 8
-
-  private eventManager?: GanttEventManager
   private moonIconCache?: MoonIconCache
 
   constructor(private readonly chartCtx: ChartContext,
@@ -50,10 +47,6 @@ export class SvgDrawerUtil {
     this.shapeRadius = this.shapeSize / 2
     this.iconSize = chartCtx.settings.viewEventIconHeight
     this.iconRadius = this.iconSize / 2
-  }
-
-  setEventManager(em: GanttEventManager) {
-    this.eventManager = em
   }
 
   // private createIconInDiv(d: GanttItem): HTMLDivElement {
