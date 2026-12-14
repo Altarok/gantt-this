@@ -15,7 +15,14 @@ import {CalendarConfig, RuleBasedCalendarConfig} from '../src/types/calendar-typ
 function createAxisDate(days: number,
                         calendarConfig: CalendarConfig,
                         asInput = false, hideDays = false, hideMonths = false): string {
-  return createAxisDateDescription(days, calendarConfig, {asInput: asInput, hideDays: hideDays, hideMonths: hideMonths})
+  return createAxisDateDescription(days, calendarConfig,
+    {
+      asInput: asInput,
+      hideDays: hideDays,
+      hideMonths: hideMonths,
+      hideWeekdays: false
+    }
+  )
 }
 
 describe('Verify test data is configured correctly', () => {

@@ -161,14 +161,13 @@ function mergeOutputFormatDateElements(absDays: number,
   const displayedYear: { year: number, sign: '-' | '' } = shiftYearIfNeeded(year, calConfig.ruleBasedDetails.noYearZero)
 
   let weekdayStr: string | undefined = undefined
-  if (!options.asInput && !options.hideDays && calConfig.weekdays) {
+  if (!options.hideWeekdays) if (!options.asInput && !options.hideDays && calConfig.weekdays) {
     const totalDays = absDays - calConfig.offsetToDayZero - calConfig.weekdays?.offset - 1 /* -1 for human to array shift */
     const dayCount = calConfig.weekdays.dayCount
     const dayIndex = ((totalDays % dayCount) + dayCount) % dayCount
     const weekday = calConfig.weekdays?.days[dayIndex]
     weekdayStr = options.forTooltip ? weekday?.name : (weekday?.short ?? weekday?.name)
   }
-
 
   const outputParts: string[] = format.map(component => {
     if (component === 'year') return shortenLargeNumber(displayedYear.year)

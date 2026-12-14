@@ -509,7 +509,12 @@ export class GanttRenderEngine {
             lastTextX = xPos
           } else {
             const dateString = createAxisDateDescription(currDays, calendarConfig,
-              {hideDays: this.viewModel.hideDays, hideMonths: this.viewModel.hideMonths})
+              {
+                hideDays: this.viewModel.hideDays,
+                hideMonths: this.viewModel.hideMonths,
+                hideWeekdays: this.viewModel.hideDays
+              }
+            )
             this.view.drawCalAxisDate(ticksG, xPos, dateString, calendarColors.dates)
             lastTextX = xPos
           }

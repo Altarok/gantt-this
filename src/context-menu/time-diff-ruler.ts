@@ -267,7 +267,8 @@ export class TimeDistanceRuler {
   }
 
   private renderAnchorDate(readout: HTMLDivElement, anchorCalConfig: CalendarConfig) {
-    const anchorDateLabel = createAxisDateDescription(this.anchorDays, anchorCalConfig)
+    const anchorDateLabel = createAxisDateDescription(this.anchorDays, anchorCalConfig,
+      {hideWeekdays: true})
     const fromLine = readout.createDiv({cls: 'gt-distance-readout-value'})
     fromLine.textContent = `From: ${anchorDateLabel}, (${dateNamePrefix(this.anchorPointer)}'${this.ganttEvent.name}')`
   }
@@ -275,7 +276,8 @@ export class TimeDistanceRuler {
   private renderTargetDate(readout: HTMLDivElement, anchorCalConfig: CalendarConfig, targetDays: number,
                            targetEvent?: GanttItem) {
     const targetCalConfig = targetEvent ? this.chartCtx.calendarCache.get(targetEvent?.calendarId) : undefined
-    const targetDateLabel = createAxisDateDescription(targetDays, targetCalConfig ?? anchorCalConfig)
+    const targetDateLabel = createAxisDateDescription(targetDays, targetCalConfig ?? anchorCalConfig,
+      {hideWeekdays: true})
     const toLine = readout.createDiv({cls: 'gt-distance-readout-value'})
     const suffix = targetEvent ? `, (${dateNamePrefix(this.targetPointer)}'${targetEvent.name}')` : ''
     toLine.textContent = `To: ${targetDateLabel}${suffix}`
@@ -297,8 +299,8 @@ function formatLargestUnitEstimate(absoluteDays: number,
 
   if (calConfig.type === 'positional') {
     const sortedUnits = [...calConfig.positionalUnits]
-    .filter((u) => u.days > 0)
-    .sort((a, b) => b.days - a.days)
+      .filter((u) => u.days > 0)
+      .sort((a, b) => b.days - a.days)
 
     if (sortedUnits.length === 0) {
       return `${sign}${remaining} days`

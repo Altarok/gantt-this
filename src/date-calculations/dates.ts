@@ -28,10 +28,10 @@ export function parseDescriptiveDateToValidInput(date: string, config: CalendarC
 
 export type DateCreationOptions = {
   asInput: boolean
+  forTooltip: boolean
   hideDays: boolean
   hideMonths: boolean
-  forTooltip: boolean
-  showWeekdays: boolean
+  hideWeekdays: boolean
 }
 
 /* called during runtime, to get axis description */
@@ -41,10 +41,10 @@ export function createAxisDateDescription(days: number,
 
   const resolvedOptions: DateCreationOptions = {
     asInput: false,
+    forTooltip: false,
     hideDays: false,
     hideMonths: false,
-    forTooltip: false,
-    showWeekdays: false,
+    hideWeekdays: false,
     ...partialOptions
   }
 
