@@ -60,6 +60,7 @@ export class ChartContext {
     return this.basesCtx
   }
 
+  // TODO mv to filesFilteredByBase
   get getFilesFilteredByBase(): GroupedQueryResults[] {
     return this.basesCtx!.filterQueryResults(this.eventPropertyReader)
   }

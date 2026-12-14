@@ -80,6 +80,10 @@ export class GanttRenderEngine {
     this.view.redrawChart()
   }
 
+  /*
+   * TODO calculateGlobalBounds in GanttRenderEngine pushes into two arrays just
+   *  to take Math.min and Math.max. Track minStart and maxEnd in a single pass instead.
+   */
   private calculateGlobalBounds() {
     debug.log('calculateGlobalBounds >>')
 

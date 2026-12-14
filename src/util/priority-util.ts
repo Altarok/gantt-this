@@ -40,6 +40,10 @@ function fixGanttGroupPrioritySetupIfBroken(groups: GanttGroup[], mappedGroupCon
 
 }
 
+/*
+ * TODO fixGroupOrCalendarSettingsPrioritySetupIfBroken in priority-util.ts mutates objects in place and also
+ *   recomputes min/max inside the reset branch; splitting validation/normalization makes the side effect explicit.
+ */
 function fixGroupOrCalendarSettingsPrioritySetupIfBroken(grpOrCals: Record<string, GroupOrCalendarSettings>):
   { min: number, max: number, changed: boolean } {
 

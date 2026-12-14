@@ -203,6 +203,7 @@ export class GanttChartModel {
     return this.isEnableGrouping
   }
 
+  // TODO mv to activeGroupHeaderHeight
   get getGroupHeaderHeight(): number {
     return this.isEnableGrouping ? this.groupHeaderHeight : 0
   }
