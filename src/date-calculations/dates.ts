@@ -1,7 +1,7 @@
 import {CalendarConfig, DateFormatComponent, RuleBasedCalendarConfig} from '../types/calendar-types'
 import {isCustomLeapYear, isGregorianLeapYear} from './leap-year-calc'
 import {throwGanttError} from '../model/gantt-error'
-import {parseDaysToPositionalDateString} from './positional-dates'
+import {parseDaysToPositionalDateString} from './day-to-positional-date-parser'
 import {shortenLargeNumber} from '../util/mathe'
 
 export const TODAY = 'today'

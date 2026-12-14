@@ -1,9 +1,5 @@
-import {PositionalCalendarConfig} from '../types/calendar-types'
+import {ColoredDateData, PositionalCalendarConfig} from '../types/calendar-types'
 
-export type ColoredDateData = {
-  sign: string
-  segments: { digit: number, color?: string }[]
-}
 
 /**
  * Creates a human-readable formatted date string for positional calendar configs.

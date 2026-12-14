@@ -7,7 +7,7 @@ import {
   isTimespan,
   isTimestamp
 } from '../types/event-types'
-import {CalendarColors, CalendarConfig} from '../types/calendar-types'
+import {CalendarColors, CalendarConfig, ColoredDateData} from '../types/calendar-types'
 import {GanttEventManager} from '../ctrl/event-manager'
 import {createGanttEventManager} from '../ctrl/event-manager-creator'
 import {Priorities} from '../util/priority-util'
@@ -22,7 +22,7 @@ import {RedrawOption} from '../model/redraw-options'
 import {debug} from '../util/debug'
 import {MoonDrawData} from '../types/moon-types'
 import {getCalendarColors} from '../util/calendar-utils'
-import {ColoredDateData, parseDaysToPositionalDateStringWithColor} from '../date-calculations/positional-dates'
+import {parseDaysToPositionalDateStringWithColor} from '../date-calculations/day-to-positional-date-parser'
 import {LaneAssigner} from './vertical-lane-assigner'
 import {StateMachine} from '../ctrl/state-machine'
 

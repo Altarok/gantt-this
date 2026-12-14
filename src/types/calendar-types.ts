@@ -1,5 +1,10 @@
 import {Moon} from './moon-types'
 
+export type ColoredDateData = {
+  sign: string
+  segments: { digit: number, color?: string }[]
+}
+
 export type DateFormatComponent = 'year' | 'month' | 'day' | 'intercalary'
 
 export type EpochOffsetDefinition = { year: number, month: number, day: number } | number

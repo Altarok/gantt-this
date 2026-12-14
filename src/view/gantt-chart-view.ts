@@ -3,7 +3,7 @@ import {ManualSvg} from '../svg/svg-icon-creator'
 import {GanttChartModel} from '../model/gantt-chart-model'
 import {ChartContext} from '../model/chart-context'
 import {debug} from '../util/debug'
-import {ColoredDateData} from '../date-calculations/positional-dates'
+import {ColoredDateData} from '../types/calendar-types'
 import {SettingsContext} from '../model/settings-context'
 import {RawChartInput} from '../types/settings-types'
 
