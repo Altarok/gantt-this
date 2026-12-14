@@ -3,9 +3,9 @@ import {CalendarConfig, PositionalCalendarConfig, RuleBasedCalendarConfig} from 
 import {DEFAULT_CAL_DATE_FORMAT, DEFAULT_FALLBACK_CALENDAR} from '../const/default-values'
 import {runOffsetCalculations} from '../date-calculations/calendar-offset-calc'
 import {createParsedDate} from '../date-calculations/event-date-input-calc'
-import {getGregorianTodayInAbsoluteDays} from '../date-calculations/dates'
 import {throwGanttError} from '../model/gantt-error'
 import {ChartContext} from '../model/chart-context'
+import {Consts} from '../const/constants'
 
 
 export function parseAndCleanCalendar(newCalendarConfig: CalendarConfig,
@@ -117,3 +117,6 @@ function addTodayDateAsAbsoluteDay(newCalendarConfig: CalendarConfig) {
   }
 }
 
+function getGregorianTodayInAbsoluteDays(): number {
+  return Consts.DAYS_FROM_0_12_31_TO_1_1_1970 + Math.floor(Date.now() / (24 * 60 * 60 * 1000))
+}

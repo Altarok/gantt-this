@@ -1,16 +1,11 @@
 import {CalendarConfig, DateFormatComponent, RuleBasedCalendarConfig} from '../types/calendar-types'
 import {isCustomLeapYear, isGregorianLeapYear} from './leap-year-calc'
-import {Consts} from '../const/constants'
 import {throwGanttError} from '../model/gantt-error'
 import {parseDaysToPositionalDateString} from './positional-dates'
 import {shortenLargeNumber} from '../util/mathe'
 
 export const TODAY = 'today'
 const TODAY_SUFFIX_PATTERN = /^[+-][1-9]\d*$/
-
-export function getGregorianTodayInAbsoluteDays(): number {
-  return Consts.DAYS_FROM_0_12_31_TO_1_1_1970 + Math.floor(Date.now() / (24 * 60 * 60 * 1000))
-}
 
 /**
  * Calculate 'today' as absolute integer value (days since DayZero)
