@@ -62,8 +62,8 @@ export default class TooltipManager implements HoverParent {
 
     if (evt.ctrlKey) { /* CTRL key is reserved for native file preview */
       // debug.log(`handleMouseOver -- show native preview`)
-      if (!ganttItem.link) return debug.log(`handleMouseOver << event missing a link`)
-      this.showNativePreview(evt, target, ganttItem.link)
+      if (!ganttItem.filepathWithHeader) return debug.log(`handleMouseOver << event missing a link`)
+      this.showNativePreview(evt, target, ganttItem.filepathWithHeader)
     } else {
       // debug.log(`handleMouseOver -- show tooltip`)
       this.renderTooltip(target, ganttItem)

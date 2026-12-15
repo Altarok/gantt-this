@@ -126,18 +126,23 @@ export class ChartContext {
     this.toolbarView?.setHasWarnings()
   }
 
+  /**
+   * @param filePath may include header inside file
+   */
   openInNewTab(filePath?: string) {
     if (filePath) this.openFile(filePath, true)
   }
 
-  // openInCurrentTab(filePath?: string) {
-  //   if (filePath) this.openFile(filePath, false)
-  // }
-
+  /**
+   * @param filePath may include header inside file
+   */
   openToTheRight(filePath?: string) {
     if (filePath) this.openFile(filePath, 'split')
   }
 
+  /**
+   * @param filePath may include header inside file
+   */
   openInNewWindow(filePath?: string) {
     if (filePath) this.openFile(filePath, 'window')
   }

@@ -18,7 +18,6 @@ type Pointer = 'start' | 'end' | undefined
 export class TimeDistanceRuler {
   private readonly eventSvgLayer: SVGSVGElement
   private readonly eventSvgEl: SVGElement | undefined
-  // private readonly eventHighlightRenderer: EventHighlightRenderer
   private readonly overlayGroup: SVGGElement
   private readonly rulerLine: SVGLineElement
   private readonly anchorDot: SVGCircleElement
@@ -95,12 +94,9 @@ export class TimeDistanceRuler {
     this.destroyed = true
 
     this.detachListeners()
-    // this.eventHighlightRenderer.destroy()
     this.overlayGroup.remove()
     this.readoutEl?.remove()
     this.readoutEl = null
-    // this.rulerLine.remove()
-    // this.anchorDot.remove()
     this.chartCtx.stateMachine.stopMeasuring()
   }
 
@@ -140,10 +136,6 @@ export class TimeDistanceRuler {
   private handleClick(e: MouseEvent): void {
     e.preventDefault()
     e.stopPropagation()
-
-    // const pt = this.clientToSvgPoint(e.clientX, e.clientY)
-    // const targetDays = this.getDayFromPosition(pt.x)
-    // this.onMeasureComplete?.(this.anchorDays, targetDays)
     this.destroy()
   }
 
@@ -299,8 +291,8 @@ function formatLargestUnitEstimate(absoluteDays: number,
 
   if (calConfig.type === 'positional') {
     const sortedUnits = [...calConfig.positionalUnits]
-      .filter((u) => u.days > 0)
-      .sort((a, b) => b.days - a.days)
+    .filter((u) => u.days > 0)
+    .sort((a, b) => b.days - a.days)
 
     if (sortedUnits.length === 0) {
       return `${sign}${remaining} days`

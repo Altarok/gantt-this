@@ -57,12 +57,13 @@ function fixGroupOrCalendarSettingsPrioritySetupIfBroken(grpOrCals: Record<strin
 
   Object.values(grpOrCals).forEach(cal => {
     count++
-    if (cal.priority === undefined || cal.priority === null || priorities.includes(cal.priority)) {
+    const priority = cal.priority
+    if (priority === undefined || priority === null || priorities.includes(priority)) {
       valid = false
     } else {
-      priorities.push(cal.priority)
-      if (min === undefined || cal.priority < min) min = cal.priority
-      if (max === undefined || cal.priority > max) max = cal.priority
+      priorities.push(priority)
+      if (min === undefined || priority < min) min = priority
+      if (max === undefined || priority > max) max = priority
     }
   })
 

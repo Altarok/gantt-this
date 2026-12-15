@@ -8,6 +8,7 @@ import {
   RepeatRule,
   TimeOfDayParsed
 } from '../types/event-types'
+import {debug} from '../util/debug'
 
 export class GanttItemImpl implements GanttItem {
   predecessors: EventId[] = []
@@ -35,9 +36,18 @@ export class GanttItemImpl implements GanttItem {
               private readonly displayIconColor: string,
               readonly calendarId: string,
               readonly color: string | undefined,
-              readonly link: string | undefined,
+              readonly link: string,
               readonly frontMatter: FrontMatterCache,
               readonly file: TFile) {
+    debug.log(`Created event ** from ${link}`)
+  }
+
+  get filepath(): string {
+    return this.link.split('#')[0]!
+  }
+
+  get filepathWithHeader(): string {
+    return this.link
   }
 
   get startDateDisplay(): string {

@@ -98,10 +98,11 @@ export type GanttItem = {
   get svgIconID(): string | undefined
   get svgIconColor(): string
   calendarId: string
-  /*
-   * todo change to contain entire path
-   */
-  link?: string
+  /**  Entire filepath of event, including directory and file extension. */
+  get filepath(): string
+  /** Entire filepath of event, including directory and file extension. MAY end on name of header in file (e.g. `dir/dir/name.md#summary`).   */
+  get filepathWithHeader(): string
+
   lane?: number
   frontMatter: FrontMatterCache
   file: TFile

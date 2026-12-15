@@ -275,7 +275,6 @@ export class GanttChartView {
     })
   }
 
-
   drawCalendarBadge(calBadgeTextContent: string, sourceFilePath: string, currentAxisYStart: number) {
     const badgeWidth = this.chartCtx.textCache.getWidth(calBadgeTextContent).toFixed(1)
 

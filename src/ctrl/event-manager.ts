@@ -111,7 +111,7 @@ export abstract class GanttEventManagerBase implements GanttEventManager {
 
   protected openEventFileInNewTab(target?: HTMLElement): void {
     const ganttEvent: GanttItem | undefined = resolveEventTarget(this.engine.rawData, target)
-    this.chartCtx.openInNewTab(ganttEvent?.link)
+    this.chartCtx.openInNewTab(ganttEvent?.filepathWithHeader)
   }
 
   /**

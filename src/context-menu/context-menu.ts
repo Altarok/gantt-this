@@ -65,18 +65,17 @@ export class ContextMenuBuilder {
 
       const target = event.target as HTMLElement
       const ganttEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, target, {allowEra: true})
-      if (ganttEvent?.link) {
-        const ganttEventFilePath = ganttEvent.link
+      if (ganttEvent?.filepathWithHeader) {
         this.addHeaderItem_EventDate(menu, ganttEvent, event)
         // this.addSeparator(menu)
         this.addMenuItem_ChangeGroup(menu, ganttEvent)
         this.addMenuItem_ChangeShape(menu, ganttEvent, event.x, event.y)
         this.addMenuItem_ChangeIcon(menu, ganttEvent, event.x, event.y)
         this.addSeparator(menu)
-        this.addMenuItem_OpenInNewTab(menu, ganttEventFilePath)
-        this.addMenuItem_OpenToTheRight(menu, ganttEventFilePath)
-        this.addMenuItem_OpenInNewWindow(menu, ganttEventFilePath)
-        this.addMenuItem_ShowInSystemExplorer(menu, ganttEventFilePath)
+        this.addMenuItem_OpenInNewTab(menu, ganttEvent.filepathWithHeader)
+        this.addMenuItem_OpenToTheRight(menu, ganttEvent.filepathWithHeader)
+        this.addMenuItem_OpenInNewWindow(menu, ganttEvent.filepathWithHeader)
+        this.addMenuItem_ShowInSystemExplorer(menu, ganttEvent.filepath)
         this.addSeparator(menu)
       }
       this.addCopySvgAsPngMenuItem(menu)
