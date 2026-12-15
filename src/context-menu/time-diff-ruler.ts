@@ -250,12 +250,15 @@ export class TimeDistanceRuler {
     const deltaLine = readout.createDiv({cls: 'gt-distance-readout-title'})
 
     const absoluteDiffDays = Math.abs(targetDays - this.anchorDays)
+    const direction = targetDays > this.anchorDays ? '+' : '-'
     if (absoluteDiffDays === 0) {
       deltaLine.textContent = `+-0 days`
       return
+    } else if (absoluteDiffDays === 1) {
+      deltaLine.textContent = `${direction}1 day`
+      return
     }
 
-    const direction = targetDays > this.anchorDays ? '+' : '-'
     const absoluteDiff = `${formatIntegerWithCommas(absoluteDiffDays)} days`
     const estimateDiff = anchorCalConfig ? formatLargestUnitEstimate(absoluteDiffDays, anchorCalConfig) : undefined
     const optionalEstimateDiff = (estimateDiff && estimateDiff !== absoluteDiff) ? ` (~${estimateDiff})` : ''
