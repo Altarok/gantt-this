@@ -245,14 +245,22 @@ export class TimeDistanceRuler {
     return el
   }
 
-  private renderDelta(readout: HTMLDivElement, targetDays: number, anchorCalConfig?: CalendarConfig) {
-    const absoluteDiffDays = Math.abs(targetDays - this.anchorDays)
-    const direction = targetDays >= this.anchorDays ? '+' : '-'
-    // Todo remove estimate when it equals diff 
-    const formattedDiffEstimate = anchorCalConfig ? ` (~${formatLargestUnitEstimate(absoluteDiffDays, anchorCalConfig)})` : ''
+  private renderDelta(readout: HTMLDivElement, targetDays: number, anchorCalConfig?: CalendarConfig): void {
 
     const deltaLine = readout.createDiv({cls: 'gt-distance-readout-title'})
-    deltaLine.textContent = `${direction}${formatIntegerWithCommas(absoluteDiffDays)} days${formattedDiffEstimate}`
+
+    const absoluteDiffDays = Math.abs(targetDays - this.anchorDays)
+    if (absoluteDiffDays === 0) {
+      deltaLine.textContent = `+-0 days`
+      return
+    }
+
+    const direction = targetDays > this.anchorDays ? '+' : '-'
+    const absoluteDiff = `${formatIntegerWithCommas(absoluteDiffDays)} days`
+    const estimateDiff = anchorCalConfig ? formatLargestUnitEstimate(absoluteDiffDays, anchorCalConfig) : undefined
+    const optionalEstimateDiff = (estimateDiff && estimateDiff !== absoluteDiff) ? ` (~${estimateDiff})` : ''
+
+    deltaLine.textContent = `${direction}${absoluteDiff}${optionalEstimateDiff}`
   }
 
   private renderSeparator(readout: HTMLDivElement) {
