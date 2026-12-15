@@ -1,4 +1,4 @@
-import {apiVersion, App, MetadataCache, PluginManifest, TFile} from 'obsidian'
+import {apiVersion, App, MetadataCache, Platform, PluginManifest, TFile} from 'obsidian'
 import FantasyGanttPlugin from '../main'
 import {DiagnosticsContext} from './diagnostics-context'
 import {SettingsContext} from './settings-context'
@@ -168,5 +168,13 @@ export class ChartContext {
 
   createTimeDistanceRuler(renderEngine: GanttRenderEngine, ganttEvent: GanttItem, mouseEvent: MouseEvent) {
     this.activeTimeDiffRuler = new TimeDistanceRuler(renderEngine, this, ganttEvent, mouseEvent)
+  }
+
+  get isMobile(): boolean {
+    return Platform.isMobile
+  }
+
+  get isDesktop(): boolean {
+    return Platform.isDesktop
   }
 }

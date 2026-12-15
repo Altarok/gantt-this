@@ -78,10 +78,10 @@ function resolveLinkedItems(app: App,
   .split('|')[0]!
   .split('#')[0]!
   .trim()
-  if (!linkPath) return undefined
+  if (!linkPath) return
 
   const targetFile = app.metadataCache.getFirstLinkpathDest(linkPath, sourcePath)
-  if (!targetFile) return undefined
+  if (!targetFile) return
 
   return itemsByFilePath[targetFile.path]
 }

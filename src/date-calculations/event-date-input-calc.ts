@@ -273,11 +273,11 @@ export function parseTimeOfDay(timeInput: string | undefined,
   /*
    * TODO add warnings to all of those `return null`
    */
-  if (!timeInput || !calendarConfig?.timeOfDay) return undefined
+  if (!timeInput || !calendarConfig?.timeOfDay) return
 
   const {timeOfDay: timeConfig} = calendarConfig
   const timeInputSegments = timeInput.split(':').filter(Boolean)
-  if (!timeInputSegments.length) return undefined
+  if (!timeInputSegments.length) return
 
   const joinedSegmentCount = Math.min(timeInputSegments.length, timeConfig.length)
 
@@ -291,11 +291,11 @@ export function parseTimeOfDay(timeInput: string | undefined,
     const timeConfigUnit = timeConfig[index]
     const timeInputSegment = Number(timeInputSegments[index])
 
-    if (!timeConfigUnit || Number.isNaN(timeInputSegment)) return undefined
+    if (!timeConfigUnit || Number.isNaN(timeInputSegment)) return
 
     const {count} = timeConfigUnit
 
-    if (timeInputSegment < 0 || timeInputSegment > count) return undefined
+    if (timeInputSegment < 0 || timeInputSegment > count) return
 
 
     value = value + lastUnitFragment * (timeInputSegment / count)
@@ -303,7 +303,7 @@ export function parseTimeOfDay(timeInput: string | undefined,
     timeOfDayFractions.push({nominator: timeInputSegment, denominator: count})
   }
 
-  if (value < 0 || value > 1) return undefined
+  if (value < 0 || value > 1) return
 
   return {input: timeInput, value, timeOfDayFractions}
 

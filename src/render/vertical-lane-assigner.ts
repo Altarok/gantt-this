@@ -7,7 +7,7 @@ function findAvailableLane(lanes: GanttItem[][], item: GanttItem): number | unde
     const lastItem = lane[lane.length - 1]
     if (lastItem && lastItem.endDayWithTimeOfDay < item.startDayWithTimeOfDay - 1) return i
   }
-  return undefined
+  return
 }
 
 

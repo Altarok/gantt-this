@@ -384,12 +384,12 @@ export class SettingsContext implements GanttChartSources {
         err.message = `Invalid ${description}. ${err.message}`
         chartCtx.addErr(err)
       }
-      return undefined
+      return
     }
 
     /* Do not throw error, the other bounds may still work */
     chartCtx.addLog('illegalChartBoundFormat', {bound: description, date: String(date)})
-    return undefined
+    return
   }
 
 }

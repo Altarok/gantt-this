@@ -94,16 +94,15 @@ export class ContextMenuBuilder {
     const date = createAxisDateDescription(startDay, calConfig, {asInput: true})
     if (!date) return
     menu.addItem(item => item.setIcon('calendar').setTitle(date).setDisabled(true))
-    menu.addItem(item => item.setIcon('ruler').setTitle('Measure time distance')
+    if (this.chartContext.isDesktop) menu.addItem(item => item
+    .setIcon('ruler')
+    .setTitle('Measure time distance')
     .onClick(() => {
       this.chartContext.stateMachine.startMeasuring()
       this.chartContext.createTimeDistanceRuler(this.renderEngine, ganttEvent, mouseEvent)
     }))
     /*
-     * TODO
-     * add statemachine
-     * add param map to createAxisDateDescription
-     * skip day / month in createAxisDateDescription when input hs no day or month
+     * TODO skip day / month in createAxisDateDescription when input hs no day or month
      */
     this.addSeparator(menu)
   }

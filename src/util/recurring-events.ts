@@ -45,7 +45,7 @@ export function createRepeatRule(input: string, calendarConfig: CalendarConfig):
 
   const parts: string[] = input.split(',').map(x => x.trim()).filter(Boolean)
 
-  if (parts.length === 0) return undefined
+  if (parts.length === 0) return
 
   let delta: number
   let step: Step
@@ -56,7 +56,7 @@ export function createRepeatRule(input: string, calendarConfig: CalendarConfig):
   if (parsedFirstPart) {
     delta = parsedFirstPart.delta
     step = parsedFirstPart.step
-  } else return undefined /* First part is mandatory */
+  } else return /* First part is mandatory */
 
   if (parts[1] && calendarConfig) {
 
@@ -87,7 +87,7 @@ export function createRepeatRule(input: string, calendarConfig: CalendarConfig):
   }
 
   if (delta && step) return {delta, step, startDay, endDay}
-  else return undefined
+  else return
 }
 
 /**

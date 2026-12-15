@@ -139,7 +139,7 @@ export class BasesContext {
   }
 
   private getBasesEntryWithGanttItem(item: GanttItem): BasesEntry | undefined {
-    if (!item?.file) return undefined
+    if (!item?.file) return
     return this.getBasesEntryWithFile(item.file)
   }
 
