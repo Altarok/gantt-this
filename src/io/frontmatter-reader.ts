@@ -164,23 +164,20 @@ export class FrontmatterReader {
     }
   }
 
-
   /*
    * Default key: 'gantt-linkToHeader'
    */
-  getHeaderToLinkTo(frontMatter: FrontMatterCache, file: TFile): string {
+  getHeaderToLinkTo(frontMatter: FrontMatterCache, file: TFile): string | undefined {
     const key = this.settings.frontMatterProperty_note_header
     const value: string | undefined = frontMatter[key] as string
       ?? this.basesCtx?.readPropertyValue(file, key)
-    return value ? `#${value.trim()}` : ''
+    return value?.trim() ?? undefined
   }
-
 
   getPredecessors(frontMatter: FrontMatterCache, file: TFile): string[] {
     const key = this.settings.frontMatterProperty_event_predecessors
     return this.getStringArray(frontMatter, file, key)
   }
-
 
   getSuccessors(frontMatter: FrontMatterCache, file: TFile): string[] {
     const key = this.settings.frontMatterProperty_event_successors

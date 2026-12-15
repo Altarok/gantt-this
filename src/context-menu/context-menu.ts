@@ -65,7 +65,7 @@ export class ContextMenuBuilder {
 
       const target = event.target as HTMLElement
       const ganttEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, target, {allowEra: true})
-      if (ganttEvent?.filepathWithHeader) {
+      if (ganttEvent?.filepath) {
         this.addHeaderItem_EventDate(menu, ganttEvent, event)
         // this.addSeparator(menu)
         this.addMenuItem_ChangeGroup(menu, ganttEvent)

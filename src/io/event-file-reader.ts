@@ -129,7 +129,8 @@ export class EventFileReader {
       this.propertyReader.getSvgIconColor(frontMatter, file),
       calendarId,
       color,
-      file.path + this.propertyReader.getHeaderToLinkTo(frontMatter, file),
+      file.path,
+      this.propertyReader.getHeaderToLinkTo(frontMatter, file),
       frontMatter,
       file)
 

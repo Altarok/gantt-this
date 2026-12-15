@@ -37,17 +37,18 @@ export class GanttItemImpl implements GanttItem {
               readonly calendarId: string,
               readonly color: string | undefined,
               readonly link: string,
+              readonly headerToLinkTo: string | undefined,
               readonly frontMatter: FrontMatterCache,
               readonly file: TFile) {
     debug.log(`Created event ** from ${link}`)
   }
 
   get filepath(): string {
-    return this.link.split('#')[0]!
+    return this.link
   }
 
   get filepathWithHeader(): string {
-    return this.link
+    return this.link + (this.headerToLinkTo ?? '')
   }
 
   get startDateDisplay(): string {
@@ -128,6 +129,7 @@ export class GanttItemImpl implements GanttItem {
       this.calendarId,
       this.color,
       this.link,
+      this.headerToLinkTo,
       this.frontMatter,
       this.file
     )
