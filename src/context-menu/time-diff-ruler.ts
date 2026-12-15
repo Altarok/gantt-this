@@ -248,6 +248,7 @@ export class TimeDistanceRuler {
   private renderDelta(readout: HTMLDivElement, targetDays: number, anchorCalConfig?: CalendarConfig) {
     const absoluteDiffDays = Math.abs(targetDays - this.anchorDays)
     const direction = targetDays >= this.anchorDays ? '+' : '-'
+    // Todo remove estimate when it equals diff 
     const formattedDiffEstimate = anchorCalConfig ? ` (~${formatLargestUnitEstimate(absoluteDiffDays, anchorCalConfig)})` : ''
 
     const deltaLine = readout.createDiv({cls: 'gt-distance-readout-title'})
