@@ -52,15 +52,32 @@ export function getDivisors(n: number, ascending = true): number[] {
 
 /**
  * Helper to format large numbers (like years) with commas or dynamic compact units (M/B).
+ *
+ * @param rawVal any number
+ * @param padResult if true, year value gets padded to be 4 numbers
+ * @param keepDecimalPlaces 0 for no decimal places
  */
-export function shortenLargeNumber(rawVal: number): string {
+export function shortenLargeNumber(rawVal: number,
+                                   padResult = false,
+                                   keepDecimalPlaces = 3): string {
   const value = Math.abs(rawVal)
   const prefix = rawVal < 0 ? '-' : ''
   if (value >= 1_000_000_000) return `${prefix}${(value / 1_000_000_000).toFixed(1)}B`
   if (value >= 1_000_000) return `${prefix}${(value / 1_000_000).toFixed(1)}M`
   if (value >= 100_000) return `${prefix}${(value / 1_000).toFixed(1)}K`
   if (value >= 10_000) return `${prefix}${value.toLocaleString('en-US')}`
-  return `${prefix}${value.toString().padStart(4, '0')}`
+
+  let valueString = value.toFixed(0)
+
+  if (keepDecimalPlaces) for (let zehnerPotenz = 0; zehnerPotenz < keepDecimalPlaces; zehnerPotenz++) {
+    if (value < Math.pow(10, zehnerPotenz)) {
+      valueString = value.toFixed(keepDecimalPlaces - zehnerPotenz)
+      break
+    }
+  }
+
+  const paddedValue = padResult ? valueString.padStart(4, '0') : valueString
+  return `${prefix}${paddedValue}`
 }
 
 /**

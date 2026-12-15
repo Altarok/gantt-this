@@ -1,7 +1,7 @@
 import {DateFormatComponent, RuleBasedCalendarConfig} from '../types/calendar-types'
 import {isCustomLeapYear, isGregorianLeapYear} from './leap-year-calc'
 import {shortenLargeNumber} from '../util/mathe'
-import {DateCreationOptions} from "./dates";
+import {DateCreationOptions} from './dates'
 
 
 /**
@@ -150,7 +150,6 @@ export function parseDaysToNonGregorianDateString(days: number,
   return mergeOutputFormatDateElements(days, options, config, year, monthFinal, dayFinal)
 }
 
-
 /** Construct date based on calConfig.ruleBasedDetails.format */
 function mergeOutputFormatDateElements(absDays: number,
                                        options: DateCreationOptions,
@@ -170,7 +169,7 @@ function mergeOutputFormatDateElements(absDays: number,
   }
 
   const outputParts: string[] = format.map(component => {
-    if (component === 'year') return shortenLargeNumber(displayedYear.year)
+    if (component === 'year') return shortenLargeNumber(displayedYear.year, true, 0)
     if (component === 'month' && (options.asInput || !options.hideMonths)) return month ?? ''
     if (component === 'day' && (options.asInput || !options.hideDays)) return day?.toString().padStart(2, '0') ?? ''
     return ''

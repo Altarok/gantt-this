@@ -334,14 +334,14 @@ function formatLargestUnitEstimate(absoluteDays: number,
   const years = Math.floor(remaining / daysPerYear)
   remaining -= years * daysPerYear
 
-  if (years >= 2) {
-    return `${sign}${shortenLargeNumber(years)} years`
+  if (years >= 3) {
+    return `${sign}${shortenLargeNumber(years + (remaining / daysPerYear))} years`
   }
 
   const avgMonthDays =
     months.length > 0
       ? months.reduce((sum, m) => sum + m.days, 0) / months.length
-      : daysPerYear / 12
+      : daysPerYear / months.length
 
   const monthsCount = avgMonthDays > 0 ? Math.floor(remaining / avgMonthDays) : 0
   remaining = Math.round(remaining - monthsCount * avgMonthDays)
