@@ -1,5 +1,5 @@
 import {HoverParent, HoverPopover} from 'obsidian'
-import {EventId, GanttItem} from '../types/event-types'
+import {GanttItem} from '../types/event-types'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttChartView} from '../view/gantt-chart-view'
 import {SvgDrawerUtil} from '../render/svg-drawer-util'
@@ -10,6 +10,7 @@ import {VerticalLineRenderer} from './vertical-line-renderer'
 import {EventHighlightRenderer} from './event-highlight-renderer'
 import {Popup} from '../util/popup'
 import {TooltipContentBuilder} from './tooltip-content-builder'
+import {resolveEventTarget} from '../ctrl/event-target-resolver'
 
 export default class TooltipManager implements HoverParent {
   hoverPopover: HoverPopover | null = null
@@ -117,18 +118,10 @@ export default class TooltipManager implements HoverParent {
 
   /**
    * Try to find HTML element under mouse cursor.
-   *
-   * TODO move to `resolveEventTarget`
-   *
-   * @param evt mouse event
    */
-  private getTargetAndMatchingEvent(evt: MouseEvent): { target: HTMLElement, ganttItem: GanttItem } | null {
-    const target = evt.target as HTMLElement // Find the closest task element (works for SVG rects or HTML bars)
-    if (!target) return this.hideTooltip('target missing')
-    if (!target.hasAttribute('data-id')) return this.hideTooltip('not data-id') // is it a gantt chart with data?
-    const id = target.getAttribute('data-id') // extract data ID (unique)
-    if (!id) return this.hideTooltip('data-id is null')
-    const ganttItem: GanttItem | undefined = this.getEventById(id)
+  private getTargetAndMatchingEvent(mouseEvent: MouseEvent): { target: HTMLElement, ganttItem: GanttItem } | null {
+    const target = mouseEvent.target as HTMLElement
+    const ganttItem: GanttItem | undefined = resolveEventTarget(this.engine.drawnData, target, {allowEra: true})
     if (!ganttItem) return this.hideTooltip('target not a GanttItem')
     if (target.dataset.hasPopover === 'true') return this.hideTooltip('target already has a popover') // already hovering said target?
     return {target, ganttItem}
@@ -153,10 +146,6 @@ export default class TooltipManager implements HoverParent {
     this.verticalLineRenderer.destroy()
     this.eventHighlightRenderer.destroy()
     return null
-  }
-
-  private getEventById(id: EventId): GanttItem | undefined {
-    return this.engine.drawnData.find(d => d.id === id) // is it a GanttItem?
   }
 
   private get chartView(): GanttChartView {
