@@ -1,7 +1,7 @@
-import {Consts} from '../const/constants'
-import {GroupOrCalendarDrawerData, GroupOrCalendarSettings} from '../data/settings-types'
-import {SettingsContext} from './settings-context'
-import {debug} from '../util/debug'
+import {Consts} from '../../const/constants'
+import {GroupOrCalendarDrawerData, GroupOrCalendarSettings} from '../settings-types'
+import {SettingsContext} from '../../model/settings-context'
+import {debug} from '../../util/debug'
 
 type Margin = { top: number, bottom: number, left: number, right: number }
 

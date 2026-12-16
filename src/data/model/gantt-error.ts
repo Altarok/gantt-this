@@ -1,5 +1,5 @@
 import {TFile} from 'obsidian'
-import {ErrorId, ErrorSeverity, ErrorType, knownErrors} from '../data/error-types'
+import {ErrorId, ErrorSeverity, ErrorType, knownErrors} from '../error-types'
 
 export function formatErrorMessage(template: string, params?: Record<string, string | number>): string {
   if (!params) return template

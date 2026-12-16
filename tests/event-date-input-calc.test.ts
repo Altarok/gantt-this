@@ -4,7 +4,7 @@ import {Consts} from '../src/const/constants'
 import {ParsedDate} from '../src/data/event-types'
 import {runOffsetCalculations} from '../src/date-calculations/calendar-offset-calc'
 import {CalendarConfig} from '../src/data/calendar-types'
-import {GanttError} from '../src/model/gantt-error'
+import {GanttError} from '../src/data/model/gantt-error'
 import {ErrorDef, knownErrors} from '../src/data/error-types'
 import {createParsedDate} from "../src/date-calculations/event-date-input-calc";
 

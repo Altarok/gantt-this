@@ -12,9 +12,9 @@ import {FrontMatterCache, TFile} from 'obsidian'
 import {parseTimeOfDay} from '../date-calculations/event-date-input-calc'
 import {findPredecessorsAndSuccessors} from './event-hierarchy-reader'
 import {getCalendarDefinition} from './calendar-file-reader'
-import {GanttError} from '../model/gantt-error'
+import {GanttError} from '../data/model/gantt-error'
 import {ChartContext} from '../model/chart-context'
-import {GanttItemImpl} from '../model/gantt-item'
+import {GanttItemImpl} from '../data/model/gantt-item'
 import {parseRawEventFrontmatterDate} from '../data/input-reader/date-input-parser'
 
 export class EventFileReader {

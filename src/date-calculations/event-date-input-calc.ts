@@ -6,8 +6,8 @@ import {
   RuleBasedDetails
 } from '../data/calendar-types'
 import {isCustomLeapYear} from './leap-year-calc'
-import {throwGanttError} from '../model/gantt-error'
-import {ParsedDateImpl} from '../data/model/parsed-date'
+import {throwGanttError} from '../data/model/gantt-error'
+import {ParsedDateImpl} from '../data/model/event-date'
 
 /**
  * Parse raw date (in string representation) to an absolute number of days.

@@ -1,6 +1,6 @@
 import {Platform, setIcon, setTooltip} from 'obsidian'
 import {Css, CustomIcons} from '../const/constants'
-import {GanttChartModel} from '../model/gantt-chart-model'
+import {GanttChartModel} from '../data/model/gantt-chart-model'
 import {GanttChartView} from './gantt-chart-view'
 import {ChartContext} from '../model/chart-context'
 import {SettingsContext} from '../model/settings-context'

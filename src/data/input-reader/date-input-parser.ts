@@ -1,6 +1,6 @@
 import {CalendarConfig} from '../calendar-types'
 import {ParsedDate, RepeatRule, TimeOfDayParsed} from '../event-types'
-import {throwGanttError} from '../../model/gantt-error'
+import {throwGanttError} from '../model/gantt-error'
 import {createRepeatRule} from '../../util/recurring-events'
 import {splitOnce} from '../../const/constants'
 import {createParsedDate, parseTimeOfDay} from '../../date-calculations/event-date-input-calc'

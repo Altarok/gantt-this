@@ -7,10 +7,10 @@ import {
   ParsedDate,
   RepeatRule,
   TimeOfDayParsed
-} from '../data/event-types'
-import {debug} from '../util/debug'
-import {CalendarConfig} from '../data/calendar-types'
-import {DateFormatter} from '../date-calculations/dates'
+} from '../event-types'
+import {debug} from '../../util/debug'
+import {CalendarConfig} from '../calendar-types'
+import {DateFormatter} from '../../date-calculations/dates'
 
 export class GanttItemImpl implements GanttItem {
   predecessors: EventId[] = []

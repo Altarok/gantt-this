@@ -3,7 +3,7 @@ import {CalendarConfig} from '../data/calendar-types'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {createParsedDate} from '../date-calculations/event-date-input-calc'
 import {ChartContext} from '../model/chart-context'
-import {GanttError} from '../model/gantt-error'
+import {GanttError} from '../data/model/gantt-error'
 
 function toStep(input: string | undefined): Step | null {
   if (input === 'days' || input === 'day') return 'day'
