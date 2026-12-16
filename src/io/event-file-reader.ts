@@ -91,8 +91,15 @@ export class EventFileReader {
       return null
     }
 
-    const fallbackTimeOfDay: TimeOfDay = parseTimeOfDay(this.propertyReader.getEventTimeOfDay(frontMatter, file), calendarConfig)
-      ?? NO_TIME_OF_DAY
+    let fallbackTimeOfDay: TimeOfDay | undefined
+    try {
+      const rawFrontmatterTimeOfDay = this.propertyReader.getEventTimeOfDay(frontMatter, file)
+      fallbackTimeOfDay = rawFrontmatterTimeOfDay ? parseTimeOfDay(rawFrontmatterTimeOfDay, calendarConfig) : NO_TIME_OF_DAY
+    } catch (err) {
+      if (err instanceof GanttError) this.chartCtx.addErr(err, file)
+      fallbackTimeOfDay = NO_TIME_OF_DAY
+    }
+
 
     startDate.timeOfDay ??= fallbackTimeOfDay
 

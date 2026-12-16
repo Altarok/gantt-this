@@ -87,14 +87,3 @@ export function shortenLargeNumber(rawVal: number,
 export function formatIntegerWithCommas(integerPart: number): string {
   return String(integerPart).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }
-
-// /**
-//  * Formats a number or bigint with commas every three digits from the right.
-//  */
-// function formatWithCommas(value: number | bigint): string {
-//   const [integerPart, decimalPart] = value.toString().split('.')
-//   const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-//
-//   return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger
-// }
-

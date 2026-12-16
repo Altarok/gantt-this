@@ -34,8 +34,4 @@ export function getCalendarColors(settings: SettingsContext,
   }
 
   return {axis, ticks, dates}
-
-  // const ret: CalendarColors = {axis, ticks, dates}
-  // debug.log(`CalendarColors (id ${calendarConfig.id}): ${JSON.stringify(ret)}`)
-  // return ret
 }

@@ -1,5 +1,5 @@
 export type ErrorSeverity = 'info' | 'warn' | 'error' | 'fatal'
-export type ErrorType = 'general' | 'calendar' | 'event' | 'date' | 'bound' | 'unknown'
+export type ErrorType = 'general' | 'calendar' | 'event' | 'date' | 'bound' | 'timeOfDay' | 'unknown'
 
 export type ErrorDef = {
   level: ErrorSeverity
@@ -177,6 +177,37 @@ export const knownErrors: Record<string, ErrorDef> = {
     level: 'warn',
     type: 'date',
     messageTemplate: `Can't parse 1-based positional date '{date}' containing a zero value.`
+  },
+
+  timeOfDayInvalidFormat: {
+    level: 'info',
+    type: 'timeOfDay',
+    messageTemplate: `Can't parse time of day '{time}'.`
+  },
+  timeOfDayMissingCalConfigForDate: {
+    level: 'warn',
+    type: 'timeOfDay',
+    messageTemplate: `Can't parse time of day '{time}' without calendar config.`
+  },
+  timeOfDayInvalidSegment: {
+    level: 'warn',
+    type: 'timeOfDay',
+    messageTemplate: `Can't parse time of day '{time}'. Invalid segment '{segment}'.`
+  },
+  timeOfDaySegmentOutOfBounds: {
+    level: 'warn',
+    type: 'timeOfDay',
+    messageTemplate: `Can't parse time of day '{time}'. Segment '{segment}' out of bounds.`
+  },
+  timeOfDayOutOfBounds: {
+    level: 'warn',
+    type: 'timeOfDay',
+    messageTemplate: `Can't parse time of day '{time}'. Time out of bounds.`
+  },
+  timeOfDayInvalidConfig: {
+    level: 'warn',
+    type: 'timeOfDay',
+    messageTemplate: `Can't parse time of day '{time}'. Invalid calendar config.`
   },
 
 

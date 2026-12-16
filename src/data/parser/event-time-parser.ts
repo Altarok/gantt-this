@@ -1,45 +1,48 @@
 import {CalendarConfig} from '../types/calendar-types'
 import {Fraction, TimeOfDay} from '../types/event-types'
 import {TimeOfDayImpl} from '../model/event-time'
+import {throwGanttError} from '../model/gantt-error'
 
 export function parseTimeOfDay(rawTimeOfDayInput?: string,
-                               calendarConfig?: CalendarConfig): TimeOfDay | undefined {
-  /*
-   * TODO add warnings to all of those `return`
-   */
-  if (!rawTimeOfDayInput || !calendarConfig?.timeOfDay) return
+                               calendarConfig?: CalendarConfig): TimeOfDay {
 
-  const {timeOfDay: timeConfig} = calendarConfig
+  if (!rawTimeOfDayInput) throwGanttError('timeOfDayInvalidFormat', {time: String(rawTimeOfDayInput)})
+  if (!calendarConfig?.timeOfDay) throwGanttError('timeOfDayMissingCalConfigForDate', {time: rawTimeOfDayInput})
+
+  const timeConfig = calendarConfig.timeOfDay
   const timeInputSegments = rawTimeOfDayInput.split(':').filter(Boolean)
-  if (!timeInputSegments.length) return
+  if (!timeInputSegments.length) throwGanttError('timeOfDayInvalidFormat', {time: rawTimeOfDayInput})
 
   const joinedSegmentCount = Math.min(timeInputSegments.length, timeConfig.length)
 
   const timeOfDayFractions: Fraction[] = []
 
-  let value = 0
-  let lastUnitFragment = 1
+  let fractionOf1DayValue = 0
+  let currUnitFragment = 1
 
-  for (let index = 0; index < joinedSegmentCount; index++) {
+  for (let i = 0; i < joinedSegmentCount; i++) {
 
-    const timeConfigUnit = timeConfig[index]
-    const timeInputSegment = Number(timeInputSegments[index])
+    const timeConfigUnit = timeConfig[i]
+    const timeInputSegment = Number(timeInputSegments[i])
 
-    if (!timeConfigUnit || Number.isNaN(timeInputSegment)) return
+    if (!timeConfigUnit) throwGanttError('timeOfDayInvalidConfig', {time: rawTimeOfDayInput})
+    if (Number.isNaN(timeInputSegment))
+      throwGanttError('timeOfDayInvalidSegment', {time: rawTimeOfDayInput, segment: timeInputSegment})
 
     const {count} = timeConfigUnit
 
-    if (timeInputSegment < 0 || timeInputSegment > count) return
-
-
-    value = value + lastUnitFragment * (timeInputSegment / count)
-    lastUnitFragment = lastUnitFragment / count
+    if (timeInputSegment < 0 || timeInputSegment > count)
+      throwGanttError('timeOfDaySegmentOutOfBounds', {time: rawTimeOfDayInput, segment: timeInputSegment})
+    
+    fractionOf1DayValue = fractionOf1DayValue + currUnitFragment * (timeInputSegment / count)
+    currUnitFragment = currUnitFragment / count
     timeOfDayFractions.push({nominator: timeInputSegment, denominator: count})
   }
 
-  if (value < 0 || value > 1) return
+  if (fractionOf1DayValue < 0 || fractionOf1DayValue > 1)
+    throwGanttError('timeOfDayOutOfBounds', {time: rawTimeOfDayInput})
 
-  return new TimeOfDayImpl(rawTimeOfDayInput, value, timeOfDayFractions)
+  return new TimeOfDayImpl(rawTimeOfDayInput, fractionOf1DayValue, timeOfDayFractions)
 
 }
 
