@@ -1,5 +1,5 @@
-import {CalendarConfig} from '../../types/calendar-types'
-import {ParsedDate, RepeatRule, TimeOfDayParsed} from '../../types/event-types'
+import {CalendarConfig} from '../calendar-types'
+import {ParsedDate, RepeatRule, TimeOfDayParsed} from '../event-types'
 import {throwGanttError} from '../../model/gantt-error'
 import {createRepeatRule} from '../../util/recurring-events'
 import {splitOnce} from '../../const/constants'

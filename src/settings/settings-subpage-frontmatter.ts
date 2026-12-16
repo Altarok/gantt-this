@@ -1,6 +1,6 @@
 import {SettingDefinition, SettingDefinitionItem} from 'obsidian'
 import {DEFAULT_SETTINGS} from '../const/default-values'
-import {PluginSettings} from '../types/settings-types'
+import {PluginSettings} from '../data/settings-types'
 
 /**
  * Creates setting definitions for configuring frontmatter property keys.

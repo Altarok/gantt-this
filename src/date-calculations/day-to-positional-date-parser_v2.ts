@@ -1,6 +1,6 @@
-import {ColoredDateData, PositionalCalendarConfig} from '../types/calendar-types'
+import {ColoredDateData, PositionalCalendarConfig} from '../data/calendar-types'
 import {DateCreationOptions} from './dates'
-import {DatePart, ParsedDate} from '../types/event-types'
+import {DatePart, ParsedDate} from '../data/event-types'
 
 /**
  * Extracts a numeric unit value from `dateParts` by unit name.

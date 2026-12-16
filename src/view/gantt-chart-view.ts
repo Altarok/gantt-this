@@ -3,9 +3,9 @@ import {ManualSvg} from '../svg/svg-icon-creator'
 import {GanttChartModel} from '../model/gantt-chart-model'
 import {ChartContext} from '../model/chart-context'
 import {debug} from '../util/debug'
-import {ColoredDateData} from '../types/calendar-types'
+import {ColoredDateData} from '../data/calendar-types'
 import {SettingsContext} from '../model/settings-context'
-import {RawChartInput} from '../types/settings-types'
+import {RawChartInput} from '../data/settings-types'
 
 export class GanttChartView {
   chartContainer: HTMLDivElement

@@ -1,5 +1,5 @@
-import {TimeOfDayParsed} from '../types/event-types'
-import {CalendarConfig} from '../types/calendar-types'
+import {TimeOfDayParsed} from '../data/event-types'
+import {CalendarConfig} from '../data/calendar-types'
 
 export const Time = {
   toHumanReadableTime

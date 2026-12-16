@@ -1,7 +1,7 @@
 import {FrontMatterCache, TFile} from 'obsidian'
 import FantasyGanttPlugin from '../main'
 import {SettingsContext} from '../model/settings-context'
-import {GanttItem} from '../types/event-types'
+import {GanttItem} from '../data/event-types'
 
 export class FrontmatterWriter {
   constructor(private readonly plugin: FantasyGanttPlugin,
@@ -23,7 +23,7 @@ export class FrontmatterWriter {
   async changeEventIcon(ganttEvent: GanttItem, iconId?: string) {
     await this.write(ganttEvent.file, this.settings.frontMatterProperty_event_icon_name, iconId)
   }
-  
+
   async changeEventIconColor(ganttEvent: GanttItem, hexColor?: string) {
     await this.write(ganttEvent.file, this.settings.frontMatterProperty_event_icon_color, hexColor)
   }

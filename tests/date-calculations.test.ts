@@ -9,7 +9,7 @@ import {
   shireConfig
 } from './test-configs'
 import {Consts} from '../src/const/constants'
-import {CalendarConfig, RuleBasedCalendarConfig} from '../src/types/calendar-types'
+import {CalendarConfig, RuleBasedCalendarConfig} from '../src/data/calendar-types'
 import {createParsedDate} from "../src/date-calculations/event-date-input-calc";
 
 function createAxisDate(days: number,

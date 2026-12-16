@@ -1,6 +1,6 @@
 import {Modal, Notice, Setting} from 'obsidian'
 import FantasyGanttPlugin from '../main'
-import {GroupOrCalendarSettings} from '../types/settings-types'
+import {GroupOrCalendarSettings} from '../data/settings-types'
 import {debug} from '../util/debug'
 
 const ID_REGEX = /^[\w -]+$/

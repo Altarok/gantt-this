@@ -1,6 +1,6 @@
 import {ChartContext} from '../model/chart-context'
 import {GanttRenderEngine} from '../render/svg-drawer'
-import {EventId, GanttItem} from '../types/event-types'
+import {EventId, GanttItem} from '../data/event-types'
 import {createSvg, SvgDrawerUtil} from '../render/svg-drawer-util'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
 import {Css} from '../const/constants'

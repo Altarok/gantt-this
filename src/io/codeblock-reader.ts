@@ -1,4 +1,4 @@
-import {RawChartInput} from '../types/settings-types'
+import {RawChartInput} from '../data/settings-types'
 import {splitOnce} from '../const/constants'
 
 /**

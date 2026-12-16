@@ -1,7 +1,7 @@
 import {ChartContext} from '../model/chart-context'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {createSvg} from '../render/svg-drawer-util'
-import {GanttItem} from '../types/event-types'
+import {GanttItem} from '../data/event-types'
 import {Css} from '../const/constants'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
 

@@ -1,4 +1,4 @@
-import {GanttGroup} from '../types/settings-types'
+import {GanttGroup} from '../data/settings-types'
 import {
   GanttItem,
   GanttItemDisplayType,
@@ -6,8 +6,8 @@ import {
   GanttItemDisplayTypeTimestamp,
   isTimespan,
   isTimestamp
-} from '../types/event-types'
-import {CalendarColors, CalendarConfig, ColoredDateData} from '../types/calendar-types'
+} from '../data/event-types'
+import {CalendarColors, CalendarConfig, ColoredDateData} from '../data/calendar-types'
 import {GanttEventManager} from '../ctrl/event-manager'
 import {createGanttEventManager} from '../ctrl/event-manager-creator'
 import {Priorities} from '../util/priority-util'
@@ -20,7 +20,7 @@ import {ChartContext} from '../model/chart-context'
 import {SvgDrawerUtil} from './svg-drawer-util'
 import {RedrawOption} from '../model/redraw-options'
 import {debug} from '../util/debug'
-import {MoonDrawData} from '../types/moon-types'
+import {MoonDrawData} from '../data/moon-types'
 import {getCalendarColors} from '../util/calendar-utils'
 import {parseDaysToPositionalDateStringWithColor} from '../date-calculations/day-to-positional-date-parser'
 import {LaneAssigner} from './vertical-lane-assigner'

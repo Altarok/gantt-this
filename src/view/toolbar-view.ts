@@ -4,7 +4,7 @@ import {GanttChartModel} from '../model/gantt-chart-model'
 import {GanttChartView} from './gantt-chart-view'
 import {ChartContext} from '../model/chart-context'
 import {SettingsContext} from '../model/settings-context'
-import {Destroyable} from '../types/settings-types'
+import {Destroyable} from '../data/settings-types'
 import {RedrawOption} from '../model/redraw-options'
 import {ChartDropdownMenu} from './toolbar-view-dropdown'
 

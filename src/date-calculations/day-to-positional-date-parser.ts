@@ -1,4 +1,4 @@
-import {ColoredDateData, PositionalCalendarConfig} from '../types/calendar-types'
+import {ColoredDateData, PositionalCalendarConfig} from '../data/calendar-types'
 import {DateCreationOptions} from './dates'
 
 

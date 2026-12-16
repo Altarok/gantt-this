@@ -1,5 +1,5 @@
 import {Consts} from '../const/constants'
-import {EpochOffsetDefinition} from '../types/calendar-types'
+import {EpochOffsetDefinition} from '../data/calendar-types'
 
 /**
  * Calculates base offset for calendar definitions.

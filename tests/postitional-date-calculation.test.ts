@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import {parseDaysToPositionalDateString} from '../src/date-calculations/day-to-positional-date-parser'
-import {PositionalCalendarConfig} from '../src/types/calendar-types'
+import {PositionalCalendarConfig} from '../src/data/calendar-types'
 import {MockCalendarConfig} from './test-configs'
 import {createParsedDate} from '../src/date-calculations/event-date-input-calc'
 import {DateCreationOptions} from "../src/date-calculations/dates";

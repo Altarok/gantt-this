@@ -1,10 +1,10 @@
-import {ParsedDate, TimeOfDayParsed} from '../types/event-types'
+import {ParsedDate, TimeOfDayParsed} from '../data/event-types'
 import {
   CalendarConfig,
   PositionalCalendarConfig,
   RuleBasedCalendarConfig,
   RuleBasedDetails
-} from '../types/calendar-types'
+} from '../data/calendar-types'
 import {isCustomLeapYear} from './leap-year-calc'
 import {throwGanttError} from '../model/gantt-error'
 import {ParsedDateImpl} from '../data/model/parsed-date'

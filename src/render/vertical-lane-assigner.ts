@@ -1,4 +1,4 @@
-import {GanttItem} from '../types/event-types'
+import {GanttItem} from '../data/event-types'
 
 function findAvailableLane(lanes: GanttItem[][], item: GanttItem): number | undefined {
   for (let i = 0; i < lanes.length; i++) {

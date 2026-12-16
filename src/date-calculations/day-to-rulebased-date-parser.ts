@@ -1,4 +1,4 @@
-import {DateFormatComponent, RuleBasedCalendarConfig, RuleBasedDetails} from '../types/calendar-types'
+import {DateFormatComponent, RuleBasedCalendarConfig, RuleBasedDetails} from '../data/calendar-types'
 import {isCustomLeapYear, isGregorianLeapYear} from './leap-year-calc'
 import {shortenLargeNumber} from '../util/mathe'
 import {DateCreationOptions} from './dates'

@@ -1,4 +1,4 @@
-import {ControlKey} from '../types/settings-types'
+import {ControlKey} from '../data/settings-types'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttEventManagerBase} from './event-manager'
 import TooltipManager from '../tooltip/tooltip-manager'

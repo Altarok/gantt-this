@@ -1,4 +1,4 @@
-import {GroupOrCalendarSettings} from '../types/settings-types'
+import {GroupOrCalendarSettings} from '../data/settings-types'
 import {
   EventId,
   GanttItem,
@@ -6,8 +6,8 @@ import {
   NO_TIME_OF_DAY,
   ParsedDate,
   TimeOfDayParsed
-} from '../types/event-types'
-import {CalendarConfig} from '../types/calendar-types'
+} from '../data/event-types'
+import {CalendarConfig} from '../data/calendar-types'
 import {FrontMatterCache, TFile} from 'obsidian'
 import {parseTimeOfDay} from '../date-calculations/event-date-input-calc'
 import {findPredecessorsAndSuccessors} from './event-hierarchy-reader'

@@ -1,4 +1,4 @@
-import {GanttItem} from '../types/event-types'
+import {GanttItem} from '../data/event-types'
 
 /**
  * Checks whether the target of an event (MouseEvent/TouchEvent) is a Gantt event.

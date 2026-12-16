@@ -1,6 +1,6 @@
-import {PluginSettings} from '../types/settings-types'
-import {DEFAULT_TIMESPAN, DEFAULT_TIMESTAMP} from '../types/event-types'
-import {DateFormatComponent} from '../types/calendar-types'
+import {PluginSettings} from '../data/settings-types'
+import {DEFAULT_TIMESPAN, DEFAULT_TIMESTAMP} from '../data/event-types'
+import {DateFormatComponent} from '../data/calendar-types'
 
 export const DEFAULT_FALLBACK_CALENDAR = 'gregorian'
 export const DEFAULT_FALLBACK_GROUP = 'general'

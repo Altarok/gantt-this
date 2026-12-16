@@ -1,5 +1,5 @@
 import {Notice, parseYaml, TFile} from 'obsidian'
-import {CalendarConfig} from '../types/calendar-types'
+import {CalendarConfig} from '../data/calendar-types'
 import {DEFAULT_FALLBACK_CALENDAR} from '../const/default-values'
 import {GregorianCalendar} from '../const/fallback-calendar'
 import {getCalendarFiles} from './io-util'

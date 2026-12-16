@@ -1,5 +1,5 @@
-import {GanttItem, RepeatRule, Step} from '../types/event-types'
-import {CalendarConfig} from '../types/calendar-types'
+import {GanttItem, RepeatRule, Step} from '../data/event-types'
+import {CalendarConfig} from '../data/calendar-types'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {createParsedDate} from '../date-calculations/event-date-input-calc'
 import {ChartContext} from '../model/chart-context'

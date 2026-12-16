@@ -1,4 +1,4 @@
-import {CalendarConfig, PositionalCalendarConfig, RuleBasedCalendarConfig} from '../types/calendar-types'
+import {CalendarConfig, PositionalCalendarConfig, RuleBasedCalendarConfig} from '../data/calendar-types'
 import {DEFAULT_CAL_DATE_FORMAT, DEFAULT_FALLBACK_CALENDAR} from '../const/default-values'
 import {runOffsetCalculations} from '../date-calculations/calendar-offset-calc'
 import {createParsedDate} from '../date-calculations/event-date-input-calc'

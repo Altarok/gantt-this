@@ -1,5 +1,5 @@
 import FantasyGanttPlugin from '../main'
-import {GroupOrCalendarSettings} from '../types/settings-types'
+import {GroupOrCalendarSettings} from '../data/settings-types'
 import {BaseEntryModificationModal} from './modal-base'
 import {getRandomHexColor} from './settings-util'
 
