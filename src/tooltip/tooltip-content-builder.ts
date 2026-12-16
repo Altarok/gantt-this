@@ -1,6 +1,6 @@
 import {ChartContext} from '../model/chart-context'
 import {GanttRenderEngine} from '../render/svg-drawer'
-import {GanttItem, RepeatRule, TimeOfDayParsed} from '../data/event-types'
+import {GanttItem, RepeatRule, TimeOfDay} from '../data/event-types'
 import {Css} from '../const/constants'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
 import {CalendarConfig} from '../data/calendar-types'
@@ -142,7 +142,7 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
   }
 }
 
-function dateInExtensiveFormat(days: number, cc: CalendarConfig, timeOfDay?: TimeOfDayParsed): string {
+function dateInExtensiveFormat(days: number, cc: CalendarConfig, timeOfDay?: TimeOfDay): string {
   const date = DateFormatter.forTooltip(days, cc)
   const time = timeOfDay ? Time.toHumanReadableTime(timeOfDay, cc, true) : null
   return date + (time ? ` at ${time}` : '')

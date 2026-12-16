@@ -1,4 +1,4 @@
-import {ParsedDate, TimeOfDayParsed} from '../data/event-types'
+import {ParsedDate} from '../data/event-types'
 import {
   CalendarConfig,
   PositionalCalendarConfig,
@@ -219,46 +219,5 @@ function calculateDaysForYears(upToYear: number, details: RuleBasedDetails): num
   }
 
   return totalDays
-}
-
-export function parseTimeOfDay(timeInput?: string,
-                               calendarConfig?: CalendarConfig): TimeOfDayParsed | undefined {
-  /*
-   * TODO add warnings to all of those `return null`
-   */
-  if (!timeInput || !calendarConfig?.timeOfDay) return
-
-  const {timeOfDay: timeConfig} = calendarConfig
-  const timeInputSegments = timeInput.split(':').filter(Boolean)
-  if (!timeInputSegments.length) return
-
-  const joinedSegmentCount = Math.min(timeInputSegments.length, timeConfig.length)
-
-  const timeOfDayFractions: { nominator: number, denominator: number }[] = []
-
-  let value = 0
-  let lastUnitFragment = 1
-
-  for (let index = 0; index < joinedSegmentCount; index++) {
-
-    const timeConfigUnit = timeConfig[index]
-    const timeInputSegment = Number(timeInputSegments[index])
-
-    if (!timeConfigUnit || Number.isNaN(timeInputSegment)) return
-
-    const {count} = timeConfigUnit
-
-    if (timeInputSegment < 0 || timeInputSegment > count) return
-
-
-    value = value + lastUnitFragment * (timeInputSegment / count)
-    lastUnitFragment = lastUnitFragment / count
-    timeOfDayFractions.push({nominator: timeInputSegment, denominator: count})
-  }
-
-  if (value < 0 || value > 1) return
-
-  return {input: timeInput, value, timeOfDayFractions}
-
 }
 

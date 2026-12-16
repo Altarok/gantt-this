@@ -1,10 +1,11 @@
 import {CalendarConfig} from '../calendar-types'
-import {ParsedDate, RepeatRule, TimeOfDayParsed} from '../event-types'
+import {ParsedDate, RepeatRule, TimeOfDay} from '../event-types'
 import {throwGanttError} from '../model/gantt-error'
 import {createRepeatRule} from '../../util/recurring-events'
 import {splitOnce} from '../../const/constants'
-import {createParsedDate, parseTimeOfDay} from '../../date-calculations/event-date-input-calc'
+import {createParsedDate} from '../../date-calculations/event-date-input-calc'
 import {DateFormatter} from '../../date-calculations/dates'
+import {parseTimeOfDay} from "./event-time-parser";
 
 const TODAY = 'today'
 const TODAY_SUFFIX_PATTERN = /^[+-][1-9]\d*$/
@@ -47,14 +48,14 @@ function extractAndParseRepeatRule(date: string, config: CalendarConfig): { date
  * @param date
  * @param config
  */
-function extractAndParseTimeOfDay(date: string, config: CalendarConfig): { date: string, time?: TimeOfDayParsed } {
+function extractAndParseTimeOfDay(date: string, config: CalendarConfig): { date: string, time?: TimeOfDay } {
   if (!date.includes(' ')) return {date} /* fast-fail */
 
   const parts = splitOnce(date, ' ')
   if (parts.left && parts.right && /\d+(:\d+)*/.test(parts.right)) {
-    const timeOfDayParsed = parseTimeOfDay(parts.right, config)
+    const timeOfDay = parseTimeOfDay(parts.right, config)
     /* Actually found time of day ? */
-    if (timeOfDayParsed) return {date: parts.left, time: timeOfDayParsed} /* OK */
+    if (timeOfDay) return {date: parts.left, time: timeOfDay} /* OK */
   }
   return {date} /* slow-fail */
 }
@@ -98,11 +99,11 @@ export function parseRawEventFrontmatterDate(rawFrontmatterDate: string,
   /*
    * 3.: Parse time of day
    */
-  let timeOfDayParsed: TimeOfDayParsed | undefined
+  let timeOfDay: TimeOfDay | undefined
   if (options.checkForTimeOfDay) {
     const dateAndTimeOfDay = extractAndParseTimeOfDay(rawDate, config)
     rawDate = dateAndTimeOfDay.date
-    timeOfDayParsed = dateAndTimeOfDay.time
+    timeOfDay = dateAndTimeOfDay.time
   }
 
   /*
@@ -122,7 +123,7 @@ export function parseRawEventFrontmatterDate(rawFrontmatterDate: string,
   if (parsedDate) {
     parsedDate.repeatRule = repeatRule
     parsedDate.isEstimate = isEstimate
-    parsedDate.timeOfDay = timeOfDayParsed
+    parsedDate.timeOfDay = timeOfDay
   }
 
   return parsedDate

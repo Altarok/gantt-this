@@ -46,10 +46,15 @@ export type RepeatRule = {
   endDay: number
 }
 
-export type TimeOfDayParsed = {
+export type Fraction = { nominator: number, denominator: number }
+
+export type TimeOfDay = {
+  /** Raw, unchanged time input */
   input: string
+  /** A value between 0 (included) and 1 (excluded) */
   value: number /* 0 < x < 1 */
-  timeOfDayFractions: { nominator: number, denominator: number }[]
+  /** Time of day fractions, from biggest to smallest. */
+  timeOfDayFractions: Fraction[]
 }
 
 export type DatePart = { unit: string, value: number }
@@ -64,10 +69,9 @@ export type ParsedDate = {
 
   isEstimate: boolean
   repeatRule?: RepeatRule
-  timeOfDay?: TimeOfDayParsed
+  timeOfDay?: TimeOfDay
 }
 
-export const NO_TIME_OF_DAY: TimeOfDayParsed = {input: '', value: 0, timeOfDayFractions: []}
 
 export type EventId = string
 
@@ -94,9 +98,9 @@ export type GanttItem = {
   get isEndDayEstimate(): boolean
 
   /** Time of day of event start. */
-  get startTimeOfDay(): TimeOfDayParsed | undefined
+  get startTimeOfDay(): TimeOfDay | undefined
   /** Time of day of event end. */
-  get endTimeOfDay(): TimeOfDayParsed | undefined
+  get endTimeOfDay(): TimeOfDay | undefined
   get isNotInAGroup(): boolean
   /** Returns the `gantt-group` property value. 'fm' = frontmatter */
   get fmGroup(): string

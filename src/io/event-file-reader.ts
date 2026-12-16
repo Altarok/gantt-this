@@ -1,21 +1,15 @@
 import {GroupOrCalendarSettings} from '../data/settings-types'
-import {
-  EventId,
-  GanttItem,
-  GanttItemDisplayType,
-  NO_TIME_OF_DAY,
-  ParsedDate,
-  TimeOfDayParsed
-} from '../data/event-types'
+import {EventId, GanttItem, GanttItemDisplayType, ParsedDate, TimeOfDay} from '../data/event-types'
 import {CalendarConfig} from '../data/calendar-types'
 import {FrontMatterCache, TFile} from 'obsidian'
-import {parseTimeOfDay} from '../date-calculations/event-date-input-calc'
 import {findPredecessorsAndSuccessors} from './event-hierarchy-reader'
 import {getCalendarDefinition} from './calendar-file-reader'
 import {GanttError} from '../data/model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {GanttItemImpl} from '../data/model/gantt-item'
-import {parseRawEventFrontmatterDate} from '../data/input-reader/date-input-parser'
+import {parseRawEventFrontmatterDate} from '../data/input-reader/event-date-parser'
+import {NO_TIME_OF_DAY} from '../data/model/event-time'
+import {parseTimeOfDay} from '../data/input-reader/event-time-parser'
 
 export class EventFileReader {
   /**
@@ -97,7 +91,7 @@ export class EventFileReader {
       return null
     }
 
-    const fallbackTimeOfDay: TimeOfDayParsed = parseTimeOfDay(this.propertyReader.getEventTimeOfDay(frontMatter, file), calendarConfig)
+    const fallbackTimeOfDay: TimeOfDay = parseTimeOfDay(this.propertyReader.getEventTimeOfDay(frontMatter, file), calendarConfig)
       ?? NO_TIME_OF_DAY
 
     startDate.timeOfDay ??= fallbackTimeOfDay

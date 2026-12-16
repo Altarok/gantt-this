@@ -1,13 +1,5 @@
 import {FrontMatterCache, TFile} from 'obsidian'
-import {
-  EventId,
-  GanttItem,
-  GanttItemDisplayType,
-  NO_GROUP,
-  ParsedDate,
-  RepeatRule,
-  TimeOfDayParsed
-} from '../event-types'
+import {EventId, GanttItem, GanttItemDisplayType, NO_GROUP, ParsedDate, RepeatRule, TimeOfDay} from '../event-types'
 import {debug} from '../../util/debug'
 import {CalendarConfig} from '../calendar-types'
 import {DateFormatter} from '../../date-calculations/dates'
@@ -105,11 +97,11 @@ export class GanttItemImpl implements GanttItem {
     return this.endDay + (this.endDate.timeOfDay?.value ?? 0)
   }
 
-  get startTimeOfDay(): TimeOfDayParsed | undefined {
+  get startTimeOfDay(): TimeOfDay | undefined {
     return this.startDate.timeOfDay
   }
 
-  get endTimeOfDay(): TimeOfDayParsed | undefined {
+  get endTimeOfDay(): TimeOfDay | undefined {
     return this.endDate.timeOfDay
   }
 

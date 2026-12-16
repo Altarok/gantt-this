@@ -1,9 +1,8 @@
-import {DatePart, ParsedDate, RepeatRule, TimeOfDayParsed} from '../event-types'
-
+import {DatePart, ParsedDate, RepeatRule, TimeOfDay} from '../event-types'
 
 export class ParsedDateImpl implements ParsedDate {
   repeatRule?: RepeatRule
-  timeOfDay?: TimeOfDayParsed
+  timeOfDay?: TimeOfDay
   isEstimate = false
 
   constructor(readonly days: number,
