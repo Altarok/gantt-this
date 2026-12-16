@@ -13,6 +13,9 @@ import {ParsedDateImpl} from '../model/event-date'
 import {isCustomLeapYear} from '../../calculations/leap-year-calc'
 import {splitOnce} from '../../util/string-utils'
 
+/*
+ * TODO add test
+ */
 
 const TODAY = 'today'
 const TODAY_SUFFIX_PATTERN = /^[+-][1-9]\d*$/

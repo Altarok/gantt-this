@@ -144,6 +144,12 @@ describe('parseTimeOfDay', () => {
       expect(() => parseTimeOfDay('25:00:00', config)).toThrow(err)
     })
 
+    it('throws timeOfDayOutOfBounds when the segment sum exceeds 1', () => {
+      const err: GanttError = getGanttErrorFromId('timeOfDayOutOfBounds')
+      err.message = `Can't parse time of day '24:50'. Time out of bounds.`
+      expect(() => parseTimeOfDay('24:50', config)).toThrow(err)
+    })
+
     it('throws timeOfDayInvalidConfig when a timeOfDay entry is undefined', () => {
       const sparseConfig = {
         timeOfDay: [undefined, {name: 'minutes', count: 60}]
