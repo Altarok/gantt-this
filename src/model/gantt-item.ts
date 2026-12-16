@@ -9,6 +9,7 @@ import {
   TimeOfDayParsed
 } from '../types/event-types'
 import {debug} from '../util/debug'
+import {CalendarConfig} from '../types/calendar-types'
 
 export class GanttItemImpl implements GanttItem {
   predecessors: EventId[] = []
@@ -163,6 +164,18 @@ export class GanttItemImpl implements GanttItem {
       && this.displayType === other.displayType
       && JSON.stringify(this.predecessors) === JSON.stringify(other.predecessors)
       && JSON.stringify(this.successors) === JSON.stringify(other.successors)
+  }
+
+  get parsedStartDate(): ParsedDate {
+    return this.startDate
+  }
+
+  get parsedEndDate(): ParsedDate {
+    return this.endDate
+  }
+
+  formatDateForContextMenu(calendarConfig: CalendarConfig, whichDate: 'start' | 'end'): string {
+    return DateFormatter.forContextMenu(this, calendarConfig, whichDate)
   }
 
 }

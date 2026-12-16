@@ -1,63 +1,98 @@
 import {CalendarConfig} from '../types/calendar-types'
-import {throwGanttError} from '../model/gantt-error'
 import {parseDaysToPositionalDateString} from './day-to-positional-date-parser'
 import {parseDaysToGregorianDateString, parseDaysToNonGregorianDateString} from './day-to-rulebased-date-parser'
+import {GanttItem, ParsedDate} from "../types/event-types";
+import {parseRuleBasedDate_v2} from "./day-to-rulebased-date-parser_v2";
+import {parseDaysToPositionalDateString_v2} from "./day-to-positional-date-parser_v2";
 
-export const TODAY = 'today'
-const TODAY_SUFFIX_PATTERN = /^[+-][1-9]\d*$/
+type StartOrEnd = 'start' | 'end'
 
-/**
- * Calculate 'today' as absolute integer value (days since DayZero)
- * @param date trimmed input, starts with 'TODAY'
- * @param config
- */
-export function parseDescriptiveDateToValidInput(date: string, config: CalendarConfig): string {
-  if (!config.today) throwGanttError('missingTodayDate', {date, id: config.id})
-
-  let absoluteDay = config.today
-
-  if (date.trim().length > TODAY.length) {
-    const suffix = date.slice(TODAY.length).trim()
-    if (TODAY_SUFFIX_PATTERN.test(suffix)) absoluteDay += Number(suffix)
-    else throwGanttError('invalidFormatTodayDate', {date})
-  }
-
-  /* pass calculated day count into description generator */
-  return createAxisDateDescription(absoluteDay, config, {asInput: true})
+export const DateFormatter = {
+  /** Creates date for calendar axis. Called a lot! */
+  forAxis,
+  /** Creates date in input format, estimates may be shortened. Hides weekdays. Called upon creation of context menu. */
+  forContextMenu,
+  /** Creates date in input format, estimates may be shortened. Hides weekdays. Called when measuring time differences. */
+  forTimeDiff,
+  /** Parses `'today'` date with calendar's `input date format`. Also omits weekdays. */
+  forToday,
+  /** Contains full names of weekdays. Called when hovering events. */
+  forTooltip
 }
-
 export type DateCreationOptions = {
+  /**
+   * Forces usage of calendar's `input date format` (as opposed to default `output date format`). Default: false
+   */
   asInput: boolean
-  forTooltip: boolean
+  /**
+   * Forces usage of full weekday names (as opposed to short names). Default: false
+   */
+  useFullWeekdayNames: boolean
   isEstimate: boolean
   hideDays: boolean
   hideMonths: boolean
   hideWeekdays: boolean
 }
 
-/* called during runtime, to get axis description */
-export function createAxisDateDescription(days: number,
-                                          calendarConfig: CalendarConfig,
-                                          partialOptions: Partial<DateCreationOptions> = {}): string {
+const DefaultOptions: DateCreationOptions = {
+  asInput: false,
+  useFullWeekdayNames: false,
+  isEstimate: false,
+  hideDays: false,
+  hideMonths: false,
+  hideWeekdays: false,
+}
 
-  const resolvedOptions: DateCreationOptions = {
-    asInput: false,
-    forTooltip: false,
-    isEstimate: false,
-    hideDays: false,
-    hideMonths: false,
-    hideWeekdays: false,
-    ...partialOptions
+function forAxis(days: number, calConfig: CalendarConfig, partialOptions: Partial<DateCreationOptions> = {}): string {
+  return formatDate(days, calConfig, {...DefaultOptions, ...partialOptions})
+}
+
+function forContextMenu(ganttEvent: GanttItem, calConfig: CalendarConfig, whichDate: StartOrEnd): string {
+  return formatDate_v2(ganttEvent, calConfig, whichDate, {...DefaultOptions, asInput: true})
+}
+
+function forTimeDiff(days: number, calConfig: CalendarConfig): string {
+  return formatDate(days, calConfig, {...DefaultOptions, hideWeekdays: true})
+}
+
+function forToday(days: number, calConfig: CalendarConfig): string {
+  return formatDate(days, calConfig, {...DefaultOptions, asInput: true, hideWeekdays: true})
+}
+
+function forTooltip(days: number, calConfig: CalendarConfig): string {
+  return formatDate(days, calConfig, {...DefaultOptions, useFullWeekdayNames: true})
+}
+
+function formatDate(days: number,
+                    calConfig: CalendarConfig,
+                    options: DateCreationOptions): string {
+
+  switch (calConfig.type) {
+    case 'rule-based':
+      if (calConfig.id === 'gregorian')
+        return parseDaysToGregorianDateString(days, calConfig, options)
+      else
+        return parseDaysToNonGregorianDateString(days, calConfig, options)
+    case 'positional':
+      return parseDaysToPositionalDateString(days, calConfig, options)
+    default:
+      return 'n/a'
   }
 
-  switch (calendarConfig.type) {
+}
+
+function formatDate_v2(ganttEvent: GanttItem,
+                       calConfig: CalendarConfig,
+                       whichDate: StartOrEnd,
+                       options: DateCreationOptions): string {
+
+  const date: ParsedDate = whichDate === 'start' ? ganttEvent.parsedStartDate : ganttEvent.parsedEndDate
+
+  switch (calConfig.type) {
     case 'rule-based':
-      if (calendarConfig.id === 'gregorian')
-        return parseDaysToGregorianDateString(days, calendarConfig, resolvedOptions)
-      else
-        return parseDaysToNonGregorianDateString(days, calendarConfig, resolvedOptions)
+      return parseRuleBasedDate_v2(date, calConfig, options)
     case 'positional':
-      return parseDaysToPositionalDateString(days, calendarConfig, resolvedOptions.forTooltip)
+      return parseDaysToPositionalDateString_v2(date, calConfig, options)
     default:
       return 'n/a'
   }

@@ -1,23 +1,24 @@
 import {ColoredDateData, PositionalCalendarConfig} from '../types/calendar-types'
+import {DateCreationOptions} from './dates'
 
 
 /**
  * Creates a human-readable formatted date string for positional calendar configs.
  * @param days - Day value in timeline coordinates
  * @param config - Positional calendar configuration
- * @param forTooltip
+ * @param options - DateCreationOptions
  * @returns Formatted date string, or empty string if no units are defined
  */
 export function parseDaysToPositionalDateString(days: number,
                                                 config: PositionalCalendarConfig,
-                                                forTooltip = false): string {
+                                                options: DateCreationOptions): string {
   const parsed = parsePositionalDateSegments(days, config)
   if (!parsed) return ''
 
   const formattedSegments = parsed.segments.map(segment => segment.digit.toString())
 
   let dayPrefix = ''
-  if (forTooltip && config.weekdays) {
+  if (options.useFullWeekdayNames && config.weekdays) {
     const totalDays = days - config.offsetToDayZero - config.weekdays?.offset - 1 /* -1 for human to array shift */
     const dayCount = config.weekdays.dayCount
     const dayIndex = ((totalDays % dayCount) + dayCount) % dayCount

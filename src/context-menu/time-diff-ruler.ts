@@ -4,7 +4,7 @@ import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttChartView} from '../view/gantt-chart-view'
 import {debug} from '../util/debug'
 import {resolveEventTarget} from '../ctrl/event-target-resolver'
-import {createAxisDateDescription} from '../date-calculations/dates'
+import {DateFormatter} from '../date-calculations/dates'
 import {CalendarConfig} from '../types/calendar-types'
 import {formatIntegerWithCommas, shortenLargeNumber} from '../util/mathe'
 import {Point} from '../types/render-types'
@@ -271,8 +271,7 @@ export class TimeDistanceRuler {
   }
 
   private renderAnchorDate(readout: HTMLDivElement, anchorCalConfig: CalendarConfig) {
-    const anchorDateLabel = createAxisDateDescription(this.anchorDays, anchorCalConfig,
-      {hideWeekdays: true})
+    const anchorDateLabel = DateFormatter.forTimeDiff(this.anchorDays, anchorCalConfig)
     const fromLine = readout.createDiv({cls: 'gt-distance-readout-value'})
     fromLine.textContent = `From: ${anchorDateLabel}, (${dateNamePrefix(this.anchorPointer)}'${this.ganttEvent.name}')`
   }
@@ -280,8 +279,7 @@ export class TimeDistanceRuler {
   private renderTargetDate(readout: HTMLDivElement, anchorCalConfig: CalendarConfig, targetDays: number,
                            targetEvent?: GanttItem) {
     const targetCalConfig = targetEvent ? this.chartCtx.calendarCache.get(targetEvent?.calendarId) : undefined
-    const targetDateLabel = createAxisDateDescription(targetDays, targetCalConfig ?? anchorCalConfig,
-      {hideWeekdays: true})
+    const targetDateLabel = DateFormatter.forTimeDiff(targetDays, targetCalConfig ?? anchorCalConfig)
     const toLine = readout.createDiv({cls: 'gt-distance-readout-value'})
     const suffix = targetEvent ? `, (${dateNamePrefix(this.targetPointer)}'${targetEvent.name}')` : ''
     toLine.textContent = `To: ${targetDateLabel}${suffix}`

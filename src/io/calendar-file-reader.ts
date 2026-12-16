@@ -24,14 +24,14 @@ export async function cacheKnownCalendars(chartCtx: ChartContext,
 
 
 export async function getCalendarDefinition(calendarID: string,
-                                            chartCtx: ChartContext): Promise<CalendarConfig | null> {
+                                            chartCtx: ChartContext): Promise<CalendarConfig | undefined> {
 
   const cachedCalendarConfig: CalendarConfig | undefined = chartCtx.calendarCache.get(calendarID)
   if (cachedCalendarConfig) return cachedCalendarConfig
 
   await getCalendarDefinitions([calendarID], chartCtx)
 
-  return chartCtx.calendarCache.get(calendarID) ?? null
+  return chartCtx.calendarCache.get(calendarID)
 }
 
 /**

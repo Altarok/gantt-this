@@ -4,7 +4,7 @@ import {GanttItem, RepeatRule, TimeOfDayParsed} from '../types/event-types'
 import {Css} from '../const/constants'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
 import {CalendarConfig} from '../types/calendar-types'
-import {createAxisDateDescription} from '../date-calculations/dates'
+import {DateFormatter} from '../date-calculations/dates'
 import {formatIntegerWithCommas} from '../util/mathe'
 import {Time} from '../date-calculations/time'
 
@@ -143,7 +143,7 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
 }
 
 function dateInExtensiveFormat(days: number, cc: CalendarConfig, timeOfDay?: TimeOfDayParsed): string {
-  const date = createAxisDateDescription(days, cc, {forTooltip: true})
+  const date = DateFormatter.forTooltip(days, cc)
   const time = timeOfDay ? Time.toHumanReadableTime(timeOfDay, cc, true) : null
   return date + (time ? ` at ${time}` : '')
 }

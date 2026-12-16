@@ -8,7 +8,6 @@ import {GanttItem} from '../types/event-types'
 import {IconPickerModal, IconPickerModalOptions} from './icon-picker-modal'
 import {getAvailableIconIds} from './icon-id-provider'
 import {openColorPicker} from './color-picker'
-import {createAxisDateDescription} from '../date-calculations/dates'
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu
@@ -88,12 +87,22 @@ export class ContextMenuBuilder {
   private addHeaderItem_EventDate(menu: Menu,
                                   ganttEvent: GanttItem,
                                   mouseEvent: MouseEvent) {
-    const {calendarId, startDay, isStartDayEstimate: isEstimate} = ganttEvent
-    const calConfig = this.chartContext.calendarCache.get(calendarId)
+
+    const calConfig = this.chartContext.calendarCache.get(ganttEvent.calendarId)
     if (!calConfig) return
-    const date = createAxisDateDescription(startDay, calConfig, {asInput: true, isEstimate})
-    if (!date) return
-    menu.addItem(item => item.setIcon('calendar').setTitle(date).setDisabled(true))
+
+    const formattedStartDate = ganttEvent.formatDateForContextMenu(calConfig, 'start')
+    if (!formattedStartDate) return
+
+    if (ganttEvent.isTimeSpan) {
+      const formattedEndDate = ganttEvent.formatDateForContextMenu(calConfig, 'end')
+      menu.addItem(item => item.setIcon('calendar-arrow-down').setTitle(formattedStartDate).setDisabled(true))
+      menu.addItem(item => item.setIcon('calendar-arrow-up').setTitle(formattedEndDate).setDisabled(true))
+    } else {
+      menu.addItem(item => item.setIcon('calendar').setTitle(formattedStartDate).setDisabled(true))
+    }
+
+
     if (this.chartContext.isDesktop) menu.addItem(item => item
     .setIcon('ruler')
     .setTitle('Measure time distance')
@@ -102,7 +111,7 @@ export class ContextMenuBuilder {
       this.chartContext.createTimeDistanceRuler(this.renderEngine, ganttEvent, mouseEvent)
     }))
     /*
-     * TODO skip day / month in createAxisDateDescription when input hs no day or month
+     * TODO skip day / month in createAxisDate when input hs no day or month
      */
     this.addSeparator(menu)
   }

@@ -162,11 +162,10 @@ export const svgUrl = 'http://www.w3.org/2000/svg'
  */
 export function splitOnce(splitMe: string, separator: string): { left: string, right: string } {
   const index = splitMe.indexOf(separator)
-  if (index === -1) {
-    return {left: splitMe.trim(), right: ''}
-  }
+  if (index === -1) return {left: splitMe.trim(), right: ''} /* fast-fail */
+
   const left = splitMe.slice(0, index).trim()
-  const right = splitMe.slice(index + 1).trim()
+  const right = splitMe.slice(index + separator.length).trim()
   return {left, right}
 }
 

@@ -3,8 +3,17 @@ import {parseDaysToPositionalDateString} from '../src/date-calculations/day-to-p
 import {PositionalCalendarConfig} from '../src/types/calendar-types'
 import {MockCalendarConfig} from './test-configs'
 import {createParsedDate} from '../src/date-calculations/event-date-input-calc'
+import {DateCreationOptions} from "../src/date-calculations/dates";
 
-const nrToDate = parseDaysToPositionalDateString
+const DefaultOptions: DateCreationOptions = {
+  asInput: false, useFullWeekdayNames: false, isEstimate: false,
+  hideDays: false, hideMonths: false, hideWeekdays: false,
+}
+
+function nrToDate(days: number, config: PositionalCalendarConfig) {
+  return parseDaysToPositionalDateString(days, config, DefaultOptions)
+}
+
 const dateToNr = createParsedDate
 
 const zotaranZeroBasedConfig: PositionalCalendarConfig = {

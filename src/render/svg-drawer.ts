@@ -11,7 +11,7 @@ import {CalendarColors, CalendarConfig, ColoredDateData} from '../types/calendar
 import {GanttEventManager} from '../ctrl/event-manager'
 import {createGanttEventManager} from '../ctrl/event-manager-creator'
 import {Priorities} from '../util/priority-util'
-import {createAxisDateDescription} from '../date-calculations/dates'
+import {DateFormatter} from '../date-calculations/dates'
 import {calculateMoonPositions} from '../date-calculations/moon-placing-calc'
 import {expandRecurringEvents} from '../util/recurring-events'
 import {GanttChartModel} from '../model/gantt-chart-model'
@@ -508,7 +508,7 @@ export class GanttRenderEngine {
             if (coloredDateData) this.view.drawColouredCalAxisDate(ticksG, coloredDateData, xPos)
             lastTextX = xPos
           } else {
-            const dateString = createAxisDateDescription(currDays, calendarConfig,
+            const dateString = DateFormatter.forAxis(currDays, calendarConfig,
               {
                 hideDays: this.viewModel.hideDays,
                 hideMonths: this.viewModel.hideMonths,
@@ -616,9 +616,9 @@ export class GanttRenderEngine {
 
   private transitionToPredefinedBounds(): void {
 
-    const lower = this.settings.lowerBoundDateParsed?.days
-    const upper = this.settings.upperBoundDateParsed?.days
-    const center = this.settings.centerHereDateParsed?.days
+    const lower = this.settings.lowerBoundDay
+    const upper = this.settings.upperBoundDay
+    const center = this.settings.centerHereDay
 
     const totalRange = this.viewModel.totalDaysSpan
     if (totalRange <= 0) {

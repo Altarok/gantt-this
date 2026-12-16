@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {createAxisDateDescription} from '../src/date-calculations/dates'
+import {DateFormatter} from '../src/date-calculations/dates'
 import {
   frenchRevolutionConfig,
   gregorianConfig,
@@ -9,13 +9,15 @@ import {
   shireConfig
 } from './test-configs'
 import {Consts} from '../src/const/constants'
-import {parseEventDate} from '../src/date-calculations/event-date-input-calc'
 import {CalendarConfig, RuleBasedCalendarConfig} from '../src/types/calendar-types'
+import {createParsedDate} from "../src/date-calculations/event-date-input-calc";
 
 function createAxisDate(days: number,
                         calendarConfig: CalendarConfig,
-                        asInput = false, hideDays = false, hideMonths = false): string {
-  return createAxisDateDescription(days, calendarConfig,
+                        asInput = false,
+                        hideDays = false,
+                        hideMonths = false): string {
+  return DateFormatter.forAxis(days, calendarConfig,
     {
       asInput: asInput,
       hideDays: hideDays,
@@ -47,7 +49,7 @@ describe('Verify test data is configured correctly', () => {
   })
 
   it('test Gregorian offsetToDayZero (manually configured for tests)', () => {
-    const parseToAbsoluteDays = parseEventDate(false, false, '0000-12-31', gregorianConfig)
+    const parseToAbsoluteDays = createParsedDate('0000-12-31', gregorianConfig)
     expect(parseToAbsoluteDays.days).toBe(gregorianConfig.offsetToDayZero)
     expect(parseToAbsoluteDays.display).toBe('0-Dec-31')
   })
@@ -67,7 +69,7 @@ describe('Verify test data is configured correctly', () => {
   })
 
   it('test shire offsetToDayZero (manually configured for tests)', () => {
-    const parseToAbsoluteDays = parseEventDate(false, false, '1-2. Yule-1', shireConfig)
+    const parseToAbsoluteDays = createParsedDate('1-2. Yule-1', shireConfig)
     expect(parseToAbsoluteDays.days).toBe(shireConfig.offsetToDayZero + 1)
     expect(parseToAbsoluteDays.display).toBe('1-2. Yule-1')
   })
@@ -86,7 +88,7 @@ describe('Verify test data is configured correctly', () => {
   })
 
   it('test Mayan offsetToDayZero (manually configured for tests)', () => {
-    const parseToAbsoluteDays = parseEventDate(false, false, '0.0.0.0.0', mayanConfig)
+    const parseToAbsoluteDays = createParsedDate('0.0.0.0.0', mayanConfig)
     expect(parseToAbsoluteDays.days).toBe(mayanConfig.offsetToDayZero)
     expect(parseToAbsoluteDays.display).toBe('0.0.0.0.0')
   })
@@ -105,7 +107,7 @@ describe('Verify test data is configured correctly', () => {
   })
 
   it('test french revolution offsetToDayZero (manually configured for tests)', () => {
-    const frenchDayOne = parseEventDate(false, false, '1-1-1', frenchRevolutionConfig)
+    const frenchDayOne = createParsedDate('1-1-1', frenchRevolutionConfig)
     expect(frenchDayOne.days).toBe(frenchRevolutionConfig.offsetToDayZero + 1)
     expect(frenchDayOne.display).toBe('1-Vendémiaire-1')
   })
@@ -236,7 +238,7 @@ describe('Parse days to date format', () => {
   })
 
   it('have reversible in- and output', () => {
-    const expected = parseEventDate(false, false, '1970-01-01', gregorianConfig)
+    const expected = createParsedDate('1970-01-01', gregorianConfig)
 
     const s = createAxisDate(expected.days, gregorianConfig)
 
@@ -278,7 +280,7 @@ describe('parseDaysToNonGregorianDateString noYearZero leap check', () => {
 
     // Steps backward into negative years; passing `true` for `yearWasAlreadyShifted`
     // skips `year + 1` in `isCustomLeapYear`, checking unshifted `year` instead.
-    const result = createAxisDateDescription(-1460, config, {asInput: true})
+    const result = createAxisDate(-1460, config, true)
     expect(result).toBeDefined()
   })
 })
@@ -319,7 +321,7 @@ describe('parseDaysToNonGregorianDateString noYearZero leap check', () => {
 
     // At loop year -1: `yearWasAlreadyShifted = true` checks -1 (non-leap -> 360 days, remainingDays = 360),
     // whereas `yearWasAlreadyShifted = false` shifts -1 -> 0 (leap -> 361 days, remainingDays = 361).
-    const result = createAxisDateDescription(-361, config, {asInput: true})
+    const result = createAxisDate(-361, config, true)
     expect(result).toBe('-0002-M12-30')
   })
 })

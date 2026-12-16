@@ -99,7 +99,10 @@ export function createRepeatRule(input: string, calendarConfig: CalendarConfig):
  * @param items
  * @param renderWidth
  */
-export function expandRecurringEvents(chartCtx: ChartContext, engine: GanttRenderEngine, items: GanttItem[], renderWidth: number): GanttItem[] {
+export function expandRecurringEvents(chartCtx: ChartContext,
+                                      engine: GanttRenderEngine,
+                                      items: GanttItem[],
+                                      renderWidth: number): GanttItem[] {
   const doubleIconSize = 2 * chartCtx.settings.viewEventIconHeight
   const expanded: GanttItem[] = []
 

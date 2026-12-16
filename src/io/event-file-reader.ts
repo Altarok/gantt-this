@@ -9,12 +9,13 @@ import {
 } from '../types/event-types'
 import {CalendarConfig} from '../types/calendar-types'
 import {FrontMatterCache, TFile} from 'obsidian'
-import {parseEventDate, parseTimeOfDay} from '../date-calculations/event-date-input-calc'
+import {parseTimeOfDay} from '../date-calculations/event-date-input-calc'
 import {findPredecessorsAndSuccessors} from './event-hierarchy-reader'
 import {getCalendarDefinition} from './calendar-file-reader'
 import {GanttError} from '../model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {GanttItemImpl} from '../model/gantt-item'
+import {parseRawEventFrontmatterDate} from '../data/input-reader/date-input-parser'
 
 export class EventFileReader {
   /**
@@ -77,7 +78,7 @@ export class EventFileReader {
              endDateInput: string | undefined,
              /** Calendar to use for event */
              calendarId: string,
-             calendarConfig: CalendarConfig | null,
+             calendarConfig: CalendarConfig | undefined,
              file: TFile,
              frontMatter: FrontMatterCache,
              id: EventId): GanttItem | null {
@@ -86,9 +87,11 @@ export class EventFileReader {
     let endDate: ParsedDate | undefined
 
     try {
-      startDate = parseEventDate(true, true, startDateInput, calendarConfig)
+      const dateParseOptions = {checkForRepetition: true, checkForTimeOfDay: true}
+
+      startDate = parseRawEventFrontmatterDate(startDateInput, calendarConfig, dateParseOptions)
       if (!startDate) return null
-      if (endDateInput) endDate = parseEventDate(true, false, endDateInput, calendarConfig)
+      if (endDateInput) endDate = parseRawEventFrontmatterDate(endDateInput, calendarConfig, dateParseOptions)
     } catch (err) {
       if (err instanceof GanttError) this.chartCtx.addErr(err, file)
       return null

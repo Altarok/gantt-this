@@ -136,9 +136,9 @@ export type PluginSettings = GanttChartSources & {
  * Local chart-specific settings
  */
 export type LocalChartSettings = Partial<PluginSettings> & {
-  lowerBoundDateParsed?: ParsedDate
-  centerHereDateParsed?: ParsedDate
-  upperBoundDateParsed?: ParsedDate
+  lowerBoundDateParsed?: Pick<ParsedDate, 'days'>
+  centerHereDateParsed?: Pick<ParsedDate, 'days'>
+  upperBoundDateParsed?: Pick<ParsedDate, 'days'>
   calendarForBounds?: string
   grpConfigs: Record<string, GroupOrCalendarSettings>
   calConfigs: Record<string, GroupOrCalendarSettings>

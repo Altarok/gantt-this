@@ -7,12 +7,11 @@ import {
   RawChartInput
 } from '../types/settings-types'
 import {GanttItemDisplayTypeTimespans, GanttItemDisplayTypeTimestamp, ParsedDate} from '../types/event-types'
-import {parseEventDate} from '../date-calculations/event-date-input-calc'
-import {createAxisDateDescription} from '../date-calculations/dates'
 import {ChartContext} from './chart-context'
 import {GanttError} from './gantt-error'
 import {CalendarConfig} from '../types/calendar-types'
 import {createFallbackGroupConfig} from '../types/types-util'
+import {parseRawEventFrontmatterDate} from '../data/input-reader/date-input-parser'
 
 export class SettingsContext implements GanttChartSources {
 
@@ -92,19 +91,19 @@ export class SettingsContext implements GanttChartSources {
   }
 
   get hasDateBounds(): boolean {
-    return (this.lowerBoundDateParsed ?? this.centerHereDateParsed ?? this.upperBoundDateParsed) !== undefined
+    return (this.local.lowerBoundDateParsed ?? this.local.centerHereDateParsed ?? this.local.upperBoundDateParsed) !== undefined
   }
 
-  get lowerBoundDateParsed(): ParsedDate | undefined {
-    return this.local.lowerBoundDateParsed
+  get lowerBoundDay(): number | undefined {
+    return this.local.lowerBoundDateParsed?.days
   }
 
-  get centerHereDateParsed(): ParsedDate | undefined {
-    return this.local.centerHereDateParsed
+  get centerHereDay(): number | undefined {
+    return this.local.centerHereDateParsed?.days
   }
 
-  get upperBoundDateParsed(): ParsedDate | undefined {
-    return this.local.upperBoundDateParsed
+  get upperBoundDay(): number | undefined {
+    return this.local.upperBoundDateParsed?.days
   }
 
   get eventPath(): string {
@@ -375,14 +374,10 @@ export class SettingsContext implements GanttChartSources {
     if (rawChartInput.upperBoundDate) local.upperBoundDateParsed = this.parseCodeBlockDate(chartCtx, rawChartInput.upperBoundDate, calendarConfig, 'upper bound')
   }
 
-  parseCodeBlockDate(chartCtx: ChartContext, date: string | number, calendarConfig: CalendarConfig, description: string): ParsedDate | undefined {
+  parseCodeBlockDate(chartCtx: ChartContext, date: string | number, calendarConfig: CalendarConfig, description: string): Pick<ParsedDate, 'days'> | undefined {
     try {
-      if (typeof date === 'string') return parseEventDate(false, false, date, calendarConfig) ?? undefined
-      if (typeof date === 'number') return {
-        days: date,
-        display: createAxisDateDescription(date, calendarConfig),
-        isEstimate: false
-      }
+      if (typeof date === 'string') return parseRawEventFrontmatterDate(date, calendarConfig)
+      if (typeof date === 'number') return {days: date}
     } catch (err) {
       if (err instanceof GanttError) {
         err.message = `Invalid ${description}. ${err.message}`

@@ -1,4 +1,4 @@
-import {ParsedDate, RepeatRule, TimeOfDayParsed} from '../types/event-types'
+import {ParsedDate, TimeOfDayParsed} from '../types/event-types'
 import {
   CalendarConfig,
   PositionalCalendarConfig,
@@ -6,67 +6,12 @@ import {
   RuleBasedDetails
 } from '../types/calendar-types'
 import {isCustomLeapYear} from './leap-year-calc'
-import {parseDescriptiveDateToValidInput, TODAY} from './dates'
-import {createRepeatRule} from '../util/recurring-events'
 import {throwGanttError} from '../model/gantt-error'
-import {splitOnce} from '../const/constants'
+import {ParsedDateImpl} from '../data/model/parsed-date'
 
 /**
- * Parse event data to {@link ParsedDate}.
- * Done once per loaded  event, ___not during runtime___.
- *
- * @throws GanttError on fail - 3/3 checked!
- */
-export function parseEventDate(doCheckForRepetitions: boolean,
-                               isStartDate: boolean,
-                               date: string,
-                               config?: CalendarConfig | null): ParsedDate {
-  if (!date) throwGanttError('unparseableDate', {date})
-  if (!config) throwGanttError('missingCalConfigForDate', {date})
-
-  /*
-   * 1.: Remove repetition rule
-   */
-
-  let repeatRule: RepeatRule | undefined
-
-  if (doCheckForRepetitions && date.includes(' repeat ')) {
-    const parts = date.split(' repeat ')
-    date = parts[0]?.trim() ?? ''
-    const suffix = parts[1] ?? ''
-    if (suffix) repeatRule = createRepeatRule(suffix.trim(), config)
-  }
-
-  /*
-   * 2.: Parse time of day
-   */
-  let timeOfDayParsed: TimeOfDayParsed | undefined
-
-  if (date.includes(' ')) {
-    const {left, right} = splitOnce(date, ' ')
-    if (left && right && /\d+(:\d+)*/.test(right)) {
-      timeOfDayParsed = parseTimeOfDay(right, config)
-      if (timeOfDayParsed /* Actually found time of day */) date = left
-    }
-  }
-
-  /*
-   * 3.: Parse actual date
-   */
-
-  let cleanInput: string = date.startsWith(TODAY) ? parseDescriptiveDateToValidInput(date.trim(), config) : date.trim()
-
-  const parsedDate = createParsedDate(cleanInput, config)
-
-  if (parsedDate) parsedDate.repeatRule = repeatRule
-  if (timeOfDayParsed) parsedDate.timeOfDay = timeOfDayParsed
-
-  return parsedDate
-}
-
-/**
- * User
- * - parseEventDate (see above) - OK
+ * Parse raw date (in string representation) to an absolute number of days.
+ * Also caches date part elements in order.
  *
  * @throws GanttError on fail - 4/4 checked
  */
@@ -87,7 +32,8 @@ export function createParsedDate(cleanInput: string, config: CalendarConfig): Pa
  *
  * @throws GanttError - if date has invalid segment, delimiter, or length
  */
-function parseDateWithPositionalConfig(date: string, calendarConfig: PositionalCalendarConfig): ParsedDate {
+function parseDateWithPositionalConfig(date: string,
+                                       calendarConfig: PositionalCalendarConfig): ParsedDate {
   const {delimiter} = calendarConfig
   const units = calendarConfig.positionalUnits ?? []
   const hideLeadingUnit = calendarConfig.positionalDetails?.hideLeadingUnits ?? false
@@ -128,11 +74,14 @@ function parseDateWithPositionalConfig(date: string, calendarConfig: PositionalC
 
   let totalDays = 0
 
+  const details: { unit: string, value: number }[] = []
+
   for (let i = 0; i < units.length; i++) {
     const segment = segments[i]
     if (!segment || Number.isNaN(Number(segment)))
       throwGanttError('positionalDateWithInvalidSegment', {date, segment: String(segment)})
     let count = Number(segment)
+    details.push({unit: units[i]!.name, value: count})
     if (i < units.length - 1 && oneBased) {
       /*
        * Magic here: If 1-based, reduce all numbers (except the last one) by 1 for absolute day calculation
@@ -150,11 +99,7 @@ function parseDateWithPositionalConfig(date: string, calendarConfig: PositionalC
     displaySegments = segments.slice(start)
   }
 
-  return {
-    days: calendarConfig.offsetToDayZero + totalDays,
-    display: displaySegments.join(delimiter),
-    isEstimate: false // static for positional date
-  }
+  return new ParsedDateImpl(calendarConfig.offsetToDayZero + totalDays, details, displaySegments.join(delimiter))
 }
 
 /**
@@ -162,12 +107,11 @@ function parseDateWithPositionalConfig(date: string, calendarConfig: PositionalC
  *
  * @throws GanttError - if date has invalid segment, delimiter, or length
  */
-function parseDateWithRuleBasedConfig(date: string, calendarConfig: RuleBasedCalendarConfig): ParsedDate {
-  const isEstimate = date.startsWith('~')
-  date = date.replace(/^~ ?/, '')
-
-  const {delimiter, ruleBasedDetails: details} = calendarConfig
-  if (!details) throwGanttError('ruleBasedCalendarMissingDetails', {id: calendarConfig.id}) /* Should not happen, this method handles exactly that */
+function parseDateWithRuleBasedConfig(date: string,
+                                      calendarConfig: RuleBasedCalendarConfig): ParsedDate {
+  const {delimiter, ruleBasedDetails: calendarDetails} = calendarConfig
+  if (!date) throwGanttError('unparseableDate', {date}) /* Should not happen, this method handles exactly that */
+  if (!calendarDetails) throwGanttError('ruleBasedCalendarMissingDetails', {id: calendarConfig.id}) /* Should not happen, this method handles exactly that */
 
   /*
    * The delimiter often is '-'. Since this also stands for a negative year value, we need a workaround here.
@@ -180,37 +124,38 @@ function parseDateWithRuleBasedConfig(date: string, calendarConfig: RuleBasedCal
   }
 
   const parts = input.split(delimiter).map(p => p.trim())
-  const format = details.format
+  const format = calendarDetails.format
   // debug.log(`date ${date} - parts ${String(parts)}`)
-
-  /* Ensure the input has exactly the number of blocks expected by this calendar */
-  // if (parts.length !== format.length) return null
 
   /* Dynamically extract values based on the configuration format mapping */
   let year = 1
   let day = 1
   let monthName: string | number | null = null
 
+  const details: { unit: string, value: number }[] = []
+
   for (let i = 0; i < format.length; i++) {
     const componentType = format[i]
     const partValue = parts[i]
-
     if (!partValue) break
 
     if (componentType === 'year') {
       year = parseInt(partValue, 10) * yearMultiplicator
+      details.push({unit: 'year', value: year})
     } else if (componentType === 'day') {
       day = parseInt(partValue, 10)
+      details.push({unit: 'day', value: day})
     } else if (componentType === 'month') {
       monthName = /^\d+$/.exec(partValue) ? parseInt(partValue, 10) : partValue
     }
   }
 
-  const noYearZero = calendarConfig.ruleBasedDetails?.noYearZero
+  const noYearZero = calendarDetails.noYearZero
   if (noYearZero === true) {
     if (year === 0) throwGanttError('illegalYear0InNoY0Cal', {date})
     if (year < 0) year = year + 1
   }
+  const daysFromYears = calculateDaysForYears(year - 1, calendarDetails)
 
   /* Reject invalid input! */
   if (day < 1) throwGanttError('illegalNegativeDay', {date})
@@ -218,24 +163,19 @@ function parseDateWithRuleBasedConfig(date: string, calendarConfig: RuleBasedCal
   if (isInvalid) throwGanttError('illegalDateOutOfBounds', {date})
 
   /* Calculate days from previous years */
-  const daysFromYears = calculateDaysForYears(year - 1, details)
   const isLeap = isCustomLeapYear(year, calendarConfig, true)
 
   /* Handle Ordinal Dates (No month block in the format) */
   if (!monthName) {
-    const maxDays = isLeap ? (details.daysInStandardYear + (details.leapYearRule?.extraDays ?? 1)) : details.daysInStandardYear
+    const maxDays = isLeap ? (calendarDetails.daysInStandardYear + (calendarDetails.leapYearRule?.extraDays ?? 1)) : calendarDetails.daysInStandardYear
     if (day < 1 || day > maxDays) throwGanttError('illegalDay4Year', {date, day, year})
 
     const days = daysFromYears + day + calendarConfig.offsetToDayZero
-    return {
-      days,
-      display: `${year}${delimiter}${day}`,
-      isEstimate
-    }
+    return new ParsedDateImpl(days, details, `${year}${delimiter}${day}`)
   }
 
   /* Handle Standard/Intercalary Month Dates */
-  const months = details.months
+  const months = calendarDetails.months
 
   const searchMonth = typeof monthName === 'string' ? monthName.toLowerCase() : ''
   const monthIndex = typeof monthName === 'number' ? monthName - 1 :
@@ -243,9 +183,11 @@ function parseDateWithRuleBasedConfig(date: string, calendarConfig: RuleBasedCal
   if (monthIndex === -1) throwGanttError('illegalNegativeMonth', {date})
   if (monthIndex >= months.length) throwGanttError('illegalMonth4Year', {date, month: (monthIndex + 1), year})
 
+  details.push({unit: 'month', value: (monthIndex + 1)})
+
   let allowedDays = months[monthIndex]!.days
-  if (isLeap && details.leapYearRule?.applyToMonthIndex === monthIndex) {
-    allowedDays += (details.leapYearRule.extraDays ?? 1)
+  if (isLeap && calendarDetails.leapYearRule?.applyToMonthIndex === monthIndex) {
+    allowedDays += (calendarDetails.leapYearRule.extraDays ?? 1)
   }
 
   const monthNameFinal = months[monthIndex]!.shortname ?? months[monthIndex]!.name ?? String(monthIndex + 1)
@@ -254,18 +196,14 @@ function parseDateWithRuleBasedConfig(date: string, calendarConfig: RuleBasedCal
   let daysFromCurrentYearMonths = 0
   for (let i = 0; i < monthIndex; i++) {
     daysFromCurrentYearMonths += months[i]!.days
-    if (isLeap && details.leapYearRule?.applyToMonthIndex === i) {
-      daysFromCurrentYearMonths += (details.leapYearRule.extraDays ?? 1)
+    if (isLeap && calendarDetails.leapYearRule?.applyToMonthIndex === i) {
+      daysFromCurrentYearMonths += (calendarDetails.leapYearRule.extraDays ?? 1)
     }
   }
 
   const days = daysFromYears + daysFromCurrentYearMonths + day + calendarConfig.offsetToDayZero
 
-  return {
-    days,
-    display: `${year}${delimiter}${monthNameFinal}${delimiter}${day}`,
-    isEstimate
-  }
+  return new ParsedDateImpl(days, details, `${year}${delimiter}${monthNameFinal}${delimiter}${day}`)
 }
 
 function calculateDaysForYears(upToYear: number, details: RuleBasedDetails): number {
@@ -283,8 +221,8 @@ function calculateDaysForYears(upToYear: number, details: RuleBasedDetails): num
   return totalDays
 }
 
-export function parseTimeOfDay(timeInput: string | undefined,
-                               calendarConfig: CalendarConfig | null): TimeOfDayParsed | undefined {
+export function parseTimeOfDay(timeInput?: string,
+                               calendarConfig?: CalendarConfig): TimeOfDayParsed | undefined {
   /*
    * TODO add warnings to all of those `return null`
    */

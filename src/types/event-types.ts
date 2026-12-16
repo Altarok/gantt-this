@@ -1,4 +1,5 @@
 import {FrontMatterCache, TFile} from 'obsidian'
+import {CalendarConfig} from './calendar-types'
 
 export const NO_GROUP = ''
 export const DEFAULT_TIMESPAN = 'bar'
@@ -51,15 +52,21 @@ export type TimeOfDayParsed = {
   timeOfDayFractions: { nominator: number, denominator: number }[]
 }
 
+export type DatePart = { unit: string, value: number }
+
 export type ParsedDate = {
   /** Absolute offset to day 0 of the event's relative calendar. */
   days: number
+  /** Date part elements and their respective value. Works for rule-based and positional dates. E.g. {year:1234,month:1(feb),day:15} */
+  details: DatePart[]
   /** Human-readable display of date. May include (short) month names if given. */
   display: string
+
   isEstimate: boolean
   repeatRule?: RepeatRule
   timeOfDay?: TimeOfDayParsed
 }
+
 export const NO_TIME_OF_DAY: TimeOfDayParsed = {input: '', value: 0, timeOfDayFractions: []}
 
 export type EventId = string
@@ -121,4 +128,9 @@ export type GanttItem = {
 
   cloneRepeatEvent(startDays: number, duration: number): GanttItem
   compare(other: GanttItem): boolean
+
+  get parsedStartDate(): ParsedDate
+  get parsedEndDate(): ParsedDate
+
+  formatDateForContextMenu(calendarConfig: CalendarConfig, whichDate: 'start' | 'end'): string
 }

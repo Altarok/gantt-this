@@ -1,4 +1,4 @@
-import {DateFormatComponent, RuleBasedCalendarConfig} from '../types/calendar-types'
+import {DateFormatComponent, RuleBasedCalendarConfig, RuleBasedDetails} from '../types/calendar-types'
 import {isCustomLeapYear, isGregorianLeapYear} from './leap-year-calc'
 import {shortenLargeNumber} from '../util/mathe'
 import {DateCreationOptions} from './dates'
@@ -156,7 +156,8 @@ function mergeOutputFormatDateElements(absDays: number,
                                        calConfig: RuleBasedCalendarConfig,
                                        year: number, month?: string, day?: number) {
 
-  const format: DateFormatComponent[] = options.asInput ? calConfig.ruleBasedDetails.format : calConfig.ruleBasedDetails.outputFormat
+  const format: DateFormatComponent[] = getDateFormat(options.asInput, calConfig.ruleBasedDetails)
+
   const displayedYear: { year: number, sign: '-' | '' } = shiftYearIfNeeded(year, calConfig.ruleBasedDetails.noYearZero)
 
   let weekdayStr: string | undefined = undefined
@@ -165,7 +166,7 @@ function mergeOutputFormatDateElements(absDays: number,
     const dayCount = calConfig.weekdays.dayCount
     const dayIndex = ((totalDays % dayCount) + dayCount) % dayCount
     const weekday = calConfig.weekdays?.days[dayIndex]
-    weekdayStr = options.forTooltip ? weekday?.name : (weekday?.short ?? weekday?.name)
+    weekdayStr = options.useFullWeekdayNames ? weekday?.name : (weekday?.short ?? weekday?.name)
   }
 
   const outputParts: string[] = format.map(component => {
@@ -181,6 +182,10 @@ function mergeOutputFormatDateElements(absDays: number,
     + (!epochSuffix ? displayedYear.sign : '')
     + outputParts.filter(Boolean).join(calConfig.delimiter)
     + epochSuffix
+}
+
+function getDateFormat(useInput: boolean, ruleBasedDetails: RuleBasedDetails): DateFormatComponent[] {
+  return useInput ? ruleBasedDetails.format : ruleBasedDetails.outputFormat
 }
 
 function shiftYearIfNeeded(yearValue: number, noYearZero: boolean | undefined): { year: number, sign: '-' | '' } {
