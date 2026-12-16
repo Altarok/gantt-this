@@ -70,7 +70,7 @@ function extractAndParseTimeOfDay(date: string, config: CalendarConfig): { date:
   if (parts.left && parts.right && /\d+(:\d+)*/.test(parts.right)) {
     const timeOfDay = parseTimeOfDay(parts.right, config)
     /* Actually found time of day ? */
-    if (timeOfDay) return {date: parts.left, time: timeOfDay} /* OK */
+    return {date: parts.left, time: timeOfDay} /* OK */
   }
   return {date} /* slow-fail */
 }
