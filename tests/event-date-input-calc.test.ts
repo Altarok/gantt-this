@@ -1,12 +1,12 @@
 import {describe, expect, it} from 'vitest'
 import {gregorianConfig, gregorianWithoutMonthsConfig, mayanConfig, shireConfig} from './test-configs'
-import {Consts} from '../src/const/constants'
-import {ParsedDate} from '../src/data/event-types'
+import {Consts} from '../src/data/constants'
+import {ParsedDate} from '../src/data/types/event-types'
 import {runOffsetCalculations} from '../src/date-calculations/calendar-offset-calc'
-import {CalendarConfig} from '../src/data/calendar-types'
+import {CalendarConfig} from '../src/data/types/calendar-types'
 import {GanttError} from '../src/data/model/gantt-error'
-import {ErrorDef, knownErrors} from '../src/data/error-types'
-import {DateParser} from "../src/data/input-reader/event-date-parser";
+import {ErrorDef, knownErrors} from '../src/data/types/error-types'
+import {DateParser} from "../src/data/parser/event-date-parser";
 
 function parseDate(input: string, config: CalendarConfig): ParsedDate {
   return DateParser.fromCleanDate(input, config)

@@ -1,4 +1,4 @@
-import {Fraction, TimeOfDay} from '../event-types'
+import {Fraction, TimeOfDay} from '../types/event-types'
 
 export const NO_TIME_OF_DAY: TimeOfDay = {input: '', value: 0, timeOfDayFractions: []}
 

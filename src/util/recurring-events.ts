@@ -1,9 +1,9 @@
-import {GanttItem, RepeatRule, Step} from '../data/event-types'
-import {CalendarConfig} from '../data/calendar-types'
+import {GanttItem, RepeatRule, Step} from '../data/types/event-types'
+import {CalendarConfig} from '../data/types/calendar-types'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {ChartContext} from '../model/chart-context'
 import {GanttError} from '../data/model/gantt-error'
-import {DateParser} from "../data/input-reader/event-date-parser";
+import {DateParser} from "../data/parser/event-date-parser";
 
 function toStep(input: string | undefined): Step | null {
   if (input === 'days' || input === 'day') return 'day'

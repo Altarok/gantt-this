@@ -1,9 +1,14 @@
-import {ParsedDate, RepeatRule, TimeOfDay} from '../event-types'
+import {ParsedDate, RepeatRule, TimeOfDay} from '../types/event-types'
 import {createRepeatRule} from '../../util/recurring-events'
-import {splitOnce} from '../../const/constants'
+import {splitOnce} from '../constants'
 import {DateFormatter} from '../../date-calculations/dates'
 import {parseTimeOfDay} from './event-time-parser'
-import {CalendarConfig, PositionalCalendarConfig, RuleBasedCalendarConfig, RuleBasedDetails} from '../calendar-types'
+import {
+  CalendarConfig,
+  PositionalCalendarConfig,
+  RuleBasedCalendarConfig,
+  RuleBasedDetails
+} from '../types/calendar-types'
 import {throwGanttError} from '../model/gantt-error'
 import {ParsedDateImpl} from '../model/event-date'
 import {isCustomLeapYear} from '../../date-calculations/leap-year-calc'

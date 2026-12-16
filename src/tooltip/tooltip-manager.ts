@@ -1,5 +1,5 @@
 import {HoverParent, HoverPopover} from 'obsidian'
-import {GanttItem} from '../data/event-types'
+import {GanttItem} from '../data/types/event-types'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttChartView} from '../view/gantt-chart-view'
 import {SvgDrawerUtil} from '../render/svg-drawer-util'

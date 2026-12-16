@@ -11,7 +11,7 @@ import {
   Value
 } from 'obsidian'
 import FantasyGanttPlugin from '../main'
-import {GanttItem} from '../data/event-types'
+import {GanttItem} from '../data/types/event-types'
 import {FrontmatterReader} from '../io/frontmatter-reader'
 
 export type GroupedQueryResults = {

@@ -1,4 +1,4 @@
-import {RuleBasedCalendarConfig} from '../data/calendar-types'
+import {RuleBasedCalendarConfig} from './types/calendar-types'
 
 /**
  * Fallback calendar for lazy users.

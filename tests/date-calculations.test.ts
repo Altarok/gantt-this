@@ -8,10 +8,10 @@ import {
   mayanConfig,
   shireConfig
 } from './test-configs'
-import {Consts} from '../src/const/constants'
-import {CalendarConfig, RuleBasedCalendarConfig} from '../src/data/calendar-types'
-import {ParsedDate} from '../src/data/event-types'
-import {DateParser} from '../src/data/input-reader/event-date-parser'
+import {Consts} from '../src/data/constants'
+import {CalendarConfig, RuleBasedCalendarConfig} from '../src/data/types/calendar-types'
+import {ParsedDate} from '../src/data/types/event-types'
+import {DateParser} from '../src/data/parser/event-date-parser'
 
 function parseDate(input: string, config: CalendarConfig): ParsedDate {
   return DateParser.fromCleanDate(input, config)

@@ -1,11 +1,11 @@
-import {Css} from '../const/constants'
+import {Css} from '../data/constants'
 import {ManualSvg} from '../svg/svg-icon-creator'
 import {GanttChartModel} from '../data/model/gantt-chart-model'
 import {ChartContext} from '../model/chart-context'
 import {debug} from '../util/debug'
-import {ColoredDateData} from '../data/calendar-types'
+import {ColoredDateData} from '../data/types/calendar-types'
 import {SettingsContext} from '../model/settings-context'
-import {RawChartInput} from '../data/settings-types'
+import {RawChartInput} from '../data/types/settings-types'
 
 export class GanttChartView {
   chartContainer: HTMLDivElement

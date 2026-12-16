@@ -1,5 +1,5 @@
 import {GanttChartView} from '../view/gantt-chart-view'
-import {Css} from '../const/constants'
+import {Css} from '../data/constants'
 import {createSvg} from '../render/svg-drawer-util'
 
 const diff = 2

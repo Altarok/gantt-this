@@ -1,9 +1,9 @@
 import {describe, expect, it} from 'vitest'
 import {parseDaysToPositionalDateString} from '../src/date-calculations/day-to-positional-date-parser'
-import {PositionalCalendarConfig} from '../src/data/calendar-types'
+import {PositionalCalendarConfig} from '../src/data/types/calendar-types'
 import {MockCalendarConfig} from './test-configs'
 import {DateCreationOptions} from "../src/date-calculations/dates";
-import {DateParser} from "../src/data/input-reader/event-date-parser";
+import {DateParser} from "../src/data/parser/event-date-parser";
 
 const DefaultOptions: DateCreationOptions = {
   asInput: false, useFullWeekdayNames: false, isEstimate: false,

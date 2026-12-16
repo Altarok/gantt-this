@@ -1,6 +1,6 @@
 import {SettingsContext} from '../model/settings-context'
-import {GroupOrCalendarSettings} from '../data/settings-types'
-import {CalendarColor, CalendarColors, CalendarConfig} from '../data/calendar-types'
+import {GroupOrCalendarSettings} from '../data/types/settings-types'
+import {CalendarColor, CalendarColors, CalendarConfig} from '../data/types/calendar-types'
 
 export function isValidColor(c?: string): c is string {
   return !!c && (c === 'none' || CSS.supports('color', c))

@@ -5,13 +5,13 @@ import {
   LocalChartSettings,
   PluginSettings,
   RawChartInput
-} from '../data/settings-types'
-import {GanttItemDisplayTypeTimespans, GanttItemDisplayTypeTimestamp, ParsedDate} from '../data/event-types'
+} from '../data/types/settings-types'
+import {GanttItemDisplayTypeTimespans, GanttItemDisplayTypeTimestamp, ParsedDate} from '../data/types/event-types'
 import {ChartContext} from './chart-context'
 import {GanttError} from '../data/model/gantt-error'
-import {CalendarConfig} from '../data/calendar-types'
-import {createFallbackGroupConfig} from '../data/types-util'
-import {DateParser} from '../data/input-reader/event-date-parser'
+import {CalendarConfig} from '../data/types/calendar-types'
+import {createFallbackGroupConfig} from '../util/types-util'
+import {DateParser} from '../data/parser/event-date-parser'
 
 export class SettingsContext implements GanttChartSources {
 

@@ -1,7 +1,15 @@
 import {FrontMatterCache, TFile} from 'obsidian'
-import {EventId, GanttItem, GanttItemDisplayType, NO_GROUP, ParsedDate, RepeatRule, TimeOfDay} from '../event-types'
+import {
+  EventId,
+  GanttItem,
+  GanttItemDisplayType,
+  NO_GROUP,
+  ParsedDate,
+  RepeatRule,
+  TimeOfDay
+} from '../types/event-types'
 import {debug} from '../../util/debug'
-import {CalendarConfig} from '../calendar-types'
+import {CalendarConfig} from '../types/calendar-types'
 import {DateFormatter} from '../../date-calculations/dates'
 
 export class GanttItemImpl implements GanttItem {

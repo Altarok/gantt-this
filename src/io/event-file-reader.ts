@@ -1,15 +1,15 @@
-import {GroupOrCalendarSettings} from '../data/settings-types'
-import {EventId, GanttItem, GanttItemDisplayType, ParsedDate, TimeOfDay} from '../data/event-types'
-import {CalendarConfig} from '../data/calendar-types'
+import {GroupOrCalendarSettings} from '../data/types/settings-types'
+import {EventId, GanttItem, GanttItemDisplayType, ParsedDate, TimeOfDay} from '../data/types/event-types'
+import {CalendarConfig} from '../data/types/calendar-types'
 import {FrontMatterCache, TFile} from 'obsidian'
 import {findPredecessorsAndSuccessors} from './event-hierarchy-reader'
 import {getCalendarDefinition} from './calendar-file-reader'
 import {GanttError} from '../data/model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {GanttItemImpl} from '../data/model/gantt-item'
-import {DateParser} from '../data/input-reader/event-date-parser'
+import {DateParser} from '../data/parser/event-date-parser'
 import {NO_TIME_OF_DAY} from '../data/model/event-time'
-import {parseTimeOfDay} from '../data/input-reader/event-time-parser'
+import {parseTimeOfDay} from '../data/parser/event-time-parser'
 
 export class EventFileReader {
   /**

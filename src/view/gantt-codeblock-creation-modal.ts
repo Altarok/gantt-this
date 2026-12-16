@@ -1,7 +1,7 @@
 import {App, Modal} from 'obsidian'
 import FantasyGanttPlugin from '../main'
-import {PluginSettings, RawChartInput} from '../data/settings-types'
-import {Consts, Css} from '../const/constants'
+import {PluginSettings, RawChartInput} from '../data/types/settings-types'
+import {Consts, Css} from '../data/constants'
 import {ChartManager} from '../ctrl/gantt-chart-manager'
 import {GenericModal, GenericModalInput, OutputData, UserInput} from '@Altarok/obsidian-dev-utils'
 

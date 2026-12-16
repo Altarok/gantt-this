@@ -1,5 +1,5 @@
 import {addIcon, sanitizeHTMLToDom} from 'obsidian'
-import {Css, CustomIcons, svgUrl} from '../const/constants'
+import {Css, CustomIcons, svgUrl} from '../data/constants'
 
 /* Button icons get most of their attributes from CSS. */
 const svgBase = `<svg xmlns="${svgUrl}" viewBox="0 0 24 24">`

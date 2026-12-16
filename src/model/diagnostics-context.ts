@@ -1,5 +1,5 @@
 import {formatErrorMessage, GanttError} from '../data/model/gantt-error'
-import {ChartDiagnostics, ErrorEntry, ErrorId, ErrorSeverity, ErrorType, knownErrors} from '../data/error-types'
+import {ChartDiagnostics, ErrorEntry, ErrorId, ErrorSeverity, ErrorType, knownErrors} from '../data/types/error-types'
 
 const severity: Record<ErrorSeverity, number> = {fatal: 0, error: 1, warn: 2, info: 3,}
 

@@ -1,4 +1,4 @@
-import {CalendarConfig} from '../data/calendar-types'
+import {CalendarConfig} from '../data/types/calendar-types'
 
 export function isGregorianLeapYear(year: number): boolean {
   const absYear = Math.abs(year)

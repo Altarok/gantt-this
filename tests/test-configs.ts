@@ -1,5 +1,5 @@
-import {DateFormatComponent, PositionalCalendarConfig, RuleBasedCalendarConfig} from '../src/data/calendar-types'
-import {GregorianCalendar} from '../src/const/fallback-calendar'
+import {DateFormatComponent, PositionalCalendarConfig, RuleBasedCalendarConfig} from '../src/data/types/calendar-types'
+import {GregorianCalendar} from '../src/data/fallback-calendar'
 
 const formatYMD: DateFormatComponent[] = ['year', 'month', 'day']
 

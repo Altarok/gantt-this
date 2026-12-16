@@ -1,7 +1,7 @@
 import {FrontMatterCache, TFile} from 'obsidian'
 import FantasyGanttPlugin from '../main'
 import {SettingsContext} from '../model/settings-context'
-import {GanttItem} from '../data/event-types'
+import {GanttItem} from '../data/types/event-types'
 
 export class FrontmatterWriter {
   constructor(private readonly plugin: FantasyGanttPlugin,

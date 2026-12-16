@@ -1,10 +1,10 @@
 import {Platform, setIcon, setTooltip} from 'obsidian'
-import {Css, CustomIcons} from '../const/constants'
+import {Css, CustomIcons} from '../data/constants'
 import {GanttChartModel} from '../data/model/gantt-chart-model'
 import {GanttChartView} from './gantt-chart-view'
 import {ChartContext} from '../model/chart-context'
 import {SettingsContext} from '../model/settings-context'
-import {Destroyable} from '../data/settings-types'
+import {Destroyable} from '../data/types/settings-types'
 import {RedrawOption} from '../model/redraw-options'
 import {ChartDropdownMenu} from './toolbar-view-dropdown'
 

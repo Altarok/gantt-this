@@ -1,5 +1,5 @@
-import {Consts} from '../../const/constants'
-import {GroupOrCalendarDrawerData, GroupOrCalendarSettings} from '../settings-types'
+import {Consts} from '../constants'
+import {GroupOrCalendarDrawerData, GroupOrCalendarSettings} from '../types/settings-types'
 import {SettingsContext} from '../../model/settings-context'
 import {debug} from '../../util/debug'
 

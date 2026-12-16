@@ -1,7 +1,7 @@
-import {CalendarConfig} from '../data/calendar-types'
+import {CalendarConfig} from '../data/types/calendar-types'
 import {parseDaysToPositionalDateString} from './day-to-positional-date-parser'
 import {parseDaysToGregorianDateString, parseDaysToNonGregorianDateString} from './day-to-rulebased-date-parser'
-import {GanttItem, ParsedDate} from "../data/event-types";
+import {GanttItem, ParsedDate} from "../data/types/event-types";
 import {parseRuleBasedDate_v2} from "./day-to-rulebased-date-parser_v2";
 import {parseDaysToPositionalDateString_v2} from "./day-to-positional-date-parser_v2";
 

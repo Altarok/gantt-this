@@ -1,5 +1,5 @@
 import {TFile} from 'obsidian'
-import {GanttItem, NO_GROUP} from '../data/event-types'
+import {GanttItem, NO_GROUP} from '../data/types/event-types'
 import {EventFileReader} from './event-file-reader'
 import {getFilteredFiles} from './file-collector'
 import {ChartContext} from '../model/chart-context'

@@ -1,4 +1,4 @@
-import {GroupOrCalendarSettings} from './settings-types'
+import {GroupOrCalendarSettings} from '../data/types/settings-types'
 
 export function createFallbackGroupConfig(groupName: string): GroupOrCalendarSettings {
   return {

@@ -1,5 +1,5 @@
 import {TFile} from 'obsidian'
-import {Consts} from '../const/constants'
+import {Consts} from '../data/constants'
 import {ChartContext} from '../model/chart-context'
 
 export function getEventFiles(chartCtx: ChartContext): TFile[] {

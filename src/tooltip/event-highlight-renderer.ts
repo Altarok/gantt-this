@@ -1,9 +1,9 @@
 import {ChartContext} from '../model/chart-context'
 import {GanttRenderEngine} from '../render/svg-drawer'
-import {EventId, GanttItem} from '../data/event-types'
+import {EventId, GanttItem} from '../data/types/event-types'
 import {createSvg, SvgDrawerUtil} from '../render/svg-drawer-util'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
-import {Css} from '../const/constants'
+import {Css} from '../data/constants'
 import {ArrowRenderer} from './arrow-renderer'
 
 type HighLightTarget = { item: GanttItem, svg: SVGElement }

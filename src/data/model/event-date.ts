@@ -1,4 +1,4 @@
-import {DatePart, ParsedDate, RepeatRule, TimeOfDay} from '../event-types'
+import {DatePart, ParsedDate, RepeatRule, TimeOfDay} from '../types/event-types'
 
 export class ParsedDateImpl implements ParsedDate {
   repeatRule?: RepeatRule

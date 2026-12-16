@@ -1,4 +1,4 @@
-import {GanttItem} from '../data/event-types'
+import {GanttItem} from '../data/types/event-types'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttChartModel} from '../data/model/gantt-chart-model'
 import {GanttChartView} from '../view/gantt-chart-view'

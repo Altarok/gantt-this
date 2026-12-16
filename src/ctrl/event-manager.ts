@@ -3,7 +3,7 @@ import {ChartContext} from '../model/chart-context'
 import {GanttChartModel} from '../data/model/gantt-chart-model'
 import {debug} from '../util/debug'
 import {resolveEventTarget} from './event-target-resolver'
-import {GanttItem} from '../data/event-types'
+import {GanttItem} from '../data/types/event-types'
 import {StateMachine} from './state-machine'
 
 export type GanttEventManager = {

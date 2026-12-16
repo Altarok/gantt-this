@@ -1,5 +1,5 @@
-import {CalendarConfig} from '../calendar-types'
-import {Fraction, TimeOfDay} from '../event-types'
+import {CalendarConfig} from '../types/calendar-types'
+import {Fraction, TimeOfDay} from '../types/event-types'
 import {TimeOfDayImpl} from '../model/event-time'
 
 export function parseTimeOfDay(rawTimeOfDayInput?: string,

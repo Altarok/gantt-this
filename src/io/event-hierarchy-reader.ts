@@ -1,5 +1,5 @@
 import {App} from 'obsidian'
-import {GanttItem} from '../data/event-types'
+import {GanttItem} from '../data/types/event-types'
 import {FrontmatterReader} from './frontmatter-reader'
 
 /**

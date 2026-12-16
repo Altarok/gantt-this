@@ -1,8 +1,8 @@
 import {Modal} from 'obsidian'
 import FantasyGanttPlugin from '../main'
 import {ChartContext} from '../model/chart-context'
-import {ChartDiagnostics, ErrorEntry, ErrorSeverity} from '../data/error-types'
-import {Css} from '../const/constants'
+import {ChartDiagnostics, ErrorEntry, ErrorSeverity} from '../data/types/error-types'
+import {Css} from '../data/constants'
 
 const cssClasses: Record<ErrorSeverity, string> = {
   info: Css.diagnostics.logInfo,
