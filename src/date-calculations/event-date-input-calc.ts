@@ -150,7 +150,11 @@ function parseDateWithPositionalConfig(date: string, calendarConfig: PositionalC
     displaySegments = segments.slice(start)
   }
 
-  return {days: calendarConfig.offsetToDayZero + totalDays, display: displaySegments.join(delimiter)}
+  return {
+    days: calendarConfig.offsetToDayZero + totalDays,
+    display: displaySegments.join(delimiter),
+    isEstimate: false // static for positional date
+  }
 }
 
 /**
@@ -159,6 +163,9 @@ function parseDateWithPositionalConfig(date: string, calendarConfig: PositionalC
  * @throws GanttError - if date has invalid segment, delimiter, or length
  */
 function parseDateWithRuleBasedConfig(date: string, calendarConfig: RuleBasedCalendarConfig): ParsedDate {
+  const isEstimate = date.startsWith('~')
+  date = date.replace(/^~ ?/, '')
+
   const {delimiter, ruleBasedDetails: details} = calendarConfig
   if (!details) throwGanttError('ruleBasedCalendarMissingDetails', {id: calendarConfig.id}) /* Should not happen, this method handles exactly that */
 
@@ -220,7 +227,11 @@ function parseDateWithRuleBasedConfig(date: string, calendarConfig: RuleBasedCal
     if (day < 1 || day > maxDays) throwGanttError('illegalDay4Year', {date, day, year})
 
     const days = daysFromYears + day + calendarConfig.offsetToDayZero
-    return {days, display: `${year}${delimiter}${day}`}
+    return {
+      days,
+      display: `${year}${delimiter}${day}`,
+      isEstimate
+    }
   }
 
   /* Handle Standard/Intercalary Month Dates */
@@ -250,7 +261,11 @@ function parseDateWithRuleBasedConfig(date: string, calendarConfig: RuleBasedCal
 
   const days = daysFromYears + daysFromCurrentYearMonths + day + calendarConfig.offsetToDayZero
 
-  return {days, display: `${year}${delimiter}${monthNameFinal}${delimiter}${day}`}
+  return {
+    days,
+    display: `${year}${delimiter}${monthNameFinal}${delimiter}${day}`,
+    isEstimate
+  }
 }
 
 function calculateDaysForYears(upToYear: number, details: RuleBasedDetails): number {

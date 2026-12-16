@@ -83,6 +83,14 @@ export class GanttItemImpl implements GanttItem {
     return this.endDate.days
   }
 
+  get isStartDayEstimate(): boolean {
+    return this.startDate.isEstimate
+  }
+
+  get isEndDayEstimate(): boolean {
+    return this.endDate.isEstimate
+  }
+
   get duration(): number {
     return this.isTimeSpan ? (this.endDay - this.startDay) : 0
   }

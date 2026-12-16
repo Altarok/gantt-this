@@ -88,10 +88,10 @@ export class ContextMenuBuilder {
   private addHeaderItem_EventDate(menu: Menu,
                                   ganttEvent: GanttItem,
                                   mouseEvent: MouseEvent) {
-    const {calendarId, startDay} = ganttEvent
+    const {calendarId, startDay, isStartDayEstimate: isEstimate} = ganttEvent
     const calConfig = this.chartContext.calendarCache.get(calendarId)
     if (!calConfig) return
-    const date = createAxisDateDescription(startDay, calConfig, {asInput: true})
+    const date = createAxisDateDescription(startDay, calConfig, {asInput: true, isEstimate})
     if (!date) return
     menu.addItem(item => item.setIcon('calendar').setTitle(date).setDisabled(true))
     if (this.chartContext.isDesktop) menu.addItem(item => item

@@ -378,7 +378,11 @@ export class SettingsContext implements GanttChartSources {
   parseCodeBlockDate(chartCtx: ChartContext, date: string | number, calendarConfig: CalendarConfig, description: string): ParsedDate | undefined {
     try {
       if (typeof date === 'string') return parseEventDate(false, false, date, calendarConfig) ?? undefined
-      if (typeof date === 'number') return {days: date, display: createAxisDateDescription(date, calendarConfig)}
+      if (typeof date === 'number') return {
+        days: date,
+        display: createAxisDateDescription(date, calendarConfig),
+        isEstimate: false
+      }
     } catch (err) {
       if (err instanceof GanttError) {
         err.message = `Invalid ${description}. ${err.message}`

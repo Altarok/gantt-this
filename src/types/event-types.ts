@@ -56,6 +56,7 @@ export type ParsedDate = {
   days: number
   /** Human-readable display of date. May include (short) month names if given. */
   display: string
+  isEstimate: boolean
   repeatRule?: RepeatRule
   timeOfDay?: TimeOfDayParsed
 }
@@ -81,6 +82,10 @@ export type GanttItem = {
   get startDayWithTimeOfDay(): number
   /** Absolute value including time of day. */
   get endDayWithTimeOfDay(): number
+
+  get isStartDayEstimate(): boolean
+  get isEndDayEstimate(): boolean
+
   /** Time of day of event start. */
   get startTimeOfDay(): TimeOfDayParsed | undefined
   /** Time of day of event end. */
