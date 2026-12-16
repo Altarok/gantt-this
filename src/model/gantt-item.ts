@@ -48,7 +48,7 @@ export class GanttItemImpl implements GanttItem {
   }
 
   get filepathWithHeader(): string {
-    return this.link + (this.headerToLinkTo ?? '')
+    return this.headerToLinkTo ? `${this.link}#${this.headerToLinkTo}` : this.link
   }
 
   get startDateDisplay(): string {
