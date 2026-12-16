@@ -1,5 +1,5 @@
-import FantasyGanttPlugin from '../main'
-import {GroupOrCalendarSettings} from '../data/types/settings-types'
+import FantasyGanttPlugin from '../../main'
+import {GroupOrCalendarSettings} from '../../data/types/settings-types'
 import {BaseEntryModificationModal} from './modal-base'
 
 export class RenameEntryModal extends BaseEntryModificationModal {

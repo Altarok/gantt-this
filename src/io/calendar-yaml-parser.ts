@@ -1,6 +1,6 @@
 import {CalendarConfig, PositionalCalendarConfig, RuleBasedCalendarConfig} from '../data/types/calendar-types'
 import {DEFAULT_CAL_DATE_FORMAT, DEFAULT_FALLBACK_CALENDAR} from '../data/default-values'
-import {runOffsetCalculations} from '../date-calculations/calendar-offset-calc'
+import {runOffsetCalculations} from '../calculations/calendar-offset-calc'
 import {throwGanttError} from '../data/model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {Consts} from '../data/constants'

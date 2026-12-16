@@ -1,8 +1,8 @@
-import {ChartContext} from '../model/chart-context'
-import {GanttRenderEngine} from '../render/svg-drawer'
-import {GanttChartView} from '../view/gantt-chart-view'
-import {SettingsContext} from '../model/settings-context'
-import {GanttItem} from '../data/types/event-types'
+import {ChartContext} from '../../model/chart-context'
+import {GanttRenderEngine} from '../../render/svg-drawer'
+import {GanttChartView} from '../../view/gantt-chart-view'
+import {SettingsContext} from '../../model/settings-context'
+import {GanttItem} from '../../data/types/event-types'
 
 export abstract class TooltipRendererHelper {
 

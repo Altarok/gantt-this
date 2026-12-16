@@ -1,4 +1,4 @@
-import {debug} from '../util/debug'
+import {debug} from '../../util/debug'
 
 export function openColorPicker(initialColor: string | undefined,
                                 onChange: (hexColor?: string) => void,

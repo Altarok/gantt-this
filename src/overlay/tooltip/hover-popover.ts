@@ -1,5 +1,5 @@
 import {HoverParent, HoverPopover} from 'obsidian'
-import {GanttItem} from '../data/types/event-types'
+import {GanttItem} from '../../data/types/event-types'
 
 /**
  * AI-assisted hell of a class which aligns itself to be contained on the screen.

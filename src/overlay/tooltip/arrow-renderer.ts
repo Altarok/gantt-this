@@ -1,6 +1,6 @@
-import {GanttChartView} from '../view/gantt-chart-view'
-import {Css} from '../data/constants'
-import {createSvg} from '../render/svg-drawer-util'
+import {GanttChartView} from '../../view/gantt-chart-view'
+import {Css} from '../../data/constants'
+import {createSvg} from '../../render/svg-drawer-util'
 
 const diff = 2
 type Point = { x: number, y: number }

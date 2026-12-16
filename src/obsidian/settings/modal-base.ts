@@ -1,7 +1,7 @@
 import {Modal, Notice, Setting} from 'obsidian'
-import FantasyGanttPlugin from '../main'
-import {GroupOrCalendarSettings} from '../data/types/settings-types'
-import {debug} from '../util/debug'
+import FantasyGanttPlugin from '../../main'
+import {GroupOrCalendarSettings} from '../../data/types/settings-types'
+import {debug} from '../../util/debug'
 
 const ID_REGEX = /^[\w -]+$/
 const DESCRIPTION = `Must be unique. Allowed: letters, numbers, spaces, '-' and '_'.`

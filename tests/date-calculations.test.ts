@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {DateFormatter} from '../src/date-calculations/dates'
+import {DateFormatter} from '../src/calculations/dates'
 import {
   frenchRevolutionConfig,
   gregorianConfig,

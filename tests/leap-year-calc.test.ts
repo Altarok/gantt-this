@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {isCustomLeapYear, isGregorianLeapYear} from '../src/date-calculations/leap-year-calc'
+import {isCustomLeapYear, isGregorianLeapYear} from '../src/calculations/leap-year-calc'
 import {gregorianConfig, mayanConfig, MockCalendarConfig, shireConfig} from './test-configs'
 import {CalendarConfig, RuleBasedCalendarConfig} from '../src/data/types/calendar-types'
 

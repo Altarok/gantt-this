@@ -6,7 +6,7 @@ import {
   mayanConfig,
   shireConfig
 } from './test-configs'
-import {runOffsetCalculations} from '../src/date-calculations/calendar-offset-calc'
+import {runOffsetCalculations} from '../src/calculations/calendar-offset-calc'
 
 describe('Calendar offset calculations are done correctly for', () => {
 

@@ -1,8 +1,8 @@
-import {ChartContext} from '../model/chart-context'
-import {GanttRenderEngine} from '../render/svg-drawer'
-import {createSvg} from '../render/svg-drawer-util'
-import {GanttItem} from '../data/types/event-types'
-import {Css} from '../data/constants'
+import {ChartContext} from '../../model/chart-context'
+import {GanttRenderEngine} from '../../render/svg-drawer'
+import {createSvg} from '../../render/svg-drawer-util'
+import {GanttItem} from '../../data/types/event-types'
+import {Css} from '../../data/constants'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
 
 type VerticalOverlay = {

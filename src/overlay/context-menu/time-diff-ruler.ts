@@ -1,13 +1,13 @@
-import {ChartContext} from '../model/chart-context'
-import {GanttItem} from '../data/types/event-types'
-import {GanttRenderEngine} from '../render/svg-drawer'
-import {GanttChartView} from '../view/gantt-chart-view'
-import {debug} from '../util/debug'
-import {resolveEventTarget} from '../ctrl/event-target-resolver'
-import {DateFormatter} from '../date-calculations/dates'
-import {CalendarConfig} from '../data/types/calendar-types'
-import {formatIntegerWithCommas, shortenLargeNumber} from '../util/mathe'
-import {Point} from '../data/types/render-types'
+import {ChartContext} from '../../model/chart-context'
+import {GanttItem} from '../../data/types/event-types'
+import {GanttRenderEngine} from '../../render/svg-drawer'
+import {GanttChartView} from '../../view/gantt-chart-view'
+import {debug} from '../../util/debug'
+import {resolveEventTarget} from '../../ctrl/event-target-resolver'
+import {DateFormatter} from '../../calculations/dates'
+import {CalendarConfig} from '../../data/types/calendar-types'
+import {formatIntegerWithCommas, shortenLargeNumber} from '../../util/mathe'
+import {Point} from '../../data/types/render-types'
 
 type Pointer = 'start' | 'end' | undefined
 

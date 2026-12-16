@@ -1,5 +1,5 @@
 import {RawChartInput} from '../data/types/settings-types'
-import {splitOnce} from '../data/constants'
+import {splitOnce} from '../util/string-utils'
 
 /**
  * Reads given code block content and returns values in a new copy of the plugin's settings.

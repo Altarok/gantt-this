@@ -1,7 +1,7 @@
 import {ControlKey} from '../data/types/settings-types'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttEventManagerBase} from './event-manager'
-import TooltipManager from '../tooltip/tooltip-manager'
+import TooltipManager from '../overlay/tooltip/tooltip-manager'
 import {ChartContext} from '../model/chart-context'
 import {resolveEventTarget} from './event-target-resolver'
 

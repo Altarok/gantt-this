@@ -97,3 +97,4 @@ export function formatIntegerWithCommas(integerPart: number): string {
 //
 //   return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger
 // }
+

@@ -1,12 +1,12 @@
-import {ChartContext} from '../model/chart-context'
-import {GanttRenderEngine} from '../render/svg-drawer'
-import {GanttItem, RepeatRule, TimeOfDay} from '../data/types/event-types'
-import {Css} from '../data/constants'
+import {ChartContext} from '../../model/chart-context'
+import {GanttRenderEngine} from '../../render/svg-drawer'
+import {GanttItem, RepeatRule, TimeOfDay} from '../../data/types/event-types'
+import {Css} from '../../data/constants'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
-import {CalendarConfig} from '../data/types/calendar-types'
-import {DateFormatter} from '../date-calculations/dates'
-import {formatIntegerWithCommas} from '../util/mathe'
-import {Time} from '../date-calculations/time'
+import {CalendarConfig} from '../../data/types/calendar-types'
+import {DateFormatter} from '../../calculations/dates'
+import {formatIntegerWithCommas} from '../../util/mathe'
+import {Time} from '../../calculations/time'
 
 export class TooltipContentBuilder extends TooltipRendererHelper {
   constructor(chartCtx: ChartContext,

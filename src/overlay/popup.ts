@@ -1,5 +1,5 @@
 import {Notice} from 'obsidian'
-import {debug} from './debug'
+import {debug} from '../util/debug'
 
 /* Milliseconds to show popups */
 const short = 1000
