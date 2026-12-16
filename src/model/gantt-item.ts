@@ -10,6 +10,7 @@ import {
 } from '../types/event-types'
 import {debug} from '../util/debug'
 import {CalendarConfig} from '../types/calendar-types'
+import {DateFormatter} from "../date-calculations/dates";
 
 export class GanttItemImpl implements GanttItem {
   predecessors: EventId[] = []

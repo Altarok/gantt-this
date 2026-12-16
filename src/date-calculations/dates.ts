@@ -19,6 +19,7 @@ export const DateFormatter = {
   /** Contains full names of weekdays. Called when hovering events. */
   forTooltip
 }
+
 export type DateCreationOptions = {
   /**
    * Forces usage of calendar's `input date format` (as opposed to default `output date format`). Default: false
@@ -34,7 +35,7 @@ export type DateCreationOptions = {
   hideWeekdays: boolean
 }
 
-const DefaultOptions: DateCreationOptions = {
+const defaultOptions: DateCreationOptions = {
   asInput: false,
   useFullWeekdayNames: false,
   isEstimate: false,
@@ -44,23 +45,23 @@ const DefaultOptions: DateCreationOptions = {
 }
 
 function forAxis(days: number, calConfig: CalendarConfig, partialOptions: Partial<DateCreationOptions> = {}): string {
-  return formatDate(days, calConfig, {...DefaultOptions, ...partialOptions})
+  return formatDate(days, calConfig, {...defaultOptions, ...partialOptions})
 }
 
 function forContextMenu(ganttEvent: GanttItem, calConfig: CalendarConfig, whichDate: StartOrEnd): string {
-  return formatDate_v2(ganttEvent, calConfig, whichDate, {...DefaultOptions, asInput: true})
+  return formatDate_v2(ganttEvent, calConfig, whichDate, {...defaultOptions, asInput: true})
 }
 
 function forTimeDiff(days: number, calConfig: CalendarConfig): string {
-  return formatDate(days, calConfig, {...DefaultOptions, hideWeekdays: true})
+  return formatDate(days, calConfig, {...defaultOptions, hideWeekdays: true})
 }
 
 function forToday(days: number, calConfig: CalendarConfig): string {
-  return formatDate(days, calConfig, {...DefaultOptions, asInput: true, hideWeekdays: true})
+  return formatDate(days, calConfig, {...defaultOptions, asInput: true, hideWeekdays: true})
 }
 
 function forTooltip(days: number, calConfig: CalendarConfig): string {
-  return formatDate(days, calConfig, {...DefaultOptions, useFullWeekdayNames: true})
+  return formatDate(days, calConfig, {...defaultOptions, useFullWeekdayNames: true})
 }
 
 function formatDate(days: number,
