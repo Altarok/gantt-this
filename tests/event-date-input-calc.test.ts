@@ -6,7 +6,7 @@ import {runOffsetCalculations} from '../src/calculations/calendar-offset-calc'
 import {CalendarConfig} from '../src/data/types/calendar-types'
 import {GanttError} from '../src/data/model/gantt-error'
 import {ErrorDef, knownErrors} from '../src/data/types/error-types'
-import {DateParser} from "../src/data/parser/event-date-parser";
+import {DateParser} from '../src/data/parser/event-date-parser'
 
 function parseDate(input: string, config: CalendarConfig): ParsedDate {
   return DateParser.fromCleanDate(input, config)
@@ -339,14 +339,12 @@ describe('Fail Suite - Edge Cases & Logic Bugs', () => {
     //     type: 'date',
     //     messageTemplate: `Can't parse positional date '{date}', should have {unitLength} units.`
     // },
-    const err: GanttError = getGanttErrorFromId('positionalDateWithInvalidLength')
-
-    err.message = `Can't parse positional date '0.0.0.1', should have 5 units.`
     const parsedDate = parseDate('0.0.0.1', mayanConfig);
     expect(parsedDate.days).toEqual(-1_137_506) // -1_137_507 (offset) + 1
     expect(parsedDate.display).toEqual('0.0.0.0.1')
 
 
+    const err: GanttError = getGanttErrorFromId('positionalDateWithInvalidLength')
     err.message = `Can't parse positional date '0.0.0.0.0.1', should have 5 units.`
     expect(() => parseDate('0.0.0.0.0.1', mayanConfig)).toThrow(err)
   })

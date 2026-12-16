@@ -27,13 +27,13 @@ export function parseTimeOfDay(rawTimeOfDayInput?: string,
 
     if (!timeConfigUnit) throwGanttError('timeOfDayInvalidConfig', {time: rawTimeOfDayInput})
     if (Number.isNaN(timeInputSegment))
-      throwGanttError('timeOfDayInvalidSegment', {time: rawTimeOfDayInput, segment: timeInputSegment})
+      throwGanttError('timeOfDayInvalidSegment', {time: rawTimeOfDayInput, segment: String(timeInputSegments[i])})
 
     const {count} = timeConfigUnit
 
     if (timeInputSegment < 0 || timeInputSegment > count)
       throwGanttError('timeOfDaySegmentOutOfBounds', {time: rawTimeOfDayInput, segment: timeInputSegment})
-    
+
     fractionOf1DayValue = fractionOf1DayValue + currUnitFragment * (timeInputSegment / count)
     currUnitFragment = currUnitFragment / count
     timeOfDayFractions.push({nominator: timeInputSegment, denominator: count})
