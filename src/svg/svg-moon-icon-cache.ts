@@ -1,5 +1,5 @@
 import {generateManualMoonSvg} from './svg-icon-creator'
-import {gcd} from '../util/mathe'
+import {gcd} from '../util/math-util'
 
 /**
  * Caches dynamically generated moon phase icons to avoid redundant DOM allocations.

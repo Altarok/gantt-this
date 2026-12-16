@@ -1,5 +1,5 @@
 import {DateFormatComponent, RuleBasedCalendarConfig, RuleBasedDetails} from '../data/types/calendar-types'
-import {shortenLargeNumber} from '../util/mathe'
+import {shortenLargeNumber} from '../util/math-util'
 import {DateCreationOptions} from './dates'
 import {DatePart, ParsedDate} from '../data/types/event-types'
 

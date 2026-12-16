@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {getDistinctPrimeFactors, getDivisors} from '../src/util/mathe'
+import {getDistinctPrimeFactors, getDivisors} from '../src/util/math-util'
 
 describe('getDistinctPrimeFactors', () => {
 

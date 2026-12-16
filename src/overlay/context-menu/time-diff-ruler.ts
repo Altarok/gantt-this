@@ -6,7 +6,7 @@ import {debug} from '../../util/debug'
 import {resolveEventTarget} from '../../ctrl/event-target-resolver'
 import {DateFormatter} from '../../calculations/dates'
 import {CalendarConfig} from '../../data/types/calendar-types'
-import {formatIntegerWithCommas, shortenLargeNumber} from '../../util/mathe'
+import {formatIntegerWithCommas, shortenLargeNumber} from '../../util/math-util'
 import {Point} from '../../data/types/render-types'
 
 type Pointer = 'start' | 'end' | undefined

@@ -1,7 +1,7 @@
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {CalendarConfig} from '../data/types/calendar-types'
 import {Moon, MoonDrawData, SingleMoonDrawData} from '../data/types/moon-types'
-import {getDivisors} from '../util/mathe'
+import {getDivisors} from '../util/math-util'
 
 /** Minimum distance threshold to render without icon overlap */
 const MIN_ICON_SPACING_PX = 20

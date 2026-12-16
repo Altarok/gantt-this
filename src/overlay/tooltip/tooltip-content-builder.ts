@@ -5,7 +5,7 @@ import {Css} from '../../data/constants'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
 import {CalendarConfig} from '../../data/types/calendar-types'
 import {DateFormatter} from '../../calculations/dates'
-import {formatIntegerWithCommas} from '../../util/mathe'
+import {formatIntegerWithCommas} from '../../util/math-util'
 import {Time} from '../../calculations/time'
 
 export class TooltipContentBuilder extends TooltipRendererHelper {
