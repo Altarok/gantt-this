@@ -1,9 +1,9 @@
 import {GanttItem, RepeatRule, Step} from '../data/event-types'
 import {CalendarConfig} from '../data/calendar-types'
 import {GanttRenderEngine} from '../render/svg-drawer'
-import {createParsedDate} from '../date-calculations/event-date-input-calc'
 import {ChartContext} from '../model/chart-context'
 import {GanttError} from '../data/model/gantt-error'
+import {DateParser} from "../data/input-reader/event-date-parser";
 
 function toStep(input: string | undefined): Step | null {
   if (input === 'days' || input === 'day') return 'day'
@@ -76,7 +76,7 @@ export function createRepeatRule(input: string, calendarConfig: CalendarConfig):
     const endMatch = /until (.+)/.exec(parts[1])
     if (endMatch) {
       const cleanDate = endMatch[1]!.trim()
-      const parsedDate = createParsedDate(cleanDate, calendarConfig)
+      const parsedDate = DateParser.fromCleanDate(cleanDate, calendarConfig)
       if (parsedDate) endDay = parsedDate.days
     }
 
@@ -209,7 +209,7 @@ function duplicateEventWithYearDelta(chartCtx: ChartContext,
     const nextDateStr = nextDateParts.join(calendarConfig.delimiter)
 
     /* Re-evaluate through your parser engine */
-    const nextParsedDate = createParsedDate(nextDateStr, calendarConfig)
+    const nextParsedDate = DateParser.fromCleanDate(nextDateStr, calendarConfig)
     if (!nextParsedDate) break
 
     const nextStartDays = nextParsedDate.days

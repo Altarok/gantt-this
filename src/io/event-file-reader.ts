@@ -7,7 +7,7 @@ import {getCalendarDefinition} from './calendar-file-reader'
 import {GanttError} from '../data/model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {GanttItemImpl} from '../data/model/gantt-item'
-import {parseRawEventFrontmatterDate} from '../data/input-reader/event-date-parser'
+import {DateParser} from '../data/input-reader/event-date-parser'
 import {NO_TIME_OF_DAY} from '../data/model/event-time'
 import {parseTimeOfDay} from '../data/input-reader/event-time-parser'
 
@@ -83,9 +83,9 @@ export class EventFileReader {
     try {
       const dateParseOptions = {checkForRepetition: true, checkForTimeOfDay: true}
 
-      startDate = parseRawEventFrontmatterDate(startDateInput, calendarConfig, dateParseOptions)
+      startDate = DateParser.fromRawFrontmatter(startDateInput, calendarConfig, dateParseOptions)
       if (!startDate) return null
-      if (endDateInput) endDate = parseRawEventFrontmatterDate(endDateInput, calendarConfig, dateParseOptions)
+      if (endDateInput) endDate = DateParser.fromRawFrontmatter(endDateInput, calendarConfig, dateParseOptions)
     } catch (err) {
       if (err instanceof GanttError) this.chartCtx.addErr(err, file)
       return null

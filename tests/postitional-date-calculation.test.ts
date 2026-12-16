@@ -2,8 +2,8 @@ import {describe, expect, it} from 'vitest'
 import {parseDaysToPositionalDateString} from '../src/date-calculations/day-to-positional-date-parser'
 import {PositionalCalendarConfig} from '../src/data/calendar-types'
 import {MockCalendarConfig} from './test-configs'
-import {createParsedDate} from '../src/date-calculations/event-date-input-calc'
 import {DateCreationOptions} from "../src/date-calculations/dates";
+import {DateParser} from "../src/data/input-reader/event-date-parser";
 
 const DefaultOptions: DateCreationOptions = {
   asInput: false, useFullWeekdayNames: false, isEstimate: false,
@@ -14,7 +14,7 @@ function nrToDate(days: number, config: PositionalCalendarConfig) {
   return parseDaysToPositionalDateString(days, config, DefaultOptions)
 }
 
-const dateToNr = createParsedDate
+const dateToNr = DateParser.fromCleanDate
 
 const zotaranZeroBasedConfig: PositionalCalendarConfig = {
   ...MockCalendarConfig, id: 'zotaran', name: 'Zotaran Calendar',

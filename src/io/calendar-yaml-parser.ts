@@ -1,10 +1,10 @@
 import {CalendarConfig, PositionalCalendarConfig, RuleBasedCalendarConfig} from '../data/calendar-types'
 import {DEFAULT_CAL_DATE_FORMAT, DEFAULT_FALLBACK_CALENDAR} from '../const/default-values'
 import {runOffsetCalculations} from '../date-calculations/calendar-offset-calc'
-import {createParsedDate} from '../date-calculations/event-date-input-calc'
 import {throwGanttError} from '../data/model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {Consts} from '../const/constants'
+import {DateParser} from "../data/input-reader/event-date-parser";
 
 
 export function parseAndCleanCalendar(newCalendarConfig: CalendarConfig,
@@ -103,7 +103,7 @@ function addTodayDateAsAbsoluteDay(newCalendarConfig: CalendarConfig) {
   if (today) {
     /* Check user input for correct type! */
     if (typeof today === 'string') {
-      const parsedInput = createParsedDate(String(today), newCalendarConfig)
+      const parsedInput = DateParser.fromCleanDate(String(today), newCalendarConfig)
       newCalendarConfig.today = parsedInput?.days ?? undefined
     } else if (typeof today !== 'number') {
       /* Number would be fine, everything else must be deleted since it would break some code */

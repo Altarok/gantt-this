@@ -10,7 +10,13 @@ import {
 } from './test-configs'
 import {Consts} from '../src/const/constants'
 import {CalendarConfig, RuleBasedCalendarConfig} from '../src/data/calendar-types'
-import {createParsedDate} from "../src/date-calculations/event-date-input-calc";
+import {ParsedDate} from '../src/data/event-types'
+import {DateParser} from '../src/data/input-reader/event-date-parser'
+
+function parseDate(input: string, config: CalendarConfig): ParsedDate {
+  return DateParser.fromCleanDate(input, config)
+}
+
 
 function createAxisDate(days: number,
                         calendarConfig: CalendarConfig,
@@ -49,7 +55,7 @@ describe('Verify test data is configured correctly', () => {
   })
 
   it('test Gregorian offsetToDayZero (manually configured for tests)', () => {
-    const parseToAbsoluteDays = createParsedDate('0000-12-31', gregorianConfig)
+    const parseToAbsoluteDays = parseDate('0000-12-31', gregorianConfig)
     expect(parseToAbsoluteDays.days).toBe(gregorianConfig.offsetToDayZero)
     expect(parseToAbsoluteDays.display).toBe('0-Dec-31')
   })
@@ -69,7 +75,7 @@ describe('Verify test data is configured correctly', () => {
   })
 
   it('test shire offsetToDayZero (manually configured for tests)', () => {
-    const parseToAbsoluteDays = createParsedDate('1-2. Yule-1', shireConfig)
+    const parseToAbsoluteDays = parseDate('1-2. Yule-1', shireConfig)
     expect(parseToAbsoluteDays.days).toBe(shireConfig.offsetToDayZero + 1)
     expect(parseToAbsoluteDays.display).toBe('1-2. Yule-1')
   })
@@ -88,7 +94,7 @@ describe('Verify test data is configured correctly', () => {
   })
 
   it('test Mayan offsetToDayZero (manually configured for tests)', () => {
-    const parseToAbsoluteDays = createParsedDate('0.0.0.0.0', mayanConfig)
+    const parseToAbsoluteDays = parseDate('0.0.0.0.0', mayanConfig)
     expect(parseToAbsoluteDays.days).toBe(mayanConfig.offsetToDayZero)
     expect(parseToAbsoluteDays.display).toBe('0.0.0.0.0')
   })
@@ -107,7 +113,7 @@ describe('Verify test data is configured correctly', () => {
   })
 
   it('test french revolution offsetToDayZero (manually configured for tests)', () => {
-    const frenchDayOne = createParsedDate('1-1-1', frenchRevolutionConfig)
+    const frenchDayOne = parseDate('1-1-1', frenchRevolutionConfig)
     expect(frenchDayOne.days).toBe(frenchRevolutionConfig.offsetToDayZero + 1)
     expect(frenchDayOne.display).toBe('1-Vendémiaire-1')
   })
@@ -238,7 +244,7 @@ describe('Parse days to date format', () => {
   })
 
   it('have reversible in- and output', () => {
-    const expected = createParsedDate('1970-01-01', gregorianConfig)
+    const expected = parseDate('1970-01-01', gregorianConfig)
 
     const s = createAxisDate(expected.days, gregorianConfig)
 

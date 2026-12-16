@@ -6,10 +6,10 @@ import {runOffsetCalculations} from '../src/date-calculations/calendar-offset-ca
 import {CalendarConfig} from '../src/data/calendar-types'
 import {GanttError} from '../src/data/model/gantt-error'
 import {ErrorDef, knownErrors} from '../src/data/error-types'
-import {createParsedDate} from "../src/date-calculations/event-date-input-calc";
+import {DateParser} from "../src/data/input-reader/event-date-parser";
 
 function parseDate(input: string, config: CalendarConfig): ParsedDate {
-  return createParsedDate(input, config)
+  return DateParser.fromCleanDate(input, config)
 }
 
 function getGanttErrorFromId(id: string) {

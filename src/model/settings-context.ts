@@ -11,7 +11,7 @@ import {ChartContext} from './chart-context'
 import {GanttError} from '../data/model/gantt-error'
 import {CalendarConfig} from '../data/calendar-types'
 import {createFallbackGroupConfig} from '../data/types-util'
-import {parseRawEventFrontmatterDate} from '../data/input-reader/event-date-parser'
+import {DateParser} from '../data/input-reader/event-date-parser'
 
 export class SettingsContext implements GanttChartSources {
 
@@ -376,7 +376,7 @@ export class SettingsContext implements GanttChartSources {
 
   parseCodeBlockDate(chartCtx: ChartContext, date: string | number, calendarConfig: CalendarConfig, description: string): Pick<ParsedDate, 'days'> | undefined {
     try {
-      if (typeof date === 'string') return parseRawEventFrontmatterDate(date, calendarConfig)
+      if (typeof date === 'string') return DateParser.fromRawFrontmatter(date, calendarConfig)
       if (typeof date === 'number') return {days: date}
     } catch (err) {
       if (err instanceof GanttError) {
