@@ -78,12 +78,13 @@ export class SettingsContext implements GanttChartSources {
   }
 
   getOrCreateGroupConfig(id: string): GroupOrCalendarSettings {
-    let grpConfig = this.getGroupConfig(id)
-    if (!grpConfig) {
-      grpConfig = createFallbackGroupConfig(id)
-      this.local.grpConfigs[id] = grpConfig
-    }
-    return grpConfig
+    // let grpConfig = this.getGroupConfig(id)
+    // if (!grpConfig) {
+    //   grpConfig = createFallbackGroupConfig(id)
+    //   this.local.grpConfigs[id] = grpConfig
+    // }
+    // return grpConfig
+    return (this.local.grpConfigs[id] ??= createFallbackGroupConfig(id))
   }
 
   getCalendarConfig(id: string): GroupOrCalendarSettings | undefined {

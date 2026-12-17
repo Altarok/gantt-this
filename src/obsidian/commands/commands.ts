@@ -34,19 +34,19 @@ function addCommandEventFrontMatterPropertiesToFile(plugin: FantasyGanttPlugin) 
       } = plugin.settings
 
       await plugin.app.fileManager.processFrontMatter(file, (frontMatter: Record<string, unknown>) => {
-        frontMatter[file_marker] = frontMatter[file_marker] ?? true
-        frontMatter[lower_date] = frontMatter[lower_date] ?? ''
-        frontMatter[upper_date] = frontMatter[upper_date] ?? ''
-        frontMatter[event_name] = frontMatter[event_name] ?? file.basename
-        frontMatter[event_group] = frontMatter[event_group] ?? defaultGroup
-        frontMatter[event_color] = frontMatter[event_color] ?? fallbackColor
-        frontMatter[event_symbol] = frontMatter[event_symbol] ?? 'point|triangle|box|diamond|pentagon|star|hexagon|octagon -or- era|bar for timespans'
-        frontMatter[calendar] = frontMatter[calendar] ?? defaultCalendar
-        frontMatter[icon_name] = frontMatter[icon_name] ?? ''
-        frontMatter[icon_color] = frontMatter[icon_color] ?? fallbackColorForIcons
-        frontMatter[note_header] = frontMatter[note_header] ?? ''
-        frontMatter[predecessors] = frontMatter[predecessors] ?? []
-        frontMatter[successors] = frontMatter[successors] ?? []
+        frontMatter[file_marker] ??= true
+        frontMatter[lower_date] ??= ''
+        frontMatter[upper_date] ??= ''
+        frontMatter[event_name] ??= file.basename
+        frontMatter[event_group] ??= defaultGroup
+        frontMatter[event_color] ??= fallbackColor
+        frontMatter[event_symbol] ??= 'point|triangle|box|diamond|pentagon|star|hexagon|octagon -or- era|bar for timespans'
+        frontMatter[calendar] ??= defaultCalendar
+        frontMatter[icon_name] ??= ''
+        frontMatter[icon_color] ??= fallbackColorForIcons
+        frontMatter[note_header] ??= ''
+        frontMatter[predecessors] ??= []
+        frontMatter[successors] ??= []
       }).then(() => {
         new Notice('Gantt properties added to front-matter.')
       }).catch((err: unknown) => {
