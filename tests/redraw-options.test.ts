@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {RedrawOption} from '../src/model/redraw-options'
+import {RedrawOption} from '../src/context/redraw-options'
 
 function assertProperConfig(ro: RedrawOption,
                             resetCalendarCache: boolean,
@@ -66,6 +66,7 @@ describe('RedrawOption', () => {
       true, false, true)
 
     expect(ro.isManual).toBe(true)
+    expect(ro.toString()).toBe(`RedrawOption: [calcEventAreaWidth, calcEventAreaHeight]`)
   })
 
   it('None should contain no steps and be marked as manual', () => {
@@ -75,6 +76,7 @@ describe('RedrawOption', () => {
       false, false, false)
 
     expect(ro.isManual).toBe(true)
+    expect(ro.toString()).toBe(`RedrawOption: []`)
   })
 
 

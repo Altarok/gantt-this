@@ -1,7 +1,7 @@
 import {FrontMatterCache, TFile} from 'obsidian'
 import {GanttItemDisplayType, isTimespan, isTimestamp, NO_GROUP} from '../data/types/event-types'
-import {BasesContext} from '../model/bases-context'
-import {SettingsContext} from '../model/settings-context'
+import {BasesContext} from '../context/bases-context'
+import {SettingsContext} from '../context/settings-context'
 import {stripOnlyOuterObsidianLinkBrackets} from "../obsidian/obsidian-utils";
 
 export class FrontmatterReader {

@@ -1,8 +1,7 @@
-import {DateFormatComponent, RuleBasedCalendarConfig, RuleBasedDetails} from '../data/types/calendar-types'
-import {isCustomLeapYear, isGregorianLeapYear} from './leap-year-calc'
-import {shortenLargeNumber} from '../util/math-util'
-import {DateCreationOptions} from "../data/parser/date-to-string-parser";
-
+import {DateFormatComponent, RuleBasedCalendarConfig, RuleBasedDetails} from "../types/calendar-types";
+import {DateCreationOptions} from "../types/parameter-option-types";
+import {isCustomLeapYear, isGregorianLeapYear} from "../../calculations/leap-year-calc";
+import {shortenLargeNumber} from "../../util/math-util";
 
 /**
  * Calculates days from 0001-01-01 (Day 1) to Jan 1st of `year`.

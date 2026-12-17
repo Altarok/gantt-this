@@ -1,6 +1,5 @@
-import {ColoredDateData, PositionalCalendarConfig} from '../data/types/calendar-types'
-import {DateCreationOptions} from './date-to-string-patser'
-
+import {ColoredDateData, PositionalCalendarConfig} from "../types/calendar-types";
+import {DateCreationOptions} from "../types/parameter-option-types";
 
 /**
  * Creates a human-readable formatted date string for positional calendar configs.

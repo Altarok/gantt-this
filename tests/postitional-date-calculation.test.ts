@@ -1,9 +1,13 @@
 import {describe, expect, it} from 'vitest'
-import {parseDaysToPositionalDateString} from '../src/calculations/day-to-positional-date-parser'
 import {PositionalCalendarConfig} from '../src/data/types/calendar-types'
-import {MockCalendarConfig} from './test-configs'
-import {DateCreationOptions} from "../src/calculations/date-to-string-patser";
 import {DateParser} from "../src/data/parser/string-to-date-parser";
+import {DateCreationOptions} from "../src/data/types/parameter-option-types";
+import {parseDaysToPositionalDateString} from "../src/data/parser/day-to-positional-date-parser";
+import {TestCalendarConfigs} from "./test-configs"
+
+const zotaranOneBasedConfig = TestCalendarConfigs.zotaranOneBased
+const zotaranZeroBasedConfig = TestCalendarConfigs.zotaranZeroBased
+const zotaranZeroBasedConfigWithoutLeadingZeros = TestCalendarConfigs.zotaranZeroBasedWithoutLeadingZeros
 
 const DefaultOptions: DateCreationOptions = {
   forceInputFormat: false, useFullWeekdayNames: false, isEstimate: false,
@@ -15,57 +19,6 @@ function nrToDate(days: number, config: PositionalCalendarConfig) {
 }
 
 const dateToNr = DateParser.fromCleanDate
-
-const zotaranZeroBasedConfig: PositionalCalendarConfig = {
-  ...MockCalendarConfig, id: 'zotaran', name: 'Zotaran Calendar',
-  sharedOffset: 0,
-  offsetToDayZero: 0,
-  type: 'positional',
-  delimiter: '.',
-  positionalUnits: [
-    {name: 'oniriririr', days: 6561},
-    {name: 'oniririr', days: 729},
-    {name: 'onirir', days: 81},
-    {name: 'onir', days: 9},
-    {name: 'on', days: 1}
-  ]
-}
-
-const zotaranZeroBasedConfigWithoutLeadingZeros: PositionalCalendarConfig = {
-  ...MockCalendarConfig, id: 'zotaran', name: 'Zotaran Calendar',
-  sharedOffset: 0,
-  offsetToDayZero: 0,
-  type: 'positional',
-  delimiter: '.',
-  positionalDetails: {
-    hideLeadingUnits: true
-  },
-  positionalUnits: [
-    {name: 'oniriririr', days: 6561},
-    {name: 'oniririr', days: 729},
-    {name: 'onirir', days: 81},
-    {name: 'onir', days: 9},
-    {name: 'on', days: 1}
-  ]
-}
-
-const zotaranOneBasedConfig: PositionalCalendarConfig = {
-  ...MockCalendarConfig, id: 'zotaran-no-zero', name: 'Zotaran Calendar without zero',
-  sharedOffset: 0,
-  offsetToDayZero: 0,
-  type: 'positional',
-  positionalDetails: {
-    oneBased: true
-  },
-  delimiter: '.',
-  positionalUnits: [
-    {name: 'oniriririr', days: 6561},
-    {name: 'oniririr', days: 729},
-    {name: 'onirir', days: 81},
-    {name: 'onir', days: 9},
-    {name: 'on', days: 1}
-  ]
-}
 
 
 describe('parsing of Positional CalendarConfig with zero-based dates', () => {

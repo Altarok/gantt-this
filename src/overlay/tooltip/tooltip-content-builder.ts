@@ -1,4 +1,4 @@
-import {ChartContext} from '../../model/chart-context'
+import {ChartContext} from '../../context/chart-context'
 import {GanttRenderEngine} from '../../render/svg-drawer'
 import {GanttItem, RepeatRule} from '../../data/types/event-types'
 import {Css} from '../../data/constants'

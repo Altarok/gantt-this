@@ -1,29 +1,14 @@
 import {describe, expect, it} from 'vitest'
 import {isCustomLeapYear, isGregorianLeapYear} from '../src/calculations/leap-year-calc'
-import {gregorianConfig, mayanConfig, MockCalendarConfig, shireConfig} from './test-configs'
-import {CalendarConfig, RuleBasedCalendarConfig} from '../src/data/types/calendar-types'
+import {getModifiableBullshitConfig, TestCalendarConfigs} from './test-configs'
+import {CalendarConfig} from '../src/data/types/calendar-types'
 
-const bullshitCalendarConfig: CalendarConfig = {
-  ...MockCalendarConfig,
-  id: 'id',
-  sharedOffset: 0,
-  offsetToDayZero: 0,
-  type: 'rule-based',
-  delimiter: '',
-  ruleBasedDetails: {
-    daysInStandardYear: 365,
-    noYearZero: false,
-    leapYearRule: {ruleType: 'gregorian'},
-    months: [],
-    /**
-     * Defines the order of elements in the date string.
-     * For '1420-Afterlithe-21', format is ['year', 'month', 'day']
-     * For '195-2026' (Ordinal), format is ['day', 'year']
-     */
-    format: ['year', 'month', 'day'],
-    outputFormat: ['year', 'month', 'day']
-  }
-}
+const gregorianConfig = TestCalendarConfigs.baseGregorian
+const shireConfig = TestCalendarConfigs.shire
+const shireNoYearZeroConfig = TestCalendarConfigs.shireNoYearZero
+const mayanConfig = TestCalendarConfigs.mayan
+const sciFiConfig = TestCalendarConfigs.sciFi
+
 
 describe('Leap year calculations should work for', () => {
 
@@ -69,6 +54,8 @@ describe('Leap year calculations should be skipped for', () => {
   })
 
   it('nonsense data', () => {
+    const bullshitCalendarConfig = getModifiableBullshitConfig()
+
     bullshitCalendarConfig.ruleBasedDetails!.leapYearRule!.ruleType = 'interval'
     expect(isCustomLeapYear(0, bullshitCalendarConfig)).toBe(false)
 
@@ -88,17 +75,6 @@ describe('Leap year calculations should be skipped for', () => {
  * The distance between Year -1 and Year 1 is 1 year, not 2.
  */
 describe('noYearZero with interval rules', () => {
-
-  const shireNoYearZeroConfig: RuleBasedCalendarConfig = {
-    ...MockCalendarConfig,
-    ...shireConfig,
-    type: 'rule-based',
-    ruleBasedDetails: {
-      ...shireConfig.ruleBasedDetails,
-      noYearZero: true,
-      leapYearRule: {ruleType: 'interval', intervalYears: 4}
-    }
-  }
 
   it('maintains a 4-year leap interval across the zero boundary', () => {
     // Basic positive checks
@@ -127,23 +103,6 @@ describe('noYearZero with interval rules', () => {
  * If noYearZero: true: Year -1 comes immediately before Year 1. Year -1 -> 2023 (Normal). Year -4 -> 2020 (Leap Year).
  */
 describe('Sci-Fi Gregorian workaround with negative years', () => {
-
-  const sciFiConfig: RuleBasedCalendarConfig = {
-    ...MockCalendarConfig,
-    id: 'sci-fi',
-    type: 'rule-based',
-    delimiter: '-',
-    offsetToDayZero: 0,
-    sharedOffset: {year: 2024, month: 1, day: 1}, // Year 1 = 2024 (Leap Year)
-    ruleBasedDetails: {
-      daysInStandardYear: 365,
-      noYearZero: true,
-      leapYearRule: {ruleType: 'gregorian'},
-      months: [],
-      format: ['year', 'month', 'day'],
-      outputFormat: ['year', 'month', 'day']
-    }
-  }
 
   it('correctly maps negative custom years to Gregorian target years', () => {
     // Year 1 maps to 2024 -> LEAP

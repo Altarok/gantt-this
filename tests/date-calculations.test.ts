@@ -1,21 +1,18 @@
 import {describe, expect, it} from 'vitest'
-import {DateFormatter} from '../src/calculations/date-to-string-patser'
-import {
-  frenchRevolutionConfig,
-  gregorianConfig,
-  gregorianConfigWithoutYearZero,
-  gregorianWithoutMonthsConfig,
-  mayanConfig,
-  shireConfig
-} from './test-configs'
+import {TestCalendarConfigs} from './test-configs'
 import {Consts} from '../src/data/constants'
 import {CalendarConfig, RuleBasedCalendarConfig} from '../src/data/types/calendar-types'
-import {ParsedDate} from '../src/data/types/event-types'
 import {DateParser} from '../src/data/parser/string-to-date-parser'
+import {DateFormatter} from '../src/data/parser/date-to-string-parser'
 
-function parseDate(input: string, config: CalendarConfig): ParsedDate {
-  return DateParser.fromCleanDate(input, config)
-}
+const parseDate = DateParser.fromCleanDate
+
+const gregorianWithoutMonthsConfig = TestCalendarConfigs.gregorianWithoutMonths
+const gregorianConfig = TestCalendarConfigs.baseGregorian
+const gregorianConfigWithoutYearZero = TestCalendarConfigs.gregorianNaturalWithoutYearZero
+const shireConfig = TestCalendarConfigs.shire
+const mayanConfig = TestCalendarConfigs.mayan
+const frenchRevolutionConfig = TestCalendarConfigs.frenchRevolution
 
 function createAxisDate(days: number,
                         calendarConfig: CalendarConfig,
@@ -178,7 +175,7 @@ describe('Creation of axis date description works for', () => {
     expect(french(61)).toBe('0001-Frimaire-01')
     expect(french(365)).toBe('0001-leap_days-05')
     expect(french(366)).toBe('0001-leap_days-06') // 1792 is leap
-    // 2-5 years
+    /* 2-5 years */
     expect(french(365 * 2)).toBe('0002-leap_days-04')
     expect(french(365 * 3)).toBe('0003-leap_days-04')
     expect(french(365 * 4)).toBe('0004-leap_days-04')
@@ -217,17 +214,17 @@ describe('Parse days to date format', () => {
   })
 
   it('Gregorian without months', () => {
-    expect(createAxisDate(1, gregorianWithoutMonthsConfig)).toBe('0001.01')
-    expect(createAxisDate(2, gregorianWithoutMonthsConfig)).toBe('0001.02')
-    expect(createAxisDate(3, gregorianWithoutMonthsConfig)).toBe('0001.03')
+    expect(createAxisDate(1, gregorianWithoutMonthsConfig)).toBe('0001-01')
+    expect(createAxisDate(2, gregorianWithoutMonthsConfig)).toBe('0001-02')
+    expect(createAxisDate(3, gregorianWithoutMonthsConfig)).toBe('0001-03')
 
-    expect(createAxisDate(1 + 2 * 365, gregorianWithoutMonthsConfig)).toBe('0003.01')
-    expect(createAxisDate(2 + 2 * 365, gregorianWithoutMonthsConfig)).toBe('0003.02')
-    expect(createAxisDate(3 + 2 * 365, gregorianWithoutMonthsConfig)).toBe('0003.03')
+    expect(createAxisDate(1 + 2 * 365, gregorianWithoutMonthsConfig)).toBe('0003-01')
+    expect(createAxisDate(2 + 2 * 365, gregorianWithoutMonthsConfig)).toBe('0003-02')
+    expect(createAxisDate(3 + 2 * 365, gregorianWithoutMonthsConfig)).toBe('0003-03')
 
     /* add 400 years + 97 leap days */
-    expect(createAxisDate(1 + 400 * 365 + 97, gregorianWithoutMonthsConfig)).toBe('0401.01')
-    expect(createAxisDate(1 + 400 * 365 + 97 + 222, gregorianWithoutMonthsConfig)).toBe('0401.223')
+    expect(createAxisDate(1 + 400 * 365 + 97, gregorianWithoutMonthsConfig)).toBe('0401-01')
+    expect(createAxisDate(1 + 400 * 365 + 97 + 222, gregorianWithoutMonthsConfig)).toBe('0401-223')
 
   })
 

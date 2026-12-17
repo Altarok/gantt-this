@@ -15,16 +15,16 @@ import {calculateMoonPositions} from '../calculations/moon-placing-calc'
 import {expandRecurringEvents} from '../util/recurring-events'
 import {GanttChartModel} from '../data/model/gantt-chart-model'
 import {GanttChartView} from '../view/gantt-chart-view'
-import {ChartContext} from '../model/chart-context'
+import {ChartContext} from '../context/chart-context'
 import {SvgDrawerUtil} from './svg-drawer-util'
-import {RedrawOption} from '../model/redraw-options'
+import {RedrawOption} from '../context/redraw-options'
 import {debug} from '../util/debug'
 import {MoonDrawData} from '../data/types/moon-types'
 import {getCalendarColors} from '../util/calendar-utils'
-import {parseDaysToPositionalDateStringWithColor} from '../calculations/day-to-positional-date-parser'
 import {LaneAssigner} from './vertical-lane-assigner'
 import {StateMachine} from '../ctrl/state-machine'
 import {DateFormatter} from "../data/parser/date-to-string-parser";
+import {parseDaysToPositionalDateStringWithColor} from "../data/parser/day-to-positional-date-parser";
 
 export class GanttRenderEngine {
   readonly svgDrawerUtil: SvgDrawerUtil

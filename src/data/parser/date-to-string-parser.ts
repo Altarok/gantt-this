@@ -1,15 +1,11 @@
 import {GanttItem, ParsedDate} from "../types/event-types";
 import {StartOrEnd} from "../types/types";
 import {CalendarConfig} from "../types/calendar-types";
-import {parseRuleBasedDate_v2} from "../../calculations/day-to-rulebased-date-parser_v2";
-import {parseDaysToPositionalDateString_v2} from "../../calculations/day-to-positional-date-parser_v2";
-import {
-  parseDaysToGregorianDateString,
-  parseDaysToNonGregorianDateString
-} from "../../calculations/day-to-rulebased-date-parser";
-import {parseDaysToPositionalDateString} from "../../calculations/day-to-positional-date-parser";
 import {DateCreationOptions} from "../types/parameter-option-types"
-
+import {parseRuleBasedDate_v2} from "./day-to-rulebased-date-parser_v2";
+import {parseDaysToPositionalDateString_v2} from "./day-to-positional-date-parser_v2";
+import {parseDaysToPositionalDateString} from "./day-to-positional-date-parser";
+import {parseDaysToGregorianDateString, parseDaysToNonGregorianDateString} from "./day-to-rulebased-date-parser";
 
 const defaultOptions: DateCreationOptions = {
   forceInputFormat: false, useFullWeekdayNames: false, isEstimate: false,

@@ -103,9 +103,15 @@ type PositionalUnit = {
   color?: string
 }
 export type PositionalDetails = {
-  oneBased?: boolean /* as opposed to zero-based */
-  hideLeadingUnits?: boolean /* 0.0.3.4.0 -> 3.4.0 */
-  colorAxisDates?: boolean
+  oneBased: boolean /* as opposed to zero-based */
+  hideLeadingUnits: boolean /* 0.0.3.4.0 -> 3.4.0 */
+  colorAxisDates: boolean
+}
+
+/* e.g. Gregorian */
+export type RuleBasedCalendarConfig = BaseCalendarConfig & {
+  type: 'rule-based',
+  ruleBasedDetails: RuleBasedDetails
 }
 
 /* e.g. Mayan, Zotaran */
@@ -115,10 +121,5 @@ export type PositionalCalendarConfig = BaseCalendarConfig & {
   positionalDetails?: PositionalDetails
 }
 
-/* e.g. Gregorian */
-export type RuleBasedCalendarConfig = BaseCalendarConfig & {
-  type: 'rule-based',
-  ruleBasedDetails: RuleBasedDetails
-}
 
 export type CalendarConfig = PositionalCalendarConfig | RuleBasedCalendarConfig

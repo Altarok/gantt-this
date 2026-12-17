@@ -1,5 +1,5 @@
 import {GanttRenderEngine} from '../render/svg-drawer'
-import {ChartContext} from '../model/chart-context'
+import {ChartContext} from '../context/chart-context'
 import {GanttChartModel} from '../data/model/gantt-chart-model'
 import {debug} from '../util/debug'
 import {resolveEventTarget} from './event-target-resolver'

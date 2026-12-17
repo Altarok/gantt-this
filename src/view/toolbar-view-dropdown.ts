@@ -1,5 +1,5 @@
 import {Menu} from 'obsidian'
-import {RedrawOption} from '../model/redraw-options'
+import {RedrawOption} from '../context/redraw-options'
 import {debug} from '../util/debug'
 
 export class ChartDropdownMenu extends Menu {

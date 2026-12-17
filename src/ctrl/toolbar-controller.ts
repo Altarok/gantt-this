@@ -3,8 +3,8 @@ import {ToolbarView} from '../view/toolbar-view'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {ChartDiagnosticsModal} from '../overlay/chart-diagnostics-modal'
 import FantasyGanttPlugin from '../main'
-import {ChartContext} from '../model/chart-context'
-import {RedrawOption} from '../model/redraw-options'
+import {ChartContext} from '../context/chart-context'
+import {RedrawOption} from '../context/redraw-options'
 
 const panRight = Platform.isMobile ? 0.4 : 0.25
 const panLeft = -1 * panRight

@@ -3,7 +3,7 @@ import {CalendarConfig} from '../data/types/calendar-types'
 import {GregorianCalendar} from '../data/fallback-calendar'
 import {getCalendarFiles} from './io-util'
 import {GanttError, throwGanttError} from '../data/model/gantt-error'
-import {ChartContext} from '../model/chart-context'
+import {ChartContext} from '../context/chart-context'
 import {parseAndCleanCalendar} from './calendar-yaml-parser'
 import {debug} from '../util/debug'
 import {DEFAULT_FALLBACK_CALENDAR} from "../data/consts/default-plugin-settings";

@@ -2,8 +2,8 @@ import {TFile} from 'obsidian'
 import {GanttItem, NO_GROUP} from '../data/types/event-types'
 import {EventFileReader} from './event-file-reader'
 import {getFilteredFiles} from './file-collector'
-import {ChartContext} from '../model/chart-context'
-import {GroupedQueryResults} from '../model/bases-context'
+import {ChartContext} from '../context/chart-context'
+import {GroupedQueryResults} from '../context/bases-context'
 import {debug} from '../util/debug'
 
 export class ChartDataLoader {

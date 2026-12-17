@@ -3,84 +3,105 @@ import {GregorianCalendar} from '../src/data/fallback-calendar'
 
 const formatYMD: DateFormatComponent[] = ['year', 'month', 'day']
 
-export const MockCalendarConfig = {
-  link: '' // falsy mock file path
-}
-
-export const MockRuleBasedCalendarConfig: RuleBasedCalendarConfig = {
-  ...MockCalendarConfig,
-  id: 'id',
-  name: 'name',
-  type: 'rule-based',
+/** BaseCalendarConfig mock. */
+const baseMock = {
+  id: 'mock-id',
+  name: 'mock-name',
+  displayName: 'mock-display-name',
   sharedOffset: 0,
   offsetToDayZero: 0,
-  delimiter: '.',
-  ruleBasedDetails: {
-    daysInStandardYear: 365,
-    months: [{shortname: 'Jan', name: 'January', days: 31}],
-    format: ['year'],
-    outputFormat: ['year']
-  }
-}
-
-export const gregorianConfig: RuleBasedCalendarConfig = {
-  ...GregorianCalendar, /* Productive fallback calendar */
-  bcSuffix: undefined,
-  adSuffix: undefined
-}
-
-export const gregorianConfigWithoutYearZero: RuleBasedCalendarConfig = {
-  ...MockCalendarConfig,
-  id: 'gregorian-natural',
-  name: 'Gregorian Calendar',
-  displayName: 'Gregorian',
-  sharedOffset: 0,
-  offsetToDayZero: 0,
-  type: 'rule-based',
+  today: 0,
   delimiter: '-',
-  ruleBasedDetails: {
-    noYearZero: true, // magic here
-    daysInStandardYear: 365,
-    leapYearRule: {ruleType: 'gregorian', applyToMonthIndex: 1},
-    format: formatYMD,
-    outputFormat: formatYMD,
-    months: gregorianConfig.ruleBasedDetails.months
-  },
-  moons: [{offset: 18.2, cycle: 29.53059, color: "orange"}]
+  link: ''
 }
 
-export const gregorianWithoutMonthsConfig: RuleBasedCalendarConfig = {
-  ...MockCalendarConfig,
-  id: 'gregorian-no-months',
-  name: 'Gregorian Calendar without months',
-  sharedOffset: 0,
-  offsetToDayZero: 0,
+const baseRuleBasedCalendarMock: RuleBasedCalendarConfig = {
+  ...baseMock,
   type: 'rule-based',
-  delimiter: '.',
   ruleBasedDetails: {
-    daysInStandardYear: 365,
-    leapYearRule: {ruleType: 'gregorian'},
-    format: ['year', 'day'],
-    outputFormat: ['year', 'day'],
-    months: []
+    daysInStandardYear: 100,
+    noYearZero: false,
+    leapYearRule: undefined,
+    months: [],
+    format: formatYMD,
+    outputFormat: formatYMD
+  },
+}
+
+const basePositionalCalendarMock: PositionalCalendarConfig = {
+  ...baseMock,
+  type: 'positional',
+  delimiter: '.',
+  positionalUnits: [],
+  positionalDetails: {
+    oneBased: false,
+    hideLeadingUnits: false,
+    colorAxisDates: false
   }
 }
 
-export const shireConfig: RuleBasedCalendarConfig = {
-  ...MockCalendarConfig,
-  id: 'shire',
-  name: 'Shire Reckoning',
+const gregorianWithoutMonths: RuleBasedCalendarConfig = {
+  ...baseRuleBasedCalendarMock,
+  ruleBasedDetails: {
+    ...GregorianCalendar.ruleBasedDetails,
+    months: [],
+    format: ['year', 'day'],
+    outputFormat: ['year', 'day']
+  }
+}
+
+/**
+ * Gregorian with months
+ */
+const baseGregorian: RuleBasedCalendarConfig = {
+  ...baseRuleBasedCalendarMock,
+  ruleBasedDetails: GregorianCalendar.ruleBasedDetails
+}
+
+const gregorianNaturalWithoutYearZero: RuleBasedCalendarConfig = {
+  ...baseGregorian,
+  ruleBasedDetails: {
+    ...baseGregorian.ruleBasedDetails,
+    noYearZero: true
+  }
+}
+
+/**
+ * Add default time-of-day to gregorian base calendar.
+ * Format: `HH:mm:ss`
+ */
+const gregorianWithTimeOfDay: RuleBasedCalendarConfig = {
+  ...baseGregorian,
+  timeOfDay: [
+    {unit: 'hour', count: 24, names: []},
+    {unit: 'minute', count: 60, names: []},
+    {unit: 'second', count: 60, names: []}
+  ]
+}
+
+/**
+ * Add custom time-of-day to gregorian base calendar.
+ * Format: `HH:mm:ss`
+ */
+const gregorianWithCustomTimeOfDay: RuleBasedCalendarConfig = {
+  ...baseGregorian,
+  timeOfDay: [
+    {unit: 'bell', count: 10, names: []},
+    {unit: 'chime', count: 20, names: []}
+  ]
+}
+
+/**
+ * Tolkien's Hobbit calendar
+ */
+const shire: RuleBasedCalendarConfig = {
+  ...baseRuleBasedCalendarMock,
   sharedOffset: {year: 0, month: 12, day: 23},
   offsetToDayZero: -8,
-  type: 'rule-based',
-  delimiter: '-',
   ruleBasedDetails: {
     daysInStandardYear: 365,
     leapYearRule: {
-      ruleType: 'interval',
-      intervalYears: 4,
-      extraDays: 1,
-      applyToMonthIndex: 8
+      ruleType: 'interval', intervalYears: 4, extraDays: 1, applyToMonthIndex: 8
     },
     format: formatYMD,
     outputFormat: formatYMD,
@@ -105,14 +126,19 @@ export const shireConfig: RuleBasedCalendarConfig = {
   }
 }
 
-export const mayanConfig: PositionalCalendarConfig = {
-  ...MockCalendarConfig,
-  id: 'mayan',
-  name: 'Mayan Long Count',
+/**
+ * Tolkien's Hobbit calendar, without year zero
+ */
+const shireNoYearZero: RuleBasedCalendarConfig = {
+  ...shire, ruleBasedDetails: {
+    ...shire.ruleBasedDetails, noYearZero: true,
+  }
+}
+
+const mayan: PositionalCalendarConfig = {
+  ...basePositionalCalendarMock,
   sharedOffset: {year: -3114, month: 8, day: 11},
   offsetToDayZero: -1_137_507,
-  type: 'positional',
-  delimiter: '.',
   positionalUnits: [
     {name: 'baktun', days: 144000},
     {name: 'katun', days: 7200},
@@ -122,14 +148,10 @@ export const mayanConfig: PositionalCalendarConfig = {
   ]
 }
 
-export const frenchRevolutionConfig: RuleBasedCalendarConfig = {
-  ...MockCalendarConfig,
-  id: 'french-revolution',
-  name: 'French Revolution',
+const frenchRevolution: RuleBasedCalendarConfig = {
+  ...baseRuleBasedCalendarMock,
   sharedOffset: {year: 1792, month: 9, day: 22},
   offsetToDayZero: 654415,
-  type: 'rule-based',
-  delimiter: '-',
   ruleBasedDetails: {
     daysInStandardYear: 365,
     leapYearRule: {ruleType: 'gregorian', applyToMonthIndex: 12},
@@ -150,5 +172,127 @@ export const frenchRevolutionConfig: RuleBasedCalendarConfig = {
       {name: 'Fructidor', days: 30},
       {name: 'leap_days', days: 5, isIntercalary: true}
     ]
+  }
+}
+
+/**
+ * Zotaran: Basic positional calendar, created by @Rhosus.
+ */
+const zotaranZeroBased: PositionalCalendarConfig = {
+  ...basePositionalCalendarMock,
+  positionalUnits: [
+    {name: 'oniriririr', days: 6561},
+    {name: 'oniririr', days: 729},
+    {name: 'onirir', days: 81},
+    {name: 'onir', days: 9},
+    {name: 'on', days: 1}
+  ]
+}
+
+const zotaranZeroBasedWithoutLeadingZeros: PositionalCalendarConfig = {
+  ...zotaranZeroBased, positionalDetails: {...zotaranZeroBased.positionalDetails!, hideLeadingUnits: true}
+}
+
+const zotaranOneBased: PositionalCalendarConfig = {
+  ...zotaranZeroBased, positionalDetails: {...zotaranZeroBased.positionalDetails!, oneBased: true}
+}
+
+const sciFi: RuleBasedCalendarConfig = {
+  ...baseRuleBasedCalendarMock,
+  sharedOffset: {year: 2024, month: 1, day: 1}, // Year 1 = 2024 (Leap Year)
+  ruleBasedDetails: {
+    daysInStandardYear: 365,
+    noYearZero: true,
+    leapYearRule: {ruleType: 'gregorian'},
+    months: [],
+    format: formatYMD,
+    outputFormat: formatYMD
+  }
+}
+
+/**
+ * Multiple moon calculation calendar configurations.
+ */
+const moonCalculationTestConfigs = {
+  withoutMoons: baseGregorian,
+  withInvalidCycle: {...baseGregorian, moons: [{cycle: NaN, offset: 0}]},
+  withInvalidOffset: {...baseGregorian, moons: [{cycle: 10, offset: NaN}]},
+  withSmallCycle_10: {...baseGregorian, moons: [{cycle: 10, offset: 0, color: '#ff0000'}]},
+  withMediumCycle_20: {...baseGregorian, moons: [{cycle: 20, offset: 0, color: '#ff0000'}]}
+}
+
+
+export const TestCalendarConfigs = {
+  /** Base rule-based  CalendarConfig mock */
+  baseRuleBasedCalendarMock, // no months in this one
+  /** Base positional CalendarConfig mock */
+  basePositionalCalendarMock,
+
+  /** Gregorian calendars. */
+  gregorianWithoutMonths, // edge case
+  baseGregorian, // adds months
+  gregorianWithTimeOfDay, // adds time-of-day
+  gregorianWithCustomTimeOfDay, // adds custom time-of-day
+  gregorianNaturalWithoutYearZero, // natural time-measuring without year zero
+
+  sciFi,
+
+  shire,
+  shireNoYearZero,
+
+  frenchRevolution,
+
+  mayan,
+
+  /** Zotaran: Basic positional calendar, created by @Rhosus. */
+  zotaranZeroBased,
+  /** Zotaran: 1-based. */
+  zotaranOneBased,
+  /** Zotaran: hides leading zeros */
+  zotaranZeroBasedWithoutLeadingZeros,
+
+  /** Record containing multiple moon calculation calendar configurations. */
+  moonCalculationTestConfigs
+}
+
+export function getModifiableBullshitConfig(): RuleBasedCalendarConfig {
+  return {
+    ...baseRuleBasedCalendarMock,
+    delimiter: '',
+    ruleBasedDetails: {
+      daysInStandardYear: 365,
+      noYearZero: false,
+      leapYearRule: {ruleType: 'gregorian'},
+      months: [],
+      format: formatYMD,
+      outputFormat: formatYMD
+    }
+  }
+}
+
+export function createPositionalConfig(overrides: Partial<PositionalCalendarConfig> = {}): PositionalCalendarConfig {
+  return {
+    ...basePositionalCalendarMock,
+    offsetToDayZero: 100,
+    today: 150,
+    positionalUnits: [
+      {name: 'cycle', days: 100, color: '#111111'},
+      {name: 'ring', days: 10, color: '#222222'},
+      {name: 'tick', days: 1, color: '#333333'}
+    ],
+    timeOfDay: [
+      {unit: 'hour', count: 24, names: []},
+      {unit: 'minute', count: 60, names: []},
+      {unit: 'second', count: 60, names: []}
+    ],
+    ...overrides
+  }
+}
+
+export function createGregorianRuleConfig(overrides: Partial<RuleBasedCalendarConfig> = {}): RuleBasedCalendarConfig {
+  return {
+    ...baseRuleBasedCalendarMock,
+    ...GregorianCalendar,
+    ...overrides
   }
 }

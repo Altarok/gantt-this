@@ -1,4 +1,4 @@
-import {SettingsContext} from '../model/settings-context'
+import {SettingsContext} from '../context/settings-context'
 import {GroupOrCalendarSettings} from '../data/types/settings-types'
 import {CalendarColor, CalendarColors, CalendarConfig} from '../data/types/calendar-types'
 

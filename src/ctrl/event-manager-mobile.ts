@@ -1,6 +1,6 @@
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttEventManagerBase} from './event-manager'
-import {ChartContext} from '../model/chart-context'
+import {ChartContext} from '../context/chart-context'
 
 export class GanttMobileEventManager extends GanttEventManagerBase {
 

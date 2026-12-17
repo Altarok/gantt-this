@@ -1,81 +1,14 @@
 import {describe, expect, it} from 'vitest'
-import {DateParseOptions, DateParser} from '../../../src/data/parser/string-to-date-parser'
-import {CalendarConfig, PositionalCalendarConfig, RuleBasedCalendarConfig} from '../../../src/data/types/calendar-types'
-import {ErrorDef, ErrorId, knownErrors} from '../../../src/data/types/error-types'
-import {GanttError} from '../../../src/data/model/gantt-error'
-import {ParsedDateImpl} from '../../../src/data/model/event-date'
-import {ParsedDate} from '../../../src/data/types/event-types'
+import {DateParser} from '../src/data/parser/string-to-date-parser'
+import {CalendarConfig} from '../src/data/types/calendar-types'
+import {ParsedDateImpl} from '../src/data/model/event-date'
+import {createGanttError} from "./test-utils";
+import {createGregorianRuleConfig, createPositionalConfig, TestCalendarConfigs} from "./test-configs"
 
-function createGanttError(id: ErrorId, message: string): GanttError {
-  const errDef: ErrorDef = knownErrors[id]
-  return new GanttError(id, errDef.level, message, errDef.type)
-}
 
-export function fromRawFrontmatter(rawFrontmatterDate: string,
-                                   config: CalendarConfig | undefined,
-                                   partialOptions: Partial<DateParseOptions> = {}): ParsedDate {
-  return DateParser.fromRawFrontmatter(rawFrontmatterDate, config, partialOptions)
-}
+const fromRawFrontmatter = DateParser.fromRawFrontmatter
 
-const createPositionalConfig = (
-  overrides: Partial<PositionalCalendarConfig> = {}
-): PositionalCalendarConfig =>
-  ({
-    id: 'pos-cal',
-    name: 'Positional',
-    type: 'positional',
-    delimiter: '.',
-    offsetToDayZero: 100,
-    positionalUnits: [
-      {name: 'cycle', days: 100, color: '#111111'},
-      {name: 'ring', days: 10, color: '#222222'},
-      {name: 'tick', days: 1, color: '#333333'}
-    ],
-    positionalDetails: {
-      oneBased: false,
-      hideLeadingUnits: false
-    },
-    timeOfDay: [
-      {unit: 'hours', count: 24},
-      {unit: 'minutes', count: 60},
-      {unit: 'seconds', count: 60}
-    ],
-    today: 150,
-    ...overrides
-  }) as unknown as PositionalCalendarConfig
-
-const createGregorianRuleConfig = (
-  overrides: Partial<RuleBasedCalendarConfig> = {}
-): RuleBasedCalendarConfig =>
-  ({
-    id: 'greg-cal',
-    name: 'Gregorian',
-    type: 'rule-based',
-    delimiter: '-',
-    offsetToDayZero: 0,
-    ruleBasedDetails: {
-      format: ['year', 'month', 'day'],
-      outputFormat: ['year', 'month', 'day'],
-      daysInStandardYear: 365,
-      noYearZero: true,
-      leapYearRule: {
-        ruleType: 'gregorian'
-      },
-      months: [
-        {name: 'January', shortname: 'Jan', days: 31},
-        {name: 'February', shortname: 'Feb', days: 28},
-        {name: 'March', shortname: 'Mar', days: 31},
-        {name: 'April', shortname: 'Apr', days: 30}
-      ]
-    },
-    timeOfDay: [
-      {unit: 'hours', count: 24},
-      {unit: 'minutes', count: 60},
-      {unit: 'seconds', count: 60}
-    ],
-    today: 10,
-    ...overrides
-  }) as unknown as RuleBasedCalendarConfig
+const gregorianConfigWithoutYearZero = TestCalendarConfigs.gregorianNaturalWithoutYearZero
 
 describe('DateParser / fromRawFrontmatter', () => {
   // beforeEach(() => {
@@ -85,7 +18,7 @@ describe('DateParser / fromRawFrontmatter', () => {
 
   describe('DateParser export surface', () => {
     it('exposes fromRawFrontmatter and fromCleanDate', () => {
-      expect(DateParser.fromRawFrontmatter).toBe(fromRawFrontmatter)
+      expect(typeof DateParser.fromRawFrontmatter).toBe('function')
       expect(typeof DateParser.fromCleanDate).toBe('function')
     })
   })
@@ -125,7 +58,7 @@ describe('DateParser / fromRawFrontmatter', () => {
       const parsed = fromRawFrontmatter('1.2.3 18:00', config, {
         checkForTimeOfDay: true
       })
-      expect(parsed.timeOfDay).toMatchObject({input: '18:00', value: 0.75})
+      expect(parsed.timeOfDay).toMatchObject({rawInput: '18:00', fractionOfDay: 0.75})
     })
 
     it('resolves TODAY and TODAY +/- N offsets and clears isEstimate', () => {
@@ -164,7 +97,7 @@ describe('DateParser / fromRawFrontmatter', () => {
     it('parses one-based positional dates by subtracting 1 from non-final units for day math', () => {
       const config = createPositionalConfig({
         offsetToDayZero: 0,
-        positionalDetails: {oneBased: true, hideLeadingUnits: false}
+        positionalDetails: {oneBased: true, hideLeadingUnits: false, colorAxisDates: false}
       })
       // cycle 2 -> (2 - 1) * 100 = 100; ring 3 -> (3 - 1) * 10 = 20; tick 4 -> 4; total = 124
       const result = fromRawFrontmatter('2.3.4', config)
@@ -200,7 +133,7 @@ describe('DateParser / fromRawFrontmatter', () => {
     it('pads trailing dot dates with empty values and final 1', () => {
       const config = createPositionalConfig({
         offsetToDayZero: 0,
-        positionalDetails: {oneBased: false, hideLeadingUnits: false}
+        positionalDetails: {oneBased: false, hideLeadingUnits: false, colorAxisDates: false}
       })
       const result = fromRawFrontmatter('2.', config)
 
@@ -215,7 +148,7 @@ describe('DateParser / fromRawFrontmatter', () => {
     it('hides leading empty units when hideLeadingUnits is enabled', () => {
       const config = createPositionalConfig({
         offsetToDayZero: 0,
-        positionalDetails: {oneBased: false, hideLeadingUnits: true}
+        positionalDetails: {oneBased: false, hideLeadingUnits: true, colorAxisDates: false}
       })
       const result = fromRawFrontmatter('0.0.5', config)
 
@@ -267,10 +200,7 @@ describe('DateParser / fromRawFrontmatter', () => {
   describe('error handling', () => {
     it('throws unparseableDate when raw date is empty', () => {
       const config = createPositionalConfig()
-      const expected = createGanttError(
-        'unparseableDate',
-        `Can't parse date: ''`
-      )
+      const expected = createGanttError('unparseableDate', `Can't parse date: ''`)
 
       expect(() => fromRawFrontmatter('', config)).toThrow(expected)
     })
@@ -296,7 +226,7 @@ describe('DateParser / fromRawFrontmatter', () => {
 
     it('throws invalid1BasedPositionalDateContainsZero for a zero in non-final unit of one-based calendar', () => {
       const config = createPositionalConfig({
-        positionalDetails: {oneBased: true, hideLeadingUnits: false}
+        positionalDetails: {oneBased: true, hideLeadingUnits: false, colorAxisDates: false}
       })
       const expected = createGanttError(
         'invalid1BasedPositionalDateContainsZero',
@@ -317,22 +247,8 @@ describe('DateParser / fromRawFrontmatter', () => {
     })
 
     it('throws illegalYear0InNoY0Cal when year is 0 in a noYearZero calendar', () => {
-      const config = createGregorianRuleConfig({
-        delimiter: '/',
-        ruleBasedDetails: {
-          format: ['year', 'month', 'day'],
-          outputFormat: ['year', 'month', 'day'],
-          daysInStandardYear: 365,
-          noYearZero: true,
-          months: [{name: 'Jan', days: 31}]
-        }
-      })
-      const expected = createGanttError(
-        'illegalYear0InNoY0Cal',
-        `Can't parse date '0/1/1'. Year 0 invalid when 'noYearZero = true'.`
-      )
-
-      expect(() => fromRawFrontmatter('0/1/1', config)).toThrow(expected)
+      const expected = createGanttError('illegalYear0InNoY0Cal', `Can't parse date '0-1-1'. Year 0 invalid when 'noYearZero = true'.`)
+      expect(() => fromRawFrontmatter('0-1-1', gregorianConfigWithoutYearZero)).toThrow(expected)
     })
   })
 })

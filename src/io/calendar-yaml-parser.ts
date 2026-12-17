@@ -6,7 +6,7 @@ import {
 } from '../data/types/calendar-types'
 import {runOffsetCalculations} from '../calculations/calendar-offset-calc'
 import {throwGanttError} from '../data/model/gantt-error'
-import {ChartContext} from '../model/chart-context'
+import {ChartContext} from '../context/chart-context'
 import {Consts} from '../data/constants'
 import {DateParser} from "../data/parser/string-to-date-parser"
 import {DEFAULT_FALLBACK_CALENDAR} from "../data/consts/default-plugin-settings"

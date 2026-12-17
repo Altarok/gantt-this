@@ -2,7 +2,7 @@ import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttMobileEventManager} from './event-manager-mobile'
 import {GanttDesktopEventManager} from './event-manager-desktop'
 import TooltipManager from '../overlay/tooltip/tooltip-manager'
-import {ChartContext} from '../model/chart-context'
+import {ChartContext} from '../context/chart-context'
 import {GanttEventManager} from './event-manager'
 import {SvgDrawerUtil} from '../render/svg-drawer-util'
 

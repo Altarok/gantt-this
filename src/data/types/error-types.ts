@@ -221,12 +221,12 @@ export const knownErrors: Record<string, ErrorDef> = {
   moonMissingOffset: {
     level: 'info',
     type: 'calendar',
-    messageTemplate: `Calendar {id} incomplete. Moon is missing a valid offset.`
+    messageTemplate: `Calendar '{id}' incomplete. Moon is missing a valid offset.`
   },
   moonMissingCycle: {
     level: 'info',
     type: 'calendar',
-    messageTemplate: `Calendar {id} incomplete. Moon is missing a valid cycle.`
+    messageTemplate: `Calendar '{id}' incomplete. Moon is missing a valid cycle.`
   },
 
 

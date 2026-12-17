@@ -1,6 +1,6 @@
 import {Modal} from 'obsidian'
 import FantasyGanttPlugin from '../main'
-import {ChartContext} from '../model/chart-context'
+import {ChartContext} from '../context/chart-context'
 import {ChartDiagnostics, ErrorEntry, ErrorSeverity} from '../data/types/error-types'
 import {Css} from '../data/constants'
 

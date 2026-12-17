@@ -1,6 +1,6 @@
 import {EventRef, MarkdownRenderChild} from 'obsidian'
 import FantasyGanttPlugin from '../main'
-import {RedrawOption} from '../model/redraw-options'
+import {RedrawOption} from '../context/redraw-options'
 
 export class ChartLifecycleComponent extends MarkdownRenderChild {
   private events: EventRef[] = []

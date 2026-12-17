@@ -1,4 +1,4 @@
-import {ChartContext} from '../../model/chart-context'
+import {ChartContext} from '../../context/chart-context'
 import {GanttRenderEngine} from '../../render/svg-drawer'
 import {createSvg} from '../../render/svg-drawer-util'
 import {GanttItem} from '../../data/types/event-types'

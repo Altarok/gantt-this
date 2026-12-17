@@ -1,4 +1,4 @@
-import {ChartContext} from '../../model/chart-context'
+import {ChartContext} from '../../context/chart-context'
 import {GanttItem, ParsedDate} from '../../data/types/event-types'
 import {GanttRenderEngine} from '../../render/svg-drawer'
 import {GanttChartView} from '../../view/gantt-chart-view'

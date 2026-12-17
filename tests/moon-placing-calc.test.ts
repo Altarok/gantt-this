@@ -1,59 +1,43 @@
 import {describe, expect, it, vi} from 'vitest'
 import {GanttRenderEngine} from '../src/render/svg-drawer'
-import {CalendarConfig, RuleBasedCalendarConfig} from '../src/data/types/calendar-types'
 import {calculateMoonPositions} from '../src/calculations/moon-placing-calc'
-import {MockRuleBasedCalendarConfig} from './test-configs'
 import {MoonDrawData, MoonDrawPosition} from "../src/data/types/moon-types";
+import {GanttError} from "../src/data/model/gantt-error";
+import {createGanttError} from "./test-utils";
+import {TestCalendarConfigs} from './test-configs'
 
+const createMockEngine = (pixelPerDay = 10): GanttRenderEngine => {
+  return {
+    getXPosition: vi.fn((day: number) => day * pixelPerDay)
+  } as unknown as GanttRenderEngine
+}
+
+const moonTestConfigs = TestCalendarConfigs.moonCalculationTestConfigs
 
 describe('calculateMoonPositions', () => {
-  const createMockEngine = (pixelPerDay = 10): GanttRenderEngine => {
-    return {
-      getXPosition: vi.fn((day: number) => day * pixelPerDay)
-    } as unknown as GanttRenderEngine
-  }
 
   it('returns empty moon draw data if no moons are configured', () => {
     const engine = createMockEngine()
-    const config: RuleBasedCalendarConfig = {
-      ...MockRuleBasedCalendarConfig,
-      offsetToDayZero: 0,
-      moons: []
-    }
-
-    const result = calculateMoonPositions(engine, config, 0, 100, 0, 100, 1000)
+    const result = calculateMoonPositions(engine, moonTestConfigs.withoutMoons, 0, 100, 0, 100, 1000)
     expect(result).toEqual({moonCount: 0, moons: []})
   })
 
   it('skips moons with invalid cycle or offset parameters', () => {
     const engine = createMockEngine()
-    const config: RuleBasedCalendarConfig = {
-      ...MockRuleBasedCalendarConfig,
-      offsetToDayZero: 0,
-      moons: [
-        {cycle: NaN, offset: 0},
-        {cycle: 0, offset: 0},
-        {cycle: -10, offset: 0},
-        {cycle: 30, offset: NaN}
-      ]
-    }
 
-    const result = calculateMoonPositions(engine, config, 0, 100, 0, 100, 1000)
-    expect(result.moonCount).toBe(4)
-    expect(result.moons).toHaveLength(0)
+    let expected: GanttError = createGanttError('moonMissingCycle', `Calendar 'mock-id' incomplete. Moon is missing a valid cycle.`)
+    expect(() => calculateMoonPositions(engine, moonTestConfigs.withInvalidCycle, 0, 100, 0, 100, 1000))
+    .toThrow(expected)
+
+    expected = createGanttError('moonMissingOffset', `Calendar 'mock-id' incomplete. Moon is missing a valid offset.`)
+    expect(() => calculateMoonPositions(engine, moonTestConfigs.withInvalidOffset, 0, 100, 0, 100, 1000))
+    .toThrow(expected)
   })
 
   it('skips rendering if major phases are too crowded below spacing threshold', () => {
     const engine = createMockEngine(1)
-    const config: CalendarConfig = {
-      ...MockRuleBasedCalendarConfig,
-      offsetToDayZero: 0,
-      moons: [
-        {cycle: 10, offset: 0, color: '#ffffff'}
-      ]
-    }
 
-    const result: MoonDrawData = calculateMoonPositions(engine, config, 0, 100, 0, 100, 1000)
+    const result: MoonDrawData = calculateMoonPositions(engine, moonTestConfigs.withSmallCycle_10, 0, 100, 0, 100, 1000)
     expect(result.moons).toHaveLength(0)
   })
 
@@ -68,17 +52,9 @@ describe('calculateMoonPositions', () => {
      * First moon at 0, last moon at 300 -> 11 moons
      * X-Positions at [0, 30, 60, ... , 270,  300]
      */
-
     const engine = createMockEngine(3)
-    const config: CalendarConfig = {
-      ...MockRuleBasedCalendarConfig,
-      offsetToDayZero: 0,
-      moons: [
-        {cycle: 20, offset: 0, color: '#ff0000'}
-      ]
-    }
 
-    const result = calculateMoonPositions(engine, config, 0, 100, 0, 100, 1000)
+    const result = calculateMoonPositions(engine, moonTestConfigs.withMediumCycle_20, 0, 100, 0, 100, 1000)
     expect(result.moons).toHaveLength(1)
     expect(result.moons[0].index).toBe(0)
     expect(result.moons[0].color).toBe('#ff0000')
@@ -104,15 +80,8 @@ describe('calculateMoonPositions', () => {
      * X-Positions at [0, 25, 50, 75, 100, 125, ... , 475, 500]
      */
     const engine = createMockEngine(5)
-    const config: CalendarConfig = {
-      ...MockRuleBasedCalendarConfig,
-      offsetToDayZero: 0,
-      moons: [
-        {cycle: 20, offset: 0}
-      ]
-    }
 
-    const result = calculateMoonPositions(engine, config, 0, 100, 0, 100, 1000)
+    const result = calculateMoonPositions(engine, moonTestConfigs.withMediumCycle_20, 0, 100, 0, 100, 1000)
     expect(result.moons).toHaveLength(1)
 
     const positions: MoonDrawPosition[] = result.moons[0].positions
@@ -124,7 +93,6 @@ describe('calculateMoonPositions', () => {
       expect(pos.step).toBe(i % 4) /* all 4 phases should get drawn (new, waxing, full, waning) */
       expect(pos.phase).toBe(4) /* constant */
     }
-
 
   });
 })

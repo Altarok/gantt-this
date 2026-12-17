@@ -1,6 +1,6 @@
 import {TFile} from 'obsidian'
 import {Consts} from '../data/constants'
-import {ChartContext} from '../model/chart-context'
+import {ChartContext} from '../context/chart-context'
 
 export function getEventFiles(chartCtx: ChartContext): TFile[] {
   const files = readFilesFromFolder(chartCtx.allMarkdownFiles, chartCtx.settings.eventPath, chartCtx.settings.eventPathSearchRecursive)

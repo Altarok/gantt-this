@@ -3,9 +3,9 @@ import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttChartModel} from '../data/model/gantt-chart-model'
 import {GanttChartView} from '../view/gantt-chart-view'
 import {ToolbarView} from '../view/toolbar-view'
-import {ChartContext} from '../model/chart-context'
+import {ChartContext} from '../context/chart-context'
 import {debug} from '../util/debug'
-import {RedrawOption} from '../model/redraw-options'
+import {RedrawOption} from '../context/redraw-options'
 
 export class ChartUiManager {
   constructor(private readonly chartCtx: ChartContext,

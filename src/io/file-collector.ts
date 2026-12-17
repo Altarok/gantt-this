@@ -1,6 +1,6 @@
 import {TFile} from 'obsidian'
 import {getEventFiles} from './io-util'
-import {ChartContext} from '../model/chart-context'
+import {ChartContext} from '../context/chart-context'
 
 /**
  * Search and filter files, then parse to {@link GanttItem}s.
