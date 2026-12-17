@@ -6,7 +6,7 @@ import {TooltipRendererHelper} from './tooltip-renderer-helper'
 import {CalendarConfig} from '../../data/types/calendar-types'
 import {DateFormatter} from '../../calculations/dates'
 import {formatIntegerWithCommas} from '../../util/math-util'
-import {Time} from '../../calculations/time'
+import {TimeParser} from "../../data/parser/event-time-parser";
 
 export class TooltipContentBuilder extends TooltipRendererHelper {
   constructor(chartCtx: ChartContext,
@@ -143,6 +143,6 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
 function dateInExtensiveFormat(ganttEvent: GanttItem, cc: CalendarConfig, useStartDate = true): string {
   const date = DateFormatter.forTooltip(ganttEvent, cc, useStartDate ? 'start' : 'end')
   const timeOfDay = useStartDate ? ganttEvent.startTimeOfDay : ganttEvent.endTimeOfDay
-  const time = timeOfDay ? Time.toHumanReadableTime(timeOfDay, cc, true) : null
+  const time = timeOfDay ? TimeParser.toHumanReadableTime(timeOfDay, cc, true) : null
   return date + (time ? ` at ${time}` : '')
 }

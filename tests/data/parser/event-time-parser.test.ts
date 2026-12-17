@@ -1,13 +1,18 @@
 import {describe, expect, it} from 'vitest'
-import {parseTimeOfDay} from '../../../src/data/parser/event-time-parser'
 import {CalendarConfig} from '../../../src/data/types/calendar-types'
 import {TimeOfDayImpl} from '../../../src/data/model/event-time'
 import {GanttError} from '../../../src/data/model/gantt-error'
 import {ErrorDef, knownErrors} from '../../../src/data/types/error-types'
+import {TimeOfDay} from '../../../src/data/types/event-types'
+import {TimeParser} from '../../../src/data/parser/event-time-parser'
 
 function getGanttErrorFromId(id: string) {
   const errDef: ErrorDef = knownErrors[id]
   return new GanttError(id, errDef.level, '', errDef.type)
+}
+
+function parseTimeOfDay(rawTimeOfDayInput?: string, cc?: CalendarConfig): TimeOfDay {
+  return TimeParser.fromRawInput(rawTimeOfDayInput, cc)
 }
 
 const config: CalendarConfig = {

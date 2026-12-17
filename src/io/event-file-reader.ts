@@ -9,7 +9,7 @@ import {ChartContext} from '../model/chart-context'
 import {GanttItemImpl} from '../data/model/gantt-item'
 import {DateParser} from '../data/parser/event-date-parser'
 import {NO_TIME_OF_DAY} from '../data/model/event-time'
-import {parseTimeOfDay} from '../data/parser/event-time-parser'
+import {TimeParser} from '../data/parser/event-time-parser'
 
 export class EventFileReader {
   /**
@@ -94,7 +94,7 @@ export class EventFileReader {
     let fallbackTimeOfDay: TimeOfDay | undefined
     try {
       const rawFrontmatterTimeOfDay = this.propertyReader.getEventTimeOfDay(frontMatter, file)
-      fallbackTimeOfDay = rawFrontmatterTimeOfDay ? parseTimeOfDay(rawFrontmatterTimeOfDay, calendarConfig) : NO_TIME_OF_DAY
+      fallbackTimeOfDay = rawFrontmatterTimeOfDay ? TimeParser.fromRawInput(rawFrontmatterTimeOfDay, calendarConfig) : NO_TIME_OF_DAY
     } catch (err) {
       if (err instanceof GanttError) this.chartCtx.addErr(err, file)
       fallbackTimeOfDay = NO_TIME_OF_DAY

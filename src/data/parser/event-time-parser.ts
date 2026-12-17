@@ -3,8 +3,15 @@ import {Fraction, TimeOfDay} from '../types/event-types'
 import {TimeOfDayImpl} from '../model/event-time'
 import {throwGanttError} from '../model/gantt-error'
 
-export function parseTimeOfDay(rawTimeOfDayInput?: string,
-                               calendarConfig?: CalendarConfig): TimeOfDay {
+export const TimeParser = {
+  /** Parses raw string input to {@link TimeOfDay} object. */
+  fromRawInput,
+  /** Parses existing {@link TimeOfDay} object to human-readable time. */
+  toHumanReadableTime
+}
+
+function fromRawInput(rawTimeOfDayInput?: string,
+                      calendarConfig?: CalendarConfig): TimeOfDay {
 
   if (!rawTimeOfDayInput) throwGanttError('timeOfDayInvalidFormat', {time: String(rawTimeOfDayInput)})
   if (!calendarConfig?.timeOfDay) throwGanttError('timeOfDayMissingCalConfigForDate', {time: rawTimeOfDayInput})
@@ -46,3 +53,22 @@ export function parseTimeOfDay(rawTimeOfDayInput?: string,
 
 }
 
+function toHumanReadableTime(time: TimeOfDay,
+                             calConfig: CalendarConfig,
+                             includeNames = false): string | null {
+  if (!time.rawInput || time.timeOfDayFractions.length === 0 || !calConfig.timeOfDay) return null /* fast-fail */
+
+  const timeOfDayConfig = calConfig.timeOfDay
+  let result: string = time.rawInput
+
+  if (includeNames) time.timeOfDayFractions.forEach((fraction, index) => {
+
+    if (timeOfDayConfig[index]?.names && fraction.denominator === timeOfDayConfig[index]?.names.length) {
+      const nameOfUnit = timeOfDayConfig[index]?.unit
+      const nameOfCurrentUnit = timeOfDayConfig[index]?.names[fraction.nominator]
+      if (nameOfUnit && nameOfCurrentUnit) result += ` in the ${nameOfUnit} of '${nameOfCurrentUnit}'`
+    }
+  })
+
+  return result
+}

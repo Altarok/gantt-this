@@ -1,7 +1,7 @@
 import {ParsedDate, RepeatRule, TimeOfDay} from '../types/event-types'
 import {createRepeatRule} from '../../util/recurring-events'
 import {DateFormatter} from '../../calculations/dates'
-import {parseTimeOfDay} from './event-time-parser'
+import {TimeParser} from './event-time-parser'
 import {
   CalendarConfig,
   PositionalCalendarConfig,
@@ -25,19 +25,6 @@ type DateParseOptions = {
   checkForTimeOfDay: boolean
 }
 
-/**
- * Fills up partial date creation options with default values.
- * Makes sure to have a complete set of options.
- *
- * @param partialOptions partial date parsing options, may be empty
- */
-function mergeOptions(partialOptions: Partial<DateParseOptions> = {}): DateParseOptions {
-  return {
-    checkForRepetition: false,
-    checkForTimeOfDay: false, ...partialOptions
-  }
-}
-
 /** Parses any dates (in string format) to {@link ParsedDate} objects. */
 export const DateParser = {
   /** Parse raw frontmatter date. Includes repetitions, time of day and more.*/
@@ -45,7 +32,6 @@ export const DateParser = {
   /** Parse raw frontmatter date. Includes repetitions, time of day and more.*/
   fromCleanDate
 }
-
 
 /**
  * Splits given raw date input at `' repeat '` and tries to parse the part after as repetition rule.
@@ -78,7 +64,7 @@ function extractAndParseTimeOfDay(date: string, config: CalendarConfig): { date:
 
   const parts = splitOnce(date, ' ')
   if (parts.left && parts.right && /^\d+(:\d+)*$/.test(parts.right)) {
-    const timeOfDay = parseTimeOfDay(parts.right, config)
+    const timeOfDay = TimeParser.fromRawInput(parts.right, config)
     /* Actually found time of day ? */
     return {date: parts.left, time: timeOfDay} /* OK */
   }
@@ -402,4 +388,15 @@ function calculateDaysForYears(upToYear: number, details: RuleBasedDetails): num
   return totalDays
 }
 
-
+/**
+ * Fills up partial date creation options with default values.
+ * Makes sure to have a complete set of options.
+ *
+ * @param partialOptions partial date parsing options, may be empty
+ */
+function mergeOptions(partialOptions: Partial<DateParseOptions> = {}): DateParseOptions {
+  return {
+    checkForRepetition: false,
+    checkForTimeOfDay: false, ...partialOptions
+  }
+}
