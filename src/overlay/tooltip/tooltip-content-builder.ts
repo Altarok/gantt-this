@@ -116,7 +116,7 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
   private addRepetitionMetadata(container: HTMLDivElement, repeatRule: RepeatRule) {
     const {delta, step} = repeatRule
     /*
-     * TODO: if delta is very big and step = `day` -> round down to years
+     * [0] TODO if delta is very big and step = `day` -> round down to years
      */
     const text = delta > 1 ? `Repeats every ${formatIntegerWithCommas(delta)} ${step}s` : `Repeats every ${step}`
     container.createDiv({text, cls: Css.tooltip.suffixRow})

@@ -2,32 +2,18 @@ import {GanttRenderEngine} from '../render/svg-drawer'
 import {CalendarConfig} from '../data/types/calendar-types'
 import {Moon, MoonDrawData, SingleMoonDrawData} from '../data/types/moon-types'
 import {getDivisors} from '../util/math-util'
+import {throwGanttError} from "../data/model/gantt-error";
 
 /** Minimum distance threshold to render without icon overlap */
 const MIN_ICON_SPACING_PX = 20
 
-function calculatePhaseStepsForThisMoon(engine: GanttRenderEngine,
-                                        cycle: number,
-                                        phases: number): number | null {
-
-  let result: number | null = null
-  const singleStep = cycle / phases
-
-  const x0 = engine.getXPosition(0)
-
-  const descendingDivisors = getDivisors(phases, false)
-
-  for (const divisor of descendingDivisors) {
-    /* check if we can draw moons at this distance */
-    const x1 = engine.getXPosition(divisor * singleStep)
-    const distanceOnScreen = Math.abs(x1 - x0)
-
-    if (distanceOnScreen < MIN_ICON_SPACING_PX) break
-
-    result = divisor
+function createDefaultSingleMoonData(index: number, moon: Moon): SingleMoonDrawData {
+  return {
+    index,
+    color: moon.color ?? 'currentColor',
+    colorBg: moon.colorBg ?? 'black',
+    positions: []
   }
-
-  return result
 }
 
 /**
@@ -58,22 +44,21 @@ export function calculateMoonPositions(engine: GanttRenderEngine,
 
   if (moons.length === 0) return moonDrawData /* fast-fail */
 
-
   moons.forEach((moon: Moon, index) => {
-    if (Number.isNaN(moon.offset)) return  /* fast-fail TODO add error ? */
+    if (Number.isNaN(moon.offset)) throwGanttError('moonMissingOffset', {id: calendarConfig.id})
 
     const cycles: number[] = (typeof moon.cycle === 'number') ? [moon.cycle] : moon.cycle
     const cyclesCount = cycles.length
-    if (cycles.length === 0) return  /* fast-fail TODO add error ? */
-    // const maxCycle = Math.max(...cycles)
+    if (cycles.length === 0) throwGanttError('moonMissingCycle', {id: calendarConfig.id})
+
     const totalCycleLength = cycles.reduce((sum, c) => sum + c, 0)
     const phases = moon.phases ?? 4
     const phaseSteps: number[] = []
 
     for (const cycle of cycles) {
-      if (Number.isNaN(cycle) || cycle <= 0) return /* fast-fail TODO add error ? */
+      if (Number.isNaN(cycle) || cycle <= 0) throwGanttError('moonMissingCycle', {id: calendarConfig.id})
 
-      const phaseStep: number | null = calculatePhaseStepsForThisMoon(engine, cycle, phases)
+      const phaseStep: number | undefined = calculatePhaseStepsForThisMoon(engine, cycle, phases)
       if (!phaseStep) return /* fast-fail */
       phaseSteps.push(phaseStep)
     }
@@ -122,15 +107,32 @@ export function calculateMoonPositions(engine: GanttRenderEngine,
 
   })
 
-
   return moonDrawData
 }
 
-function createDefaultSingleMoonData(index: number, moon: Moon): SingleMoonDrawData {
-  return {
-    index,
-    color: moon.color ?? 'currentColor',
-    colorBg: moon.colorBg ?? 'black',
-    positions: []
+/**
+ * Calculate number of moon phases to render between two full moons.
+ */
+function calculatePhaseStepsForThisMoon(engine: GanttRenderEngine,
+                                        cycle: number,
+                                        phases: number): number | undefined {
+
+  let result: number | undefined
+  const singleStep = cycle / phases
+
+  const x0 = engine.getXPosition(0)
+
+  const descendingDivisors = getDivisors(phases, false)
+
+  for (const divisor of descendingDivisors) {
+    /* check if we can draw moons at this distance */
+    const x1 = engine.getXPosition(divisor * singleStep)
+    const distanceOnScreen = Math.abs(x1 - x0)
+
+    if (distanceOnScreen < MIN_ICON_SPACING_PX) break
+
+    result = divisor
   }
+
+  return result
 }

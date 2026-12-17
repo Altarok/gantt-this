@@ -96,7 +96,7 @@ export class BasesContext {
     const result: GroupedQueryResults[] = []
 
     if (queryResultsGrouped.length < 1) {
-      /* todo add warning ? */
+      /* todo add warning to gui ? */
     } else if (queryResultsGrouped.length === 1) {
       result.push({
         groupName: undefined,

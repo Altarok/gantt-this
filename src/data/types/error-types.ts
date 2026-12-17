@@ -179,6 +179,10 @@ export const knownErrors: Record<string, ErrorDef> = {
     messageTemplate: `Can't parse 1-based positional date '{date}' containing a zero value.`
   },
 
+  /*
+   * --- time of day ---
+   */
+
   timeOfDayInvalidFormat: {
     level: 'info',
     type: 'timeOfDay',
@@ -208,6 +212,21 @@ export const knownErrors: Record<string, ErrorDef> = {
     level: 'warn',
     type: 'timeOfDay',
     messageTemplate: `Can't parse time of day '{time}'. Invalid calendar config.`
+  },
+
+  /*
+   * --- moon config ---
+   */
+
+  moonMissingOffset: {
+    level: 'info',
+    type: 'calendar',
+    messageTemplate: `Calendar {id} incomplete. Moon is missing a valid offset.`
+  },
+  moonMissingCycle: {
+    level: 'info',
+    type: 'calendar',
+    messageTemplate: `Calendar {id} incomplete. Moon is missing a valid cycle.`
   },
 
 
