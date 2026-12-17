@@ -17,14 +17,6 @@ function setAttributes(el: Element, attrs: Record<string, string | number>): voi
   }
 }
 
-/**
- * Creates a div without parent.
- * @param cls CSS class
- */
-export function createDiv(cls: string): HTMLDivElement {
-  return window.createDiv({cls})
-}
-
 export function createSvg<K extends keyof SVGElementTagNameMap>(tag: K,
                                                                 cssClass?: string,
                                                                 attrs?: Record<string, string | number>): SVGElementTagNameMap[K] {
@@ -76,20 +68,6 @@ export class SvgDrawerUtil {
                            x: number, y: number,
                            container: SVGElement): boolean {
     if (!d.svgIconID || this.stateMachine.doNotRenderIconsAndText) return false
-
-    /*
-     * todo clean remove
-     */
-    // const foreignObj = createSvg('foreignObject',
-    //   Css.preventUserInteraction, {x, y, width: this.iconSize, height: this.iconSize}
-    // )
-    // foreignObj.appendChild(this.createIconInDiv(d))
-    // // if (availableWidth !== 0) {
-    // //   const textSvg = createSvg('text', Css.item.textBar, {x: 0, y})
-    // //   textSvg.textContent = '...'
-    // //   container.appendChild(textSvg)
-    // // }
-    // container.appendChild(foreignObj)
 
     const iconSvg = this.getCachedIconTemplate(d.svgIconID)
     if (!iconSvg) return false
