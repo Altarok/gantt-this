@@ -7,7 +7,7 @@ import {resolveEventTarget} from '../../ctrl/event-target-resolver'
 import {DateFormatter, StartOrEnd} from '../../calculations/dates'
 import {CalendarConfig} from '../../data/types/calendar-types'
 import {formatIntegerWithCommas, shortenLargeNumber} from '../../util/math-util'
-import {Point} from '../../data/types/render-types'
+import {Point} from '../../data/types/types'
 
 type Pointer = StartOrEnd | undefined
 
