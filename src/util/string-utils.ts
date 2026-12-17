@@ -1,7 +1,7 @@
 /**
  * Splits given string, but only at first appearance of the separator.<br>
  * Call like this:
- * <code>const {left: key, right: value} = StringUtils.splitOnce(line, ':')</code><br>
+ * <code>const {left: key, right: value} = splitOnce(line, ':')</code><br>
  * If the separator isn't found, returns the whole string as 'left' and an empty 'right'
  * @param splitMe string to be split
  * @param separator

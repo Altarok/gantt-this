@@ -8,7 +8,7 @@ import {GanttItem} from '../../data/types/event-types'
 import {IconPickerModal, IconPickerModalOptions} from './icon-picker-modal'
 import {getAvailableIconIds} from './icon-id-provider'
 import {openColorPicker} from './color-picker'
-import {DateFormatter} from '../../calculations/dates'
+import {DateFormatter} from "../../data/parser/date-to-string-parser";
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu

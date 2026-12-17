@@ -1,35 +1,27 @@
-import {CalendarConfig} from '../data/types/calendar-types'
-import {parseDaysToPositionalDateString} from './day-to-positional-date-parser'
-import {parseDaysToGregorianDateString, parseDaysToNonGregorianDateString} from './day-to-rulebased-date-parser'
-import {GanttItem, ParsedDate} from "../data/types/event-types";
-import {parseRuleBasedDate_v2} from "./day-to-rulebased-date-parser_v2";
-import {parseDaysToPositionalDateString_v2} from "./day-to-positional-date-parser_v2";
+import {GanttItem, ParsedDate} from "../types/event-types";
+import {StartOrEnd} from "../types/types";
+import {CalendarConfig} from "../types/calendar-types";
+import {parseRuleBasedDate_v2} from "../../calculations/day-to-rulebased-date-parser_v2";
+import {parseDaysToPositionalDateString_v2} from "../../calculations/day-to-positional-date-parser_v2";
+import {
+  parseDaysToGregorianDateString,
+  parseDaysToNonGregorianDateString
+} from "../../calculations/day-to-rulebased-date-parser";
+import {parseDaysToPositionalDateString} from "../../calculations/day-to-positional-date-parser";
+import {DateCreationOptions} from "../types/parameter-option-types"
 
-export type DateCreationOptions = {
-  /**
-   * Forces usage of calendar's `input date format`. Default: false
-   */
-  forceInputFormat: boolean
-  /**
-   * Forces usage of full weekday names (as opposed to short names). Default: false
-   */
-  useFullWeekdayNames: boolean
-  isEstimate: boolean
-  hideDays: boolean
-  hideMonths: boolean
-  hideWeekdays: boolean
-}
 
 const defaultOptions: DateCreationOptions = {
   forceInputFormat: false, useFullWeekdayNames: false, isEstimate: false,
   hideDays: false, hideMonths: false, hideWeekdays: false,
 }
 
-export type StartOrEnd = 'start' | 'end'
-
+/**
+ * Formats any date to a string.
+ */
 export const DateFormatter = {
 
-  // --- v1 ---
+  // --- v1: days to string ---
 
   /** Creates date for calendar axis. Called a lot! */
   forAxis,
@@ -38,7 +30,7 @@ export const DateFormatter = {
   /** Parses `'today'` date with calendar's `input date format`. Also omits weekdays. */
   forToday,
 
-  // --- v2 ---
+  // --- v2: date to string ---
 
   /** Creates date in input format, estimates may be shortened. Hides weekdays. Called upon creation of context menu. */
   forContextMenu,

@@ -1,5 +1,5 @@
 import {ColoredDateData, PositionalCalendarConfig} from '../data/types/calendar-types'
-import {DateCreationOptions} from './dates'
+import {DateCreationOptions} from './date-to-string-patser'
 
 
 /**

@@ -4,10 +4,10 @@ import {GanttRenderEngine} from '../../render/svg-drawer'
 import {GanttChartView} from '../../view/gantt-chart-view'
 import {debug} from '../../util/debug'
 import {resolveEventTarget} from '../../ctrl/event-target-resolver'
-import {DateFormatter, StartOrEnd} from '../../calculations/dates'
 import {CalendarConfig} from '../../data/types/calendar-types'
 import {formatIntegerWithCommas, shortenLargeNumber} from '../../util/math-util'
-import {Point} from '../../data/types/types'
+import {Point, StartOrEnd} from '../../data/types/types'
+import {DateFormatter} from "../../data/parser/date-to-string-parser";
 
 type Pointer = StartOrEnd | undefined
 
@@ -24,7 +24,6 @@ export class TimeDistanceRuler {
   private readonly targetDot: SVGCircleElement
   private readoutEl: HTMLDivElement | null = null
 
-  private readonly anchorDate: ParsedDate
   private readonly anchorDays: number
   private readonly anchorX: number
   private readonly anchorY: number
@@ -34,7 +33,6 @@ export class TimeDistanceRuler {
   private targetY = 0
   private destroyed = false
 
-  // private targetDate?: ParsedDate
   private targetDays: number
   private targetPointer: Pointer
 
@@ -58,7 +56,6 @@ export class TimeDistanceRuler {
     const svgPoint = this.clientToSvgPoint(mouseEvent.clientX, mouseEvent.clientY)
     const anchorDayData = this.resolveAnchorDays(this.ganttEvent, svgPoint.x)
 
-    this.anchorDate = anchorDayData.date
     this.anchorDays = anchorDayData.date.days
     this.anchorPointer = anchorDayData.pointer
 
@@ -178,15 +175,12 @@ export class TimeDistanceRuler {
     return this.renderEngine.view
   }
 
-
   private handleMouseMove(mouseEvent: MouseEvent): void {
 
     const targetHtml = mouseEvent.target as HTMLElement
     const targetEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, targetHtml, {allowEra: false})
 
     const svgPoint: Point = this.clientToSvgPoint(mouseEvent.clientX, mouseEvent.clientY)
-    // let targetDate: ParsedDate | undefined
-    // let targetDays: number
 
     if (targetEvent) {
 
@@ -196,7 +190,6 @@ export class TimeDistanceRuler {
 
       const targetDayData = this.resolveAnchorDays(targetEvent, svgPoint.x)
 
-      // this.targetDate = targetDayData.date
       this.targetDays = targetDayData.date.days
       this.targetPointer = targetDayData.pointer
 
@@ -208,9 +201,8 @@ export class TimeDistanceRuler {
       this.targetDot.setAttribute('visibility', 'visible')
 
     } else {
-      // this.targetDate = undefined
-      this.targetPointer = undefined
       this.targetDays = this.renderEngine.getDayFromPosition(svgPoint.x)
+      this.targetPointer = undefined
 
       this.targetX = svgPoint.x
       this.targetY = svgPoint.y

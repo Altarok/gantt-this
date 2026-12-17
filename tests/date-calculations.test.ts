@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {DateFormatter} from '../src/calculations/dates'
+import {DateFormatter} from '../src/calculations/date-to-string-patser'
 import {
   frenchRevolutionConfig,
   gregorianConfig,
@@ -11,7 +11,7 @@ import {
 import {Consts} from '../src/data/constants'
 import {CalendarConfig, RuleBasedCalendarConfig} from '../src/data/types/calendar-types'
 import {ParsedDate} from '../src/data/types/event-types'
-import {DateParser} from '../src/data/parser/event-date-parser'
+import {DateParser} from '../src/data/parser/string-to-date-parser'
 
 function parseDate(input: string, config: CalendarConfig): ParsedDate {
   return DateParser.fromCleanDate(input, config)

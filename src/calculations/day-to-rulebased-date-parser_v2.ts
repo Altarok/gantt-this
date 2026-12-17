@@ -1,7 +1,7 @@
 import {DateFormatComponent, RuleBasedCalendarConfig, RuleBasedDetails} from '../data/types/calendar-types'
 import {shortenLargeNumber} from '../util/math-util'
-import {DateCreationOptions} from './dates'
 import {DatePart, ParsedDate} from '../data/types/event-types'
+import {DateCreationOptions} from "../data/parser/date-to-string-parser";
 
 /**
  * Extracts a numeric unit value from `ganttEvent.details` by unit name.

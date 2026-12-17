@@ -1,6 +1,6 @@
 import {SettingDefinitionItem} from 'obsidian'
 import {ControlKeyMapped, PluginSettings} from '../../data/types/settings-types'
-import {DEFAULT_SETTINGS} from '../../data/default-values'
+import {DEFAULT_SETTINGS} from "../../data/consts/default-plugin-settings";
 
 export function createChartSettingDefinition(settings: PluginSettings): SettingDefinitionItem {
 

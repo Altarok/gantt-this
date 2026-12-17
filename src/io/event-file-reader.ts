@@ -7,7 +7,7 @@ import {getCalendarDefinition} from './calendar-file-reader'
 import {GanttError} from '../data/model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {GanttItemImpl} from '../data/model/gantt-item'
-import {DateParser} from '../data/parser/event-date-parser'
+import {DateParser} from '../data/parser/string-to-date-parser'
 import {NO_TIME_OF_DAY} from '../data/model/event-time'
 import {TimeParser} from '../data/parser/event-time-parser'
 

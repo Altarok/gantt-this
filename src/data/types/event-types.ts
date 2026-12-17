@@ -1,4 +1,5 @@
 import {FrontMatterCache, TFile} from 'obsidian'
+import {Fraction, StartOrEnd} from './types'
 
 export const NO_GROUP = ''
 export const DEFAULT_TIMESPAN = 'bar'
@@ -44,8 +45,6 @@ export type RepeatRule = {
   /** End of repetitions. Absolute day on timeline, or positive infinity. */
   endDay: number
 }
-
-export type Fraction = { nominator: number, denominator: number }
 
 export type TimeOfDay = {
   /** Raw, unchanged time input */
@@ -96,10 +95,13 @@ export type GanttItem = {
   get isStartDayEstimate(): boolean
   get isEndDayEstimate(): boolean
 
-  /** Time of day of event start. */
-  get startTimeOfDay(): TimeOfDay | undefined
-  /** Time of day of event end. */
-  get endTimeOfDay(): TimeOfDay | undefined
+  // /** Time of day of event start. */
+  // get startTimeOfDay(): TimeOfDay | undefined
+  // /** Time of day of event end. */
+  // get endTimeOfDay(): TimeOfDay | undefined
+
+  getTimeOfDay(whichDate: StartOrEnd): TimeOfDay | undefined
+
   get isNotInAGroup(): boolean
   /** Returns the `gantt-group` property value. 'fm' = frontmatter */
   get fmGroup(): string

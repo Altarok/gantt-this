@@ -1,13 +1,20 @@
 import {describe, expect, it} from 'vitest'
-import {DateParser, fromRawFrontmatter} from '../../../src/data/parser/event-date-parser'
+import {DateParseOptions, DateParser} from '../../../src/data/parser/string-to-date-parser'
 import {CalendarConfig, PositionalCalendarConfig, RuleBasedCalendarConfig} from '../../../src/data/types/calendar-types'
 import {ErrorDef, ErrorId, knownErrors} from '../../../src/data/types/error-types'
 import {GanttError} from '../../../src/data/model/gantt-error'
 import {ParsedDateImpl} from '../../../src/data/model/event-date'
+import {ParsedDate} from '../../../src/data/types/event-types'
 
 function createGanttError(id: ErrorId, message: string): GanttError {
   const errDef: ErrorDef = knownErrors[id]
   return new GanttError(id, errDef.level, message, errDef.type)
+}
+
+export function fromRawFrontmatter(rawFrontmatterDate: string,
+                                   config: CalendarConfig | undefined,
+                                   partialOptions: Partial<DateParseOptions> = {}): ParsedDate {
+  return DateParser.fromRawFrontmatter(rawFrontmatterDate, config, partialOptions)
 }
 
 const createPositionalConfig = (

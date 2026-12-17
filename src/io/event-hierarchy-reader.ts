@@ -1,6 +1,7 @@
 import {App} from 'obsidian'
 import {GanttItem} from '../data/types/event-types'
 import {FrontmatterReader} from './frontmatter-reader'
+import {stripObsidianLinkBrackets} from "../obsidian/obsidian-utils";
 
 /**
  * Resolves predecessor and successor links across Gantt items using Obsidian's
@@ -53,10 +54,6 @@ export function findPredecessorsAndSuccessors(app: App,
 function linkItems(predecessor: GanttItem, successor: GanttItem) {
   if (!predecessor.successors.includes(successor.id)) predecessor.successors.push(successor.id)
   if (!successor.predecessors.includes(predecessor.id)) successor.predecessors.push(predecessor.id)
-}
-
-function stripObsidianLinkBrackets(input: string): string {
-  return input.replace(/\[\[|]]/g, '')
 }
 
 /**

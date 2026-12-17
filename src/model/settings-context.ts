@@ -11,7 +11,7 @@ import {ChartContext} from './chart-context'
 import {GanttError} from '../data/model/gantt-error'
 import {CalendarConfig} from '../data/types/calendar-types'
 import {createFallbackGroupConfig} from '../util/types-util'
-import {DateParser} from '../data/parser/event-date-parser'
+import {DateParser} from '../data/parser/string-to-date-parser'
 
 export class SettingsContext implements GanttChartSources {
 

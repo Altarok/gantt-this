@@ -1,12 +1,12 @@
 import {Notice, parseYaml, TFile} from 'obsidian'
 import {CalendarConfig} from '../data/types/calendar-types'
-import {DEFAULT_FALLBACK_CALENDAR} from '../data/default-values'
 import {GregorianCalendar} from '../data/fallback-calendar'
 import {getCalendarFiles} from './io-util'
 import {GanttError, throwGanttError} from '../data/model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {parseAndCleanCalendar} from './calendar-yaml-parser'
 import {debug} from '../util/debug'
+import {DEFAULT_FALLBACK_CALENDAR} from "../data/consts/default-plugin-settings";
 
 const yamlRegex = /```yaml\s([\s\S]*?)```/
 

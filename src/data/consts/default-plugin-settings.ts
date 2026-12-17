@@ -1,10 +1,8 @@
-import {PluginSettings} from './types/settings-types'
-import {DEFAULT_TIMESPAN, DEFAULT_TIMESTAMP} from './types/event-types'
-import {DateFormatComponent} from './types/calendar-types'
+import {DEFAULT_TIMESPAN, DEFAULT_TIMESTAMP} from "../types/event-types"
+import {PluginSettings} from "../types/settings-types"
 
 export const DEFAULT_FALLBACK_CALENDAR = 'gregorian'
 export const DEFAULT_FALLBACK_GROUP = 'general'
-export const DEFAULT_CAL_DATE_FORMAT: DateFormatComponent[] = ['year', 'month', 'day'] as const
 
 export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
   eventPath: '/',

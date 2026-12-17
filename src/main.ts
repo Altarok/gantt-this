@@ -2,7 +2,6 @@ import {MarkdownPostProcessorContext, Platform, Plugin} from 'obsidian'
 import {FantasyGanttSettingTab} from './obsidian/settings/settings-view'
 import {BaseKeys, PluginSettings, RawChartInput} from './data/types/settings-types'
 import {CalendarConfig} from './data/types/calendar-types'
-import {DEFAULT_SETTINGS} from './data/default-values'
 import {readCodeBlock} from './io/codeblock-reader'
 import {CodeBlockCreatorModal} from './overlay/codeblock-creation-modal'
 import {Consts} from './data/constants'
@@ -11,6 +10,7 @@ import {GanttBaseViewExampleName, GanttThisBasesView} from './base'
 import {Commands} from './obsidian/commands/commands'
 import {ManualSvg} from './svg/svg-icon-creator'
 import {ChartLifecycleComponent} from './ctrl/codeblock-chart-updater'
+import {DEFAULT_SETTINGS} from "./data/consts/default-plugin-settings";
 
 export default class FantasyGanttPlugin extends Plugin {
   settings: PluginSettings = DEFAULT_SETTINGS

@@ -6,7 +6,7 @@ import {runOffsetCalculations} from '../src/calculations/calendar-offset-calc'
 import {CalendarConfig} from '../src/data/types/calendar-types'
 import {GanttError} from '../src/data/model/gantt-error'
 import {ErrorDef, knownErrors} from '../src/data/types/error-types'
-import {DateParser} from '../src/data/parser/event-date-parser'
+import {DateParser} from '../src/data/parser/string-to-date-parser'
 
 function parseDate(input: string, config: CalendarConfig): ParsedDate {
   return DateParser.fromCleanDate(input, config)

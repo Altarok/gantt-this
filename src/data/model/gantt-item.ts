@@ -9,6 +9,7 @@ import {
   TimeOfDay
 } from '../types/event-types'
 import {debug} from '../../util/debug'
+import {StartOrEnd} from "../types/types";
 
 export class GanttItemImpl implements GanttItem {
   predecessors: EventId[] = []
@@ -111,6 +112,10 @@ export class GanttItemImpl implements GanttItem {
     return this.endDate.timeOfDay
   }
 
+  getTimeOfDay(whichDate: StartOrEnd): TimeOfDay | undefined {
+    return whichDate === 'start' ? this.startTimeOfDay : this.endTimeOfDay
+  }
+  
   get svgIconID(): string | undefined {
     return this.displayIcon
   }

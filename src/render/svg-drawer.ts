@@ -11,7 +11,6 @@ import {CalendarColors, CalendarConfig, ColoredDateData} from '../data/types/cal
 import {GanttEventManager} from '../ctrl/event-manager'
 import {createGanttEventManager} from '../ctrl/event-manager-creator'
 import {Priorities} from '../util/priority-util'
-import {DateFormatter} from '../calculations/dates'
 import {calculateMoonPositions} from '../calculations/moon-placing-calc'
 import {expandRecurringEvents} from '../util/recurring-events'
 import {GanttChartModel} from '../data/model/gantt-chart-model'
@@ -25,6 +24,7 @@ import {getCalendarColors} from '../util/calendar-utils'
 import {parseDaysToPositionalDateStringWithColor} from '../calculations/day-to-positional-date-parser'
 import {LaneAssigner} from './vertical-lane-assigner'
 import {StateMachine} from '../ctrl/state-machine'
+import {DateFormatter} from "../data/parser/date-to-string-parser";
 
 export class GanttRenderEngine {
   readonly svgDrawerUtil: SvgDrawerUtil

@@ -1,6 +1,5 @@
 import {ParsedDate, RepeatRule, TimeOfDay} from '../types/event-types'
 import {createRepeatRule} from '../../util/recurring-events'
-import {DateFormatter} from '../../calculations/dates'
 import {TimeParser} from './event-time-parser'
 import {
   CalendarConfig,
@@ -12,70 +11,22 @@ import {throwGanttError} from '../model/gantt-error'
 import {ParsedDateImpl} from '../model/event-date'
 import {isCustomLeapYear} from '../../calculations/leap-year-calc'
 import {splitOnce} from '../../util/string-utils'
+import {DateFormatter} from "./date-to-string-parser";
 
 const TODAY = 'today'
 const TODAY_SUFFIX_PATTERN = /^[+-][1-9]\d*$/
 
-type DateParseOptions = {
+export type DateParseOptions = {
   checkForRepetition: boolean
   checkForTimeOfDay: boolean
 }
 
 /** Parses any dates (in string format) to {@link ParsedDate} objects. */
 export const DateParser = {
-  /** Parse raw frontmatter date. Includes repetitions, time of day and more.*/
+  /** Parses raw frontmatter date. Includes repetitions, time of day and more.*/
   fromRawFrontmatter,
-  /** Parse raw frontmatter date. Includes repetitions, time of day and more.*/
+  /** Parses clean date. Includes repetitions, time of day and more.*/
   fromCleanDate
-}
-
-/**
- * Splits given raw date input at `' repeat '` and tries to parse the part after as repetition rule.
- * @param date
- * @param config
- */
-function extractAndParseRepeatRule(date: string, config: CalendarConfig): { date: string, rule?: RepeatRule } {
-  if (!date.includes(' repeat ')) return {date} /* fast-fail */
-
-  const parts = splitOnce(date, ' repeat ')
-  const suffix = parts.right
-  const rule = suffix ? createRepeatRule(suffix.trim(), config) : undefined
-  return {date: parts.left, rule}
-}
-
-function extractAndIgnoreRepeatRule(date: string): string {
-  if (!date.includes(' repeat ')) return date /* fast-fail */
-  const parts = splitOnce(date, ' repeat ')
-  return parts.left
-}
-
-
-/**
- * Splits given raw date input at `' '` and tries to parse the part after as time of day.
- * @param date
- * @param config
- */
-function extractAndParseTimeOfDay(date: string, config: CalendarConfig): { date: string, time?: TimeOfDay } {
-  if (!date.includes(' ')) return {date} /* fast-fail */
-
-  const parts = splitOnce(date, ' ')
-  if (parts.left && parts.right && /^\d+(:\d+)*$/.test(parts.right)) {
-    const timeOfDay = TimeParser.fromRawInput(parts.right, config)
-    /* Actually found time of day ? */
-    return {date: parts.left, time: timeOfDay} /* OK */
-  }
-  return {date} /* slow-fail */
-}
-
-function extractAndIgnoreTimeOfDay(date: string): string {
-  if (!date.includes(' ')) return date /* fast-fail */
-  const parts = splitOnce(date, ' ')
-
-  if (parts.left && parts.right && /^\d+(:\d+)*$/.test(parts.right)) {
-    return parts.left /* Actually found time of day ? Return rest */
-  }
-
-  return date /* slow-fail */
 }
 
 /**
@@ -85,12 +36,12 @@ function extractAndIgnoreTimeOfDay(date: string): string {
  * @throws GanttError on fail - 3/3 checked!
  * @return a new {@link ParsedDate}
  */
-export function fromRawFrontmatter(rawFrontmatterDate: string,
-                                   config: CalendarConfig | undefined,
-                                   partialOptions: Partial<DateParseOptions> = {}): ParsedDate {
+function fromRawFrontmatter(rawFrontmatterDate: string,
+                            config: CalendarConfig | undefined,
+                            partialOptions: Partial<DateParseOptions> = {}): ParsedDate {
   const options = mergeOptions(partialOptions)
 
-  let rawDate = rawFrontmatterDate
+  let rawDate = rawFrontmatterDate.trim()
 
   if (!rawDate) throwGanttError('unparseableDate', {date: rawDate})
   if (!config) throwGanttError('missingCalConfigForDate', {date: rawDate})
@@ -101,7 +52,7 @@ export function fromRawFrontmatter(rawFrontmatterDate: string,
   let isEstimate = false
   if (rawDate.startsWith('~')) {
     isEstimate = true
-    rawDate = rawDate.slice(1)
+    rawDate = rawDate.slice(1).trim()
   }
 
   /*
@@ -151,7 +102,6 @@ export function fromRawFrontmatter(rawFrontmatterDate: string,
   return parsedDate
 }
 
-
 /**
  * Calculate 'today' as absolute integer value (days since DayZero)
  * @param date trimmed input, starts with 'TODAY'
@@ -171,7 +121,6 @@ function parseTodayToReadableDate(date: string, config: CalendarConfig): string 
   /* pass calculated day count into description generator */
   return DateFormatter.forToday(absoluteDay, config)
 }
-
 
 /**
  * Parse raw date (in string representation) to an absolute number of days.
@@ -395,4 +344,50 @@ function mergeOptions(partialOptions: Partial<DateParseOptions> = {}): DateParse
     checkForRepetition: false,
     checkForTimeOfDay: false, ...partialOptions
   }
+}
+
+/**
+ * Splits given raw date input at `' repeat '` and tries to parse the part after as repetition rule.
+ * @param date
+ * @param config
+ */
+function extractAndParseRepeatRule(date: string, config: CalendarConfig): { date: string, rule?: RepeatRule } {
+  if (!date.includes(' repeat ')) return {date} /* fast-fail */
+
+  const parts = splitOnce(date, ' repeat ')
+  const suffix = parts.right
+  const rule = suffix ? createRepeatRule(suffix.trim(), config) : undefined
+  return {date: parts.left, rule}
+}
+
+function extractAndIgnoreRepeatRule(date: string): string {
+  const parts = splitOnce(date, ' repeat ')
+  return parts.left
+}
+
+
+/**
+ * Splits given raw date input at `' '` and tries to parse the part after as time of day.
+ * @param date
+ * @param config
+ */
+function extractAndParseTimeOfDay(date: string, config: CalendarConfig): { date: string, time?: TimeOfDay } {
+  const parts = splitOnce(date, ' ')
+
+  if (parts.left && parts.right && /^\d+(:\d+)*$/.test(parts.right)) {
+    const timeOfDay = TimeParser.fromRawInput(parts.right, config)
+    /* Actually found time of day ? */
+    return {date: parts.left, time: timeOfDay} /* OK */
+  }
+  return {date}
+}
+
+function extractAndIgnoreTimeOfDay(date: string): string {
+  const parts = splitOnce(date, ' ')
+
+  if (parts.left && parts.right && /^\d+(:\d+)*$/.test(parts.right)) {
+    return parts.left /* Actually found time of day ? Return rest */
+  }
+
+  return date
 }

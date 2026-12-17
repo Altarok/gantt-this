@@ -1,7 +1,7 @@
 import {DateFormatComponent, RuleBasedCalendarConfig, RuleBasedDetails} from '../data/types/calendar-types'
 import {isCustomLeapYear, isGregorianLeapYear} from './leap-year-calc'
 import {shortenLargeNumber} from '../util/math-util'
-import {DateCreationOptions} from './dates'
+import {DateCreationOptions} from "../data/parser/date-to-string-parser";
 
 
 /**

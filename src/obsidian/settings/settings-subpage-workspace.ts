@@ -1,5 +1,5 @@
 import {SettingDefinitionItem} from 'obsidian'
-import {DEFAULT_SETTINGS} from '../../data/default-values'
+import {DEFAULT_SETTINGS} from "../../data/consts/default-plugin-settings";
 
 export function createWorkspaceSettings(): SettingDefinitionItem {
   return {

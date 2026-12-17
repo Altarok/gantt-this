@@ -1,10 +1,15 @@
-import {CalendarConfig, PositionalCalendarConfig, RuleBasedCalendarConfig} from '../data/types/calendar-types'
-import {DEFAULT_CAL_DATE_FORMAT, DEFAULT_FALLBACK_CALENDAR} from '../data/default-values'
+import {
+  CalendarConfig,
+  DateFormatComponent,
+  PositionalCalendarConfig,
+  RuleBasedCalendarConfig
+} from '../data/types/calendar-types'
 import {runOffsetCalculations} from '../calculations/calendar-offset-calc'
 import {throwGanttError} from '../data/model/gantt-error'
 import {ChartContext} from '../model/chart-context'
 import {Consts} from '../data/constants'
-import {DateParser} from "../data/parser/event-date-parser";
+import {DateParser} from "../data/parser/string-to-date-parser"
+import {DEFAULT_FALLBACK_CALENDAR} from "../data/consts/default-plugin-settings"
 
 
 export function parseAndCleanCalendar(newCalendarConfig: CalendarConfig,
@@ -70,10 +75,15 @@ function extendPositionalConfigDetails(config: PositionalCalendarConfig): void {
   const {positionalDetails: details} = config
   if (!details) return
 
-  if (details.oneBased !== true) details.oneBased = false
-  if (details.colorAxisDates !== true) details.colorAxisDates = false
-  if (details.hideLeadingUnits !== true) details.hideLeadingUnits = false
+  details.oneBased ??= false
+  details.colorAxisDates ??= false
+  details.hideLeadingUnits ??= false
 }
+
+/**
+ * This is a dangerous workaround!
+ */
+const DEFAULT_CAL_DATE_FORMAT: DateFormatComponent[] = ['year', 'month', 'day'] as const
 
 /**
  * Validates and populates default values for rule-based calendar configurations.

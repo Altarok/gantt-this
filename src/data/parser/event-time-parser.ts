@@ -1,7 +1,8 @@
 import {CalendarConfig} from '../types/calendar-types'
-import {Fraction, TimeOfDay} from '../types/event-types'
+import {TimeOfDay} from '../types/event-types'
 import {TimeOfDayImpl} from '../model/event-time'
 import {throwGanttError} from '../model/gantt-error'
+import {Fraction} from "../types/types"
 
 export const TimeParser = {
   /** Parses raw string input to {@link TimeOfDay} object. */

@@ -2,16 +2,7 @@ import {FrontMatterCache, TFile} from 'obsidian'
 import {GanttItemDisplayType, isTimespan, isTimestamp, NO_GROUP} from '../data/types/event-types'
 import {BasesContext} from '../model/bases-context'
 import {SettingsContext} from '../model/settings-context'
-
-/*
- * TODO use this more often!
- */
-function stripObsidianLinkBrackets(input?: string): string | undefined {
-  if (!input) return input
-  if (input.startsWith('[[') && input.endsWith(']]'))
-    return input.replace(/\[\[|]]/g, '')
-  return input
-}
+import {stripOnlyOuterObsidianLinkBrackets} from "../obsidian/obsidian-utils";
 
 export class FrontmatterReader {
   constructor(private readonly settings: SettingsContext,
@@ -30,14 +21,14 @@ export class FrontmatterReader {
 
   getStartDate(frontMatter: FrontMatterCache, file: TFile): string | undefined {
     const key = this.settings.frontMatterProperty_event_time_start
-    return stripObsidianLinkBrackets(frontMatter[key] as string
+    return stripOnlyOuterObsidianLinkBrackets(frontMatter[key] as string
       ?? this.basesCtx?.readPropertyValue(file, key)
       ?? undefined)
   }
 
   getEndDate(frontMatter: FrontMatterCache, file: TFile): string | undefined {
     const key = this.settings.frontMatterProperty_event_time_end
-    return stripObsidianLinkBrackets(frontMatter[key] as string
+    return stripOnlyOuterObsidianLinkBrackets(frontMatter[key] as string
       ?? this.basesCtx?.readPropertyValue(file, key)
       ?? undefined)
   }

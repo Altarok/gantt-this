@@ -4,9 +4,10 @@ import {GanttItem, RepeatRule} from '../../data/types/event-types'
 import {Css} from '../../data/constants'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
 import {CalendarConfig} from '../../data/types/calendar-types'
-import {DateFormatter} from '../../calculations/dates'
+import {DateFormatter} from '../../data/parser/date-to-string-parser'
 import {formatIntegerWithCommas} from '../../util/math-util'
-import {TimeParser} from "../../data/parser/event-time-parser";
+import {TimeParser} from "../../data/parser/event-time-parser"
+import {StartOrEnd} from "../../data/types/types"
 
 export class TooltipContentBuilder extends TooltipRendererHelper {
   constructor(chartCtx: ChartContext,
@@ -100,15 +101,15 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
     if (item.isTimeSpan) {
 
       const dateRow1 = container.createDiv({cls: Css.tooltip.repeatRow})
-      dateRow1.createSpan({cls, text: `From: ${dateInExtensiveFormat(item, calConfig)}`})
+      dateRow1.createSpan({cls, text: `From: ${dateInExtensiveFormat(item, calConfig, 'start')}`})
 
       const dateRow2 = container.createDiv({cls: Css.tooltip.repeatRow})
-      dateRow2.createSpan({cls, text: `To: ${dateInExtensiveFormat(item, calConfig, false)}`})
+      dateRow2.createSpan({cls, text: `To: ${dateInExtensiveFormat(item, calConfig, 'end')}`})
 
     } else {
 
       const dateRow = container.createDiv({cls: Css.tooltip.repeatRow})
-      dateRow.createSpan({cls, text: `Date: ${dateInExtensiveFormat(item, calConfig)}`})
+      dateRow.createSpan({cls, text: `Date: ${dateInExtensiveFormat(item, calConfig, 'start')}`})
 
     }
   }
@@ -140,9 +141,9 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
   }
 }
 
-function dateInExtensiveFormat(ganttEvent: GanttItem, cc: CalendarConfig, useStartDate = true): string {
-  const date = DateFormatter.forTooltip(ganttEvent, cc, useStartDate ? 'start' : 'end')
-  const timeOfDay = useStartDate ? ganttEvent.startTimeOfDay : ganttEvent.endTimeOfDay
+function dateInExtensiveFormat(ganttEvent: GanttItem, cc: CalendarConfig, whichDate: StartOrEnd): string {
+  const date = DateFormatter.forTooltip(ganttEvent, cc, whichDate)
+  const timeOfDay = ganttEvent.getTimeOfDay(whichDate)
   const time = timeOfDay ? TimeParser.toHumanReadableTime(timeOfDay, cc, true) : null
   return date + (time ? ` at ${time}` : '')
 }

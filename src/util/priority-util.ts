@@ -15,11 +15,15 @@ function sortGroupOrCalendarSettingsByPriority(objects: Record<string, GroupOrCa
  * @param mappedCalendarConfigs mapped to their respective id
  */
 function sortCalendarAxisByPriority(calendarNames: string[], mappedCalendarConfigs: Record<string, GroupOrCalendarSettings>): void {
-  calendarNames.sort((a, b) => (mappedCalendarConfigs[a]?.priority ?? Infinity) - (mappedCalendarConfigs[b]?.priority ?? Infinity))
+  return sortGroupOrCalendarByPriority(calendarNames, mappedCalendarConfigs)
 }
 
 function sortGroupAxisByPriority(groups: string[], mappedGroupConfigs: Record<string, GroupOrCalendarSettings>): void {
-  groups.sort((a, b) => (mappedGroupConfigs[a]?.priority ?? Infinity) - (mappedGroupConfigs[b]?.priority ?? Infinity))
+  return sortGroupOrCalendarByPriority(groups, mappedGroupConfigs)
+}
+
+function sortGroupOrCalendarByPriority(strings: string[], mappedGroupConfigs: Record<string, GroupOrCalendarSettings>): void {
+  strings.sort((a, b) => (mappedGroupConfigs[a]?.priority ?? Infinity) - (mappedGroupConfigs[b]?.priority ?? Infinity))
 }
 
 function fixGanttGroupPrioritySetupIfBroken(groups: GanttGroup[], mappedGroupConfigs: Record<string, GroupOrCalendarSettings>): void {

@@ -1,8 +1,8 @@
 import {SettingDefinitionItem} from 'obsidian'
 import {PluginSettings} from '../../data/types/settings-types'
 import {GANTT_ITEM_DISPLAY_TYPE_FOR_TIMESTAMP} from '../../data/types/event-types'
-import {DEFAULT_SETTINGS} from '../../data/default-values'
 import {toRecord} from './settings-util'
+import {DEFAULT_SETTINGS} from "../../data/consts/default-plugin-settings";
 
 export function createEventSettings(settings: PluginSettings): SettingDefinitionItem {
   return {
