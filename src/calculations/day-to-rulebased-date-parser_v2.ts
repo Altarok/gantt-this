@@ -11,12 +11,12 @@ function getUnitValue(dateParts: DatePart[], unitName: string): number | undefin
 }
 
 export function parseRuleBasedDate_v2(date: ParsedDate,
-                                      config: RuleBasedCalendarConfig,
+                                      calConfig: RuleBasedCalendarConfig,
                                       options: DateCreationOptions): string {
 
   const dateParts = date.details
 
-  const details = config.ruleBasedDetails
+  const details = calConfig.ruleBasedDetails
   const year = getUnitValue(dateParts, 'year') ?? 1
   const month = getUnitValue(date.details, 'month')
   const day = getUnitValue(date.details, 'day')
@@ -24,24 +24,25 @@ export function parseRuleBasedDate_v2(date: ParsedDate,
   const monthFinal = !options.hideMonths ? resolveMonthLabel(month, details) : undefined
   const dayFinal = !options.hideMonths && !options.hideDays ? day : undefined
 
-  return mergeOutputFormatDateElements(date.days, options, config, year, monthFinal, dayFinal)
+  const weekdayPrefix = dayFinal ? resolveWeekdayLabel(date.days, options, calConfig) : ''
+
+  return mergeOutputFormatDateElements(options, calConfig, weekdayPrefix, year, monthFinal, dayFinal)
 }
 
 /**
  * Formats year, month, and day components according to `calConfig.ruleBasedDetails`.
  */
-function mergeOutputFormatDateElements(absDays: number,
-                                       options: DateCreationOptions,
+function mergeOutputFormatDateElements(options: DateCreationOptions,
                                        calConfig: RuleBasedCalendarConfig,
+                                       weekdayPrefix: string,
                                        year: number,
                                        month?: string,
                                        day?: number): string {
   const format: DateFormatComponent[] = getDateFormat(options.forceInputFormat, calConfig.ruleBasedDetails)
   const displayedYear = shiftYearIfNeeded(year, calConfig.ruleBasedDetails.noYearZero)
-  const weekdayPrefix = resolveWeekdayLabel(absDays, options, calConfig)
 
   const outputParts: string[] = format.map(component => {
-    if (component === 'year') return shortenLargeNumber(/* displayedYear. */year, true, 0)
+    if (component === 'year') return shortenLargeNumber(displayedYear.year, true, 0)
     if (component === 'month' && (options.forceInputFormat || !options.hideMonths)) return month ?? ''
     if (component === 'day' && (options.forceInputFormat || !options.hideDays)) {
       return day !== undefined ? day.toString().padStart(2, '0') : ''
@@ -51,12 +52,10 @@ function mergeOutputFormatDateElements(absDays: number,
 
 
   const epochSuffix = getEpochSuffix(year, calConfig)
-  return (
-    weekdayPrefix
+  return weekdayPrefix
     + (!epochSuffix ? displayedYear.sign : '')
     + outputParts.filter(Boolean).join(calConfig.delimiter)
     + epochSuffix
-  )
 }
 
 function getDateFormat(useInput: boolean, ruleBasedDetails: RuleBasedDetails): DateFormatComponent[] {
@@ -64,8 +63,9 @@ function getDateFormat(useInput: boolean, ruleBasedDetails: RuleBasedDetails): D
 }
 
 function shiftYearIfNeeded(yearValue: number, noYearZero: boolean | undefined): { year: number, sign: '-' | '' } {
-  const y = (noYearZero === true && yearValue <= 0) ? yearValue - 1 : yearValue
-  return {year: Math.abs(y), sign: y < 0 ? '-' : ''}
+  // const y = (noYearZero === true && yearValue <= 0) ? yearValue - 1 : yearValue
+  const isNegative = noYearZero ? yearValue < 1 : yearValue < 0
+  return {year: Math.abs(yearValue), sign: isNegative ? '-' : ''}
 }
 
 function getEpochSuffix(year: number, config: RuleBasedCalendarConfig): string {

@@ -1,15 +1,15 @@
 import {ChartContext} from '../../model/chart-context'
-import {GanttItem} from '../../data/types/event-types'
+import {GanttItem, ParsedDate} from '../../data/types/event-types'
 import {GanttRenderEngine} from '../../render/svg-drawer'
 import {GanttChartView} from '../../view/gantt-chart-view'
 import {debug} from '../../util/debug'
 import {resolveEventTarget} from '../../ctrl/event-target-resolver'
-import {DateFormatter} from '../../calculations/dates'
+import {DateFormatter, StartOrEnd} from '../../calculations/dates'
 import {CalendarConfig} from '../../data/types/calendar-types'
 import {formatIntegerWithCommas, shortenLargeNumber} from '../../util/math-util'
 import {Point} from '../../data/types/render-types'
 
-type Pointer = 'start' | 'end' | undefined
+type Pointer = StartOrEnd | undefined
 
 /**
  * Ephemeral ruler overlay that measures time distance from a clicked event
@@ -24,13 +24,18 @@ export class TimeDistanceRuler {
   private readonly targetDot: SVGCircleElement
   private readoutEl: HTMLDivElement | null = null
 
+  private readonly anchorDate: ParsedDate
   private readonly anchorDays: number
   private readonly anchorX: number
   private readonly anchorY: number
   private readonly anchorPointer: Pointer
+
   private targetX = 0
   private targetY = 0
   private destroyed = false
+
+  // private targetDate?: ParsedDate
+  private targetDays: number
   private targetPointer: Pointer
 
   private readonly handleMouseMoveBound: (e: MouseEvent) => void
@@ -52,8 +57,13 @@ export class TimeDistanceRuler {
 
     const svgPoint = this.clientToSvgPoint(mouseEvent.clientX, mouseEvent.clientY)
     const anchorDayData = this.resolveAnchorDays(this.ganttEvent, svgPoint.x)
-    this.anchorDays = anchorDayData.absoluteDay
+
+    this.anchorDate = anchorDayData.date
+    this.anchorDays = anchorDayData.date.days
     this.anchorPointer = anchorDayData.pointer
+
+    this.targetDays = this.anchorDays
+
     this.anchorX = this.renderEngine.getXPosition(this.anchorDays)
     this.anchorY = this.resolveAnchorY(svgPoint.y, this.eventSvgEl)
 
@@ -101,19 +111,19 @@ export class TimeDistanceRuler {
   }
 
   private resolveAnchorDays(ganttEvent: GanttItem,
-                            clickSvgX: number): { absoluteDay: number, pointer: Pointer } {
+                            clickSvgX: number): { date: ParsedDate, pointer: Pointer } {
     if (ganttEvent.isTimeSpan) {
       const startX = this.renderEngine.getXPosition(ganttEvent.startDay)
       const endX = this.renderEngine.getXPosition(ganttEvent.endDay)
       const distToStart = Math.abs(clickSvgX - startX)
       const distToEnd = Math.abs(clickSvgX - endX)
       if (distToEnd < distToStart) {
-        return {absoluteDay: ganttEvent.endDay, pointer: 'end'}
+        return {date: ganttEvent.parsedEndDate, pointer: 'end'}
       } else {
-        return {absoluteDay: ganttEvent.startDay, pointer: 'start'}
+        return {date: ganttEvent.parsedStartDate, pointer: 'start'}
       }
     }
-    return {absoluteDay: ganttEvent.startDay, pointer: undefined}
+    return {date: ganttEvent.parsedStartDate, pointer: undefined}
   }
 
   private resolveAnchorY(fallbackSvgY: number, eventSvg?: SVGElement): number {
@@ -175,7 +185,8 @@ export class TimeDistanceRuler {
     const targetEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, targetHtml, {allowEra: false})
 
     const svgPoint: Point = this.clientToSvgPoint(mouseEvent.clientX, mouseEvent.clientY)
-    let targetDays: number
+    // let targetDate: ParsedDate | undefined
+    // let targetDays: number
 
     if (targetEvent) {
 
@@ -183,10 +194,13 @@ export class TimeDistanceRuler {
         ?? targetHtml?.closest<SVGElement>('[data-id]')
         ?? undefined
 
-      const targetDayData = this.resolveAnchorDays(targetEvent, svgPoint.x);
-      targetDays = targetDayData.absoluteDay
+      const targetDayData = this.resolveAnchorDays(targetEvent, svgPoint.x)
+
+      // this.targetDate = targetDayData.date
+      this.targetDays = targetDayData.date.days
       this.targetPointer = targetDayData.pointer
-      this.targetX = this.renderEngine.getXPosition(targetDays)
+
+      this.targetX = this.renderEngine.getXPosition(this.targetDays)
       this.targetY = this.resolveAnchorY(svgPoint.y, targetEventSvgEl)
 
       this.targetDot.setAttribute('cx', String(this.targetX))
@@ -194,7 +208,9 @@ export class TimeDistanceRuler {
       this.targetDot.setAttribute('visibility', 'visible')
 
     } else {
-      targetDays = this.renderEngine.getDayFromPosition(svgPoint.x)
+      // this.targetDate = undefined
+      this.targetPointer = undefined
+      this.targetDays = this.renderEngine.getDayFromPosition(svgPoint.x)
 
       this.targetX = svgPoint.x
       this.targetY = svgPoint.y
@@ -202,18 +218,18 @@ export class TimeDistanceRuler {
       this.targetDot.setAttribute('visibility', 'hidden')
     }
 
-    debug.info(`showTimeDiff >> target day ${targetDays}`)
+    debug.info(`showTimeDiff >> target day ${this.targetDays}`)
     this.rulerLine.setAttribute('x2', String(this.targetX))
     this.rulerLine.setAttribute('y2', String(this.targetY))
 
-    this.showTimeDiff(targetDays, svgPoint, targetEvent)
+    this.showTimeDiff(svgPoint, targetEvent)
 
   }
 
-  showTimeDiff(targetDays: number, svgPoint: Point, targetEvent?: GanttItem) {
+  showTimeDiff(svgPoint: Point, targetEvent?: GanttItem) {
     this.readoutEl?.remove()
 
-    this.readoutEl = this.createDistanceReadout(targetDays, targetEvent)
+    this.readoutEl = this.createDistanceReadout(targetEvent)
     const chartRect = this.view.chartContainer.getBoundingClientRect()
 
     const clipEl = this.view.chartContainer.closest('.view-content') ?? this.view.chartContainer.parentElement
@@ -227,34 +243,36 @@ export class TimeDistanceRuler {
     this.readoutEl.style.top = `${top}px`
   }
 
-  private createDistanceReadout(targetDays: number, targetEvent?: GanttItem): HTMLDivElement {
-    debug.log(`createDistanceReadout >> ${this.anchorDays} -> ${targetDays}`)
+  private createDistanceReadout(targetEvent?: GanttItem): HTMLDivElement {
+    debug.log(`createDistanceReadout >> ${this.anchorDays} -> ${this.targetDays}`)
 
     const anchorCalConfig = this.chartCtx.calendarCache.get(this.ganttEvent.calendarId)
 
     const el: HTMLDivElement = this.view.chartContainer.createDiv('gt-distance-readout')
-    this.renderDelta(el, targetDays, anchorCalConfig)
+    this.renderDelta(el, anchorCalConfig)
     this.renderSeparator(el)
 
     if (anchorCalConfig) {
       this.renderAnchorDate(el, anchorCalConfig)
-      this.renderTargetDate(el, anchorCalConfig, targetDays, targetEvent)
+      this.renderTargetDate(el, anchorCalConfig, targetEvent)
     }
 
     debug.log(`createDistanceReadout <<`)
     return el
   }
 
-  private renderDelta(readout: HTMLDivElement, targetDays: number, anchorCalConfig?: CalendarConfig): void {
+  private renderDelta(readout: HTMLDivElement, anchorCalConfig?: CalendarConfig): void {
 
     const deltaLine = readout.createDiv({cls: 'gt-distance-readout-title'})
 
-    const absoluteDiffDays = Math.abs(targetDays - this.anchorDays)
-    const direction = targetDays > this.anchorDays ? '+' : '-'
+    const absoluteDiffDays = Math.abs(this.targetDays - this.anchorDays)
     if (absoluteDiffDays === 0) {
       deltaLine.textContent = `+-0 days`
       return
-    } else if (absoluteDiffDays === 1) {
+    }
+
+    const direction = this.targetDays > this.anchorDays ? '+' : '-'
+    if (absoluteDiffDays === 1) {
       deltaLine.textContent = `${direction}1 day`
       return
     }
@@ -271,15 +289,22 @@ export class TimeDistanceRuler {
   }
 
   private renderAnchorDate(readout: HTMLDivElement, anchorCalConfig: CalendarConfig) {
-    const anchorDateLabel = DateFormatter.forTimeDiff(this.anchorDays, anchorCalConfig)
+    const anchorDateLabel = DateFormatter.forTimeDiffWithDate(this.ganttEvent, anchorCalConfig, this.anchorPointer!)
     const fromLine = readout.createDiv({cls: 'gt-distance-readout-value'})
     fromLine.textContent = `From: ${anchorDateLabel}, (${dateNamePrefix(this.anchorPointer)}'${this.ganttEvent.name}')`
   }
 
-  private renderTargetDate(readout: HTMLDivElement, anchorCalConfig: CalendarConfig, targetDays: number,
+  private renderTargetDate(readout: HTMLDivElement, anchorCalConfig: CalendarConfig,
                            targetEvent?: GanttItem) {
     const targetCalConfig = targetEvent ? this.chartCtx.calendarCache.get(targetEvent?.calendarId) : undefined
-    const targetDateLabel = DateFormatter.forTimeDiff(targetDays, targetCalConfig ?? anchorCalConfig)
+
+    let targetDateLabel: string
+
+    if (targetCalConfig && targetEvent && this.targetPointer)
+      targetDateLabel = DateFormatter.forTimeDiffWithDate(targetEvent, targetCalConfig, this.targetPointer)
+    else
+      targetDateLabel = DateFormatter.forTimeDiffWithDays(this.targetDays, targetCalConfig ?? anchorCalConfig)
+
     const toLine = readout.createDiv({cls: 'gt-distance-readout-value'})
     const suffix = targetEvent ? `, (${dateNamePrefix(this.targetPointer)}'${targetEvent.name}')` : ''
     toLine.textContent = `To: ${targetDateLabel}${suffix}`

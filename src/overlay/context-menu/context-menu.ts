@@ -1,6 +1,6 @@
 import {Menu, MenuItem} from 'obsidian'
 import FantasyGanttPlugin from '../../main'
-import {Popup} from '../../overlay/popup'
+import {Popup} from '../popup'
 import {GanttRenderEngine} from '../../render/svg-drawer'
 import {ChartContext} from '../../model/chart-context'
 import {resolveEventTarget} from '../../ctrl/event-target-resolver'
@@ -59,25 +59,28 @@ export class ContextMenuBuilder {
 
   build() {
     this.view.chartContainer.addEventListener('contextmenu', (event: MouseEvent) => {
-      event.preventDefault() // prevents standard browser context menu TODO instead extend?
+      event.preventDefault() // prevents standard browser context menu
 
       const menu = new Menu()
 
       const target = event.target as HTMLElement
       const ganttEvent: GanttItem | undefined = resolveEventTarget(this.renderEngine.rawData, target, {allowEra: true})
       if (ganttEvent?.filepath) {
-        // Todo add isMobile check
-        this.addHeaderItem_EventDate(menu, ganttEvent, event)
-        // this.addSeparator(menu)
+
+        const renderedSomething = this.addHeaderItem_EventDate(menu, ganttEvent, event)
+        if (renderedSomething) this.addSeparator(menu)
+
         this.addMenuItem_ChangeGroup(menu, ganttEvent)
         this.addMenuItem_ChangeShape(menu, ganttEvent, event.x, event.y)
         this.addMenuItem_ChangeIcon(menu, ganttEvent, event.x, event.y)
         this.addSeparator(menu)
+
         this.addMenuItem_OpenInNewTab(menu, ganttEvent.filepathWithHeader)
         this.addMenuItem_OpenToTheRight(menu, ganttEvent.filepathWithHeader)
         this.addMenuItem_OpenInNewWindow(menu, ganttEvent.filepathWithHeader)
         this.addMenuItem_ShowInSystemExplorer(menu, ganttEvent.filepath)
         this.addSeparator(menu)
+
       }
       this.addCopySvgAsPngMenuItem(menu)
 
@@ -87,13 +90,13 @@ export class ContextMenuBuilder {
 
   private addHeaderItem_EventDate(menu: Menu,
                                   ganttEvent: GanttItem,
-                                  mouseEvent: MouseEvent) {
+                                  mouseEvent: MouseEvent): boolean {
 
     const calConfig = this.chartContext.calendarCache.get(ganttEvent.calendarId)
-    if (!calConfig) return
+    if (!calConfig) return false
 
     const formattedStartDate = DateFormatter.forContextMenu(ganttEvent, calConfig, 'start')
-    if (!formattedStartDate) return
+    if (!formattedStartDate) return false
 
     if (ganttEvent.isTimeSpan) {
       const formattedEndDate = DateFormatter.forContextMenu(ganttEvent, calConfig, 'end')
@@ -103,18 +106,13 @@ export class ContextMenuBuilder {
       menu.addItem(item => item.setIcon('calendar').setTitle(formattedStartDate).setDisabled(true))
     }
 
+    if (this.chartContext.isDesktop)
+      menu.addItem(item => item.setIcon('ruler').setTitle('Measure time distance').onClick(() => {
+        this.chartContext.stateMachine.startMeasuring()
+        this.chartContext.createTimeDistanceRuler(this.renderEngine, ganttEvent, mouseEvent)
+      }))
 
-    if (this.chartContext.isDesktop) menu.addItem(item => item
-    .setIcon('ruler')
-    .setTitle('Measure time distance')
-    .onClick(() => {
-      this.chartContext.stateMachine.startMeasuring()
-      this.chartContext.createTimeDistanceRuler(this.renderEngine, ganttEvent, mouseEvent)
-    }))
-    /*
-     * TODO skip day / month in createAxisDate when input hs no day or month
-     */
-    this.addSeparator(menu)
+    return true
   }
 
   /** Context menu option: Copy current view port of SVG to clipboard as PNG */

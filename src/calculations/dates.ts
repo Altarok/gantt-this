@@ -5,30 +5,9 @@ import {GanttItem, ParsedDate} from "../data/types/event-types";
 import {parseRuleBasedDate_v2} from "./day-to-rulebased-date-parser_v2";
 import {parseDaysToPositionalDateString_v2} from "./day-to-positional-date-parser_v2";
 
-type StartOrEnd = 'start' | 'end'
-
-export const DateFormatter = {
-
-  // --- v1 ---
-
-  /** Creates date for calendar axis. Called a lot! */
-  forAxis,
-  /** Creates date in input format, estimates may be shortened. Hides weekdays. Called when measuring time differences. */
-  forTimeDiff,
-  /** Parses `'today'` date with calendar's `input date format`. Also omits weekdays. */
-  forToday,
-
-  // --- v2 ---
-
-  /** Creates date in input format, estimates may be shortened. Hides weekdays. Called upon creation of context menu. */
-  forContextMenu,
-  /** Contains full names of weekdays. Called when hovering events. */
-  forTooltip
-}
-
 export type DateCreationOptions = {
   /**
-   * Forces usage of calendar's `input date format` (as opposed to default `output date format`). Default: false
+   * Forces usage of calendar's `input date format`. Default: false
    */
   forceInputFormat: boolean
   /**
@@ -42,20 +21,39 @@ export type DateCreationOptions = {
 }
 
 const defaultOptions: DateCreationOptions = {
-  forceInputFormat: false,
-  useFullWeekdayNames: false,
-  isEstimate: false,
-  hideDays: false,
-  hideMonths: false,
-  hideWeekdays: false,
+  forceInputFormat: false, useFullWeekdayNames: false, isEstimate: false,
+  hideDays: false, hideMonths: false, hideWeekdays: false,
 }
+
+export type StartOrEnd = 'start' | 'end'
+
+export const DateFormatter = {
+
+  // --- v1 ---
+
+  /** Creates date for calendar axis. Called a lot! */
+  forAxis,
+  /** Creates date in input format, estimates may be shortened. Hides weekdays. Called when measuring time differences. */
+  forTimeDiffWithDays,
+  /** Parses `'today'` date with calendar's `input date format`. Also omits weekdays. */
+  forToday,
+
+  // --- v2 ---
+
+  /** Creates date in input format, estimates may be shortened. Hides weekdays. Called upon creation of context menu. */
+  forContextMenu,
+  /** Creates date in input format, estimates may be shortened. Hides weekdays. Called when measuring time differences. */
+  forTimeDiffWithDate,
+  /** Contains full names of weekdays. Called when hovering events. */
+  forTooltip
+}
+
 
 function forAxis(days: number, calConfig: CalendarConfig, partialOptions: Partial<DateCreationOptions> = {}): string {
   return formatDate_v1(days, calConfig, {...defaultOptions, ...partialOptions})
 }
 
-
-function forTimeDiff(days: number, calConfig: CalendarConfig): string {
+function forTimeDiffWithDays(days: number, calConfig: CalendarConfig): string {
   return formatDate_v1(days, calConfig, {...defaultOptions, hideWeekdays: true})
 }
 
@@ -81,15 +79,17 @@ function formatDate_v1(days: number,
 
 }
 
-
 function forContextMenu(ganttEvent: GanttItem, calConfig: CalendarConfig, whichDate: StartOrEnd): string {
-  return formatDate_v2(ganttEvent, calConfig, whichDate, {...defaultOptions, forceInputFormat: true})
+  return formatDate_v2(ganttEvent, calConfig, whichDate, defaultOptions)
+}
+
+function forTimeDiffWithDate(ganttEvent: GanttItem, calConfig: CalendarConfig, whichDate: StartOrEnd): string {
+  return formatDate_v2(ganttEvent, calConfig, whichDate, {...defaultOptions, hideWeekdays: true})
 }
 
 function forTooltip(ganttEvent: GanttItem, calConfig: CalendarConfig, whichDate: StartOrEnd): string {
   return formatDate_v2(ganttEvent, calConfig, whichDate, {...defaultOptions, useFullWeekdayNames: true})
 }
-
 
 function formatDate_v2(ganttEvent: GanttItem,
                        calConfig: CalendarConfig,

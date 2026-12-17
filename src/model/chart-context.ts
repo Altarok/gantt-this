@@ -147,9 +147,6 @@ export class ChartContext {
   }
 
   private openFile(filePath: string, newLeaf: 'tab' | 'split' | 'window' | boolean) {
-    /*
-     * TODO add source (empty string in next line)
-     */
     try {
       void this.workspace.openLinkText(filePath, this.chartFilePath, newLeaf)
     } catch (err) {
