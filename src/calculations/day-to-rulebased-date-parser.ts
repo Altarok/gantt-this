@@ -156,12 +156,12 @@ function mergeOutputFormatDateElements(absDays: number,
                                        calConfig: RuleBasedCalendarConfig,
                                        year: number, month?: string, day?: number) {
 
-  const format: DateFormatComponent[] = getDateFormat(options.asInput, calConfig.ruleBasedDetails)
+  const format: DateFormatComponent[] = getDateFormat(options.forceInputFormat, calConfig.ruleBasedDetails)
 
   const displayedYear: { year: number, sign: '-' | '' } = shiftYearIfNeeded(year, calConfig.ruleBasedDetails.noYearZero)
 
   let weekdayStr: string | undefined = undefined
-  if (!options.hideWeekdays) if (!options.asInput && !options.hideDays && calConfig.weekdays) {
+  if (!options.hideWeekdays) if (!options.forceInputFormat && !options.hideDays && calConfig.weekdays) {
     const totalDays = absDays - calConfig.offsetToDayZero - calConfig.weekdays?.offset - 1 /* -1 for human to array shift */
     const dayCount = calConfig.weekdays.dayCount
     const dayIndex = ((totalDays % dayCount) + dayCount) % dayCount
@@ -171,8 +171,8 @@ function mergeOutputFormatDateElements(absDays: number,
 
   const outputParts: string[] = format.map(component => {
     if (component === 'year') return shortenLargeNumber(displayedYear.year, true, 0)
-    if (component === 'month' && (options.asInput || !options.hideMonths)) return month ?? ''
-    if (component === 'day' && (options.asInput || !options.hideDays)) return day?.toString().padStart(2, '0') ?? ''
+    if (component === 'month' && (options.forceInputFormat || !options.hideMonths)) return month ?? ''
+    if (component === 'day' && (options.forceInputFormat || !options.hideDays)) return day?.toString().padStart(2, '0') ?? ''
     return ''
   })
 

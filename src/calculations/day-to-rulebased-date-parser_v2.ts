@@ -36,14 +36,14 @@ function mergeOutputFormatDateElements(absDays: number,
                                        year: number,
                                        month?: string,
                                        day?: number): string {
-  const format: DateFormatComponent[] = getDateFormat(options.asInput, calConfig.ruleBasedDetails)
+  const format: DateFormatComponent[] = getDateFormat(options.forceInputFormat, calConfig.ruleBasedDetails)
   const displayedYear = shiftYearIfNeeded(year, calConfig.ruleBasedDetails.noYearZero)
   const weekdayPrefix = resolveWeekdayLabel(absDays, options, calConfig)
 
   const outputParts: string[] = format.map(component => {
     if (component === 'year') return shortenLargeNumber(/* displayedYear. */year, true, 0)
-    if (component === 'month' && (options.asInput || !options.hideMonths)) return month ?? ''
-    if (component === 'day' && (options.asInput || !options.hideDays)) {
+    if (component === 'month' && (options.forceInputFormat || !options.hideMonths)) return month ?? ''
+    if (component === 'day' && (options.forceInputFormat || !options.hideDays)) {
       return day !== undefined ? day.toString().padStart(2, '0') : ''
     }
     return ''
@@ -88,7 +88,7 @@ function resolveMonthLabel(monthIndex: number | undefined, details: RuleBasedDet
 function resolveWeekdayLabel(absDays: number,
                              options: DateCreationOptions,
                              calConfig: RuleBasedCalendarConfig): string {
-  if (options.hideWeekdays || options.asInput || options.hideDays || !calConfig.weekdays) {
+  if (options.hideWeekdays || options.forceInputFormat || options.hideDays || !calConfig.weekdays) {
     return ''
   }
   const totalDays = absDays - calConfig.offsetToDayZero - calConfig.weekdays.offset - 1

@@ -9,8 +9,6 @@ import {
   TimeOfDay
 } from '../types/event-types'
 import {debug} from '../../util/debug'
-import {CalendarConfig} from '../types/calendar-types'
-import {DateFormatter} from '../../calculations/dates'
 
 export class GanttItemImpl implements GanttItem {
   predecessors: EventId[] = []
@@ -98,11 +96,11 @@ export class GanttItemImpl implements GanttItem {
   }
 
   get startDayWithTimeOfDay(): number {
-    return this.startDay + (this.startDate.timeOfDay?.value ?? 0)
+    return this.startDay + (this.startDate.timeOfDay?.fractionOfDay ?? 0)
   }
 
   get endDayWithTimeOfDay(): number {
-    return this.endDay + (this.endDate.timeOfDay?.value ?? 0)
+    return this.endDay + (this.endDate.timeOfDay?.fractionOfDay ?? 0)
   }
 
   get startTimeOfDay(): TimeOfDay | undefined {
@@ -173,10 +171,6 @@ export class GanttItemImpl implements GanttItem {
 
   get parsedEndDate(): ParsedDate {
     return this.endDate
-  }
-
-  formatDateForContextMenu(calendarConfig: CalendarConfig, whichDate: 'start' | 'end'): string {
-    return DateFormatter.forContextMenu(this, calendarConfig, whichDate)
   }
 
 }

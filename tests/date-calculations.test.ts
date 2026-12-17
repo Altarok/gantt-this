@@ -17,20 +17,12 @@ function parseDate(input: string, config: CalendarConfig): ParsedDate {
   return DateParser.fromCleanDate(input, config)
 }
 
-
 function createAxisDate(days: number,
                         calendarConfig: CalendarConfig,
-                        asInput = false,
+                        forceInputFormat = false,
                         hideDays = false,
                         hideMonths = false): string {
-  return DateFormatter.forAxis(days, calendarConfig,
-    {
-      asInput: asInput,
-      hideDays: hideDays,
-      hideMonths: hideMonths,
-      hideWeekdays: false
-    }
-  )
+  return DateFormatter.forAxis(days, calendarConfig, {forceInputFormat, hideDays, hideMonths})
 }
 
 describe('Verify test data is configured correctly', () => {

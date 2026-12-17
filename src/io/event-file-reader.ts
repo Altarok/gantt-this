@@ -108,7 +108,7 @@ export class EventFileReader {
     if (endDateInput && endDate) {
       endDate.timeOfDay ??= fallbackTimeOfDay
 
-      if (endDate.days + (endDate.timeOfDay?.value ?? 0) > startDate.days + (startDate.timeOfDay?.value ?? 0)) {
+      if (endDate.days + (endDate.timeOfDay?.fractionOfDay ?? 0) > startDate.days + (startDate.timeOfDay?.fractionOfDay ?? 0)) {
         isTimeSpan = true
       } else {
         this.chartCtx.addLog('endDateNotAfterStartDate', {end: endDate.display, start: startDate.display}, file)

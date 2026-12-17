@@ -138,7 +138,7 @@ export class GanttRenderEngine {
       groupedMap.forEach((items, groupName) => {
         const {sortedItems, totalLanes} = LaneAssigner.sortEventsIntoLanes(items)
         const groupContentLanes = totalLanes > 0 ? totalLanes : 0
-        const groupHeight = groupContentLanes * this.viewModel.eventRowHeight + this.viewModel.getGroupHeaderHeight
+        const groupHeight = groupContentLanes * this.viewModel.eventRowHeight + this.viewModel.activeGroupHeaderHeight
         this.groups.push({
           name: groupName,
           items: sortedItems,
@@ -302,7 +302,7 @@ export class GanttRenderEngine {
     const firstYValue = this.viewModel.margin.top
     const totalChartHeight = this.calculateTotalChartHeight()
 
-    const headerHeight = this.viewModel.getGroupHeaderHeight
+    const headerHeight = this.viewModel.activeGroupHeaderHeight
 
     this.groups.forEach(group => {
       const groupContentHeight = (group.lanes ?? 1) * this.viewModel.eventRowHeight
@@ -408,7 +408,7 @@ export class GanttRenderEngine {
       }
 
       const content = (g.lanes ?? 1) * this.viewModel.eventRowHeight
-      return acc + this.viewModel.getGroupHeaderHeight + content
+      return acc + this.viewModel.activeGroupHeaderHeight + content
     }, 0)
   }
 

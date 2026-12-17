@@ -1,6 +1,6 @@
 import {ChartContext} from '../../model/chart-context'
 import {GanttRenderEngine} from '../../render/svg-drawer'
-import {GanttItem, RepeatRule, TimeOfDay} from '../../data/types/event-types'
+import {GanttItem, RepeatRule} from '../../data/types/event-types'
 import {Css} from '../../data/constants'
 import {TooltipRendererHelper} from './tooltip-renderer-helper'
 import {CalendarConfig} from '../../data/types/calendar-types'
@@ -95,23 +95,21 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
   private addEventDateBelowTableRow(container: HTMLDivElement,
                                     item: GanttItem,
                                     calConfig: CalendarConfig) {
+    const cls = Css.tooltip.suffixRow /* CSS class */
+
     if (item.isTimeSpan) {
+
       const dateRow1 = container.createDiv({cls: Css.tooltip.repeatRow})
-      dateRow1.createSpan({
-        text: `From: ${dateInExtensiveFormat(item.startDay, calConfig, item.startTimeOfDay)}`,
-        cls: Css.tooltip.suffixRow
-      })
+      dateRow1.createSpan({cls, text: `From: ${dateInExtensiveFormat(item, calConfig)}`})
+
       const dateRow2 = container.createDiv({cls: Css.tooltip.repeatRow})
-      dateRow2.createSpan({
-        text: `To: ${dateInExtensiveFormat(item.endDay, calConfig, item.endTimeOfDay)}`,
-        cls: Css.tooltip.suffixRow
-      })
+      dateRow2.createSpan({cls, text: `To: ${dateInExtensiveFormat(item, calConfig, false)}`})
+
     } else {
+
       const dateRow = container.createDiv({cls: Css.tooltip.repeatRow})
-      dateRow.createSpan({
-        text: `Date: ${dateInExtensiveFormat(item.startDay, calConfig, item.startTimeOfDay)}`,
-        cls: Css.tooltip.suffixRow
-      })
+      dateRow.createSpan({cls, text: `Date: ${dateInExtensiveFormat(item, calConfig)}`})
+
     }
   }
 
@@ -127,7 +125,7 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
   /** Adds absolute start and end day to tooltip. Use to compare events. */
   private addAbsoluteDayCount(container: HTMLDivElement, item: GanttItem) {
     const {startDay, endDay} = item
-    const text = (!Number.isNaN(endDay) && endDay > startDay)
+    const text = item.isTimeSpan
       ? `Absolute days: ${formatIntegerWithCommas(startDay)} to ${formatIntegerWithCommas(endDay)}`
       : `Absolute day: ${formatIntegerWithCommas(startDay)}`
     container.createDiv({text, cls: Css.tooltip.suffixRow})
@@ -142,8 +140,9 @@ export class TooltipContentBuilder extends TooltipRendererHelper {
   }
 }
 
-function dateInExtensiveFormat(days: number, cc: CalendarConfig, timeOfDay?: TimeOfDay): string {
-  const date = DateFormatter.forTooltip(days, cc)
+function dateInExtensiveFormat(ganttEvent: GanttItem, cc: CalendarConfig, useStartDate = true): string {
+  const date = DateFormatter.forTooltip(ganttEvent, cc, useStartDate ? 'start' : 'end')
+  const timeOfDay = useStartDate ? ganttEvent.startTimeOfDay : ganttEvent.endTimeOfDay
   const time = timeOfDay ? Time.toHumanReadableTime(timeOfDay, cc, true) : null
   return date + (time ? ` at ${time}` : '')
 }

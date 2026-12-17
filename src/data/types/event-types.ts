@@ -1,5 +1,4 @@
 import {FrontMatterCache, TFile} from 'obsidian'
-import {CalendarConfig} from './calendar-types'
 
 export const NO_GROUP = ''
 export const DEFAULT_TIMESPAN = 'bar'
@@ -50,9 +49,9 @@ export type Fraction = { nominator: number, denominator: number }
 
 export type TimeOfDay = {
   /** Raw, unchanged time input */
-  input: string
+  rawInput: string
   /** A value between 0 (included) and 1 (excluded) */
-  value: number /* 0 < x < 1 */
+  fractionOfDay: number /* 0 < x < 1 */
   /** Time of day fractions, from biggest to smallest. */
   timeOfDayFractions: Fraction[]
 }
@@ -136,5 +135,4 @@ export type GanttItem = {
   get parsedStartDate(): ParsedDate
   get parsedEndDate(): ParsedDate
 
-  formatDateForContextMenu(calendarConfig: CalendarConfig, whichDate: 'start' | 'end'): string
 }

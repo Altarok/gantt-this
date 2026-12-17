@@ -6,7 +6,7 @@ import {DateCreationOptions} from "../src/calculations/dates";
 import {DateParser} from "../src/data/parser/event-date-parser";
 
 const DefaultOptions: DateCreationOptions = {
-  asInput: false, useFullWeekdayNames: false, isEstimate: false,
+  forceInputFormat: false, useFullWeekdayNames: false, isEstimate: false,
   hideDays: false, hideMonths: false, hideWeekdays: false,
 }
 

@@ -8,10 +8,10 @@ export const Time = {
 function toHumanReadableTime(time: TimeOfDay,
                              calConfig: CalendarConfig,
                              includeNames = false): string | null {
-  if (!time.input || time.timeOfDayFractions.length === 0 || !calConfig.timeOfDay) return null /* fast-fail */
+  if (!time.rawInput || time.timeOfDayFractions.length === 0 || !calConfig.timeOfDay) return null /* fast-fail */
 
   const timeOfDayConfig = calConfig.timeOfDay
-  let result: string = time.input
+  let result: string = time.rawInput
 
   if (includeNames) time.timeOfDayFractions.forEach((fraction, index) => {
 

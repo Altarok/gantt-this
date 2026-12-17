@@ -22,7 +22,7 @@ export class ChartDataLoader {
 
     if (this.chartCtx.hasBasesContext) {
 
-      const queryResults: GroupedQueryResults[] = this.chartCtx.getFilesFilteredByBase
+      const queryResults: GroupedQueryResults[] = this.chartCtx.filesFilteredByBase
 
       if (queryResults.length === 1 && queryResults[0]?.groupName === undefined) {
         debug.info(`getGanttItems -- load from base w/o grouping`)

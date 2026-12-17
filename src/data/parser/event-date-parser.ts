@@ -61,6 +61,13 @@ function extractAndParseRepeatRule(date: string, config: CalendarConfig): { date
   return {date: parts.left, rule}
 }
 
+function extractAndIgnoreRepeatRule(date: string): string {
+  if (!date.includes(' repeat ')) return date /* fast-fail */
+  const parts = splitOnce(date, ' repeat ')
+  return parts.left
+}
+
+
 /**
  * Splits given raw date input at `' '` and tries to parse the part after as time of day.
  * @param date
@@ -70,12 +77,23 @@ function extractAndParseTimeOfDay(date: string, config: CalendarConfig): { date:
   if (!date.includes(' ')) return {date} /* fast-fail */
 
   const parts = splitOnce(date, ' ')
-  if (parts.left && parts.right && /\d+(:\d+)*/.test(parts.right)) {
+  if (parts.left && parts.right && /^\d+(:\d+)*$/.test(parts.right)) {
     const timeOfDay = parseTimeOfDay(parts.right, config)
     /* Actually found time of day ? */
     return {date: parts.left, time: timeOfDay} /* OK */
   }
   return {date} /* slow-fail */
+}
+
+function extractAndIgnoreTimeOfDay(date: string): string {
+  if (!date.includes(' ')) return date /* fast-fail */
+  const parts = splitOnce(date, ' ')
+
+  if (parts.left && parts.right && /^\d+(:\d+)*$/.test(parts.right)) {
+    return parts.left /* Actually found time of day ? Return rest */
+  }
+
+  return date /* slow-fail */
 }
 
 /**
@@ -112,6 +130,8 @@ export function fromRawFrontmatter(rawFrontmatterDate: string,
     const dateAndRule = extractAndParseRepeatRule(rawDate, config)
     rawDate = dateAndRule.date
     repeatRule = dateAndRule.rule
+  } else {
+    rawDate = extractAndIgnoreRepeatRule(rawDate)
   }
 
   /*
@@ -122,6 +142,8 @@ export function fromRawFrontmatter(rawFrontmatterDate: string,
     const dateAndTimeOfDay = extractAndParseTimeOfDay(rawDate, config)
     rawDate = dateAndTimeOfDay.date
     timeOfDay = dateAndTimeOfDay.time
+  } else {
+    rawDate = extractAndIgnoreTimeOfDay(rawDate)
   }
 
   /*

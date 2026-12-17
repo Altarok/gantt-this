@@ -8,6 +8,7 @@ import {GanttItem} from '../../data/types/event-types'
 import {IconPickerModal, IconPickerModalOptions} from './icon-picker-modal'
 import {getAvailableIconIds} from './icon-id-provider'
 import {openColorPicker} from './color-picker'
+import {DateFormatter} from '../../calculations/dates'
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu
@@ -91,11 +92,11 @@ export class ContextMenuBuilder {
     const calConfig = this.chartContext.calendarCache.get(ganttEvent.calendarId)
     if (!calConfig) return
 
-    const formattedStartDate = ganttEvent.formatDateForContextMenu(calConfig, 'start')
+    const formattedStartDate = DateFormatter.forContextMenu(ganttEvent, calConfig, 'start')
     if (!formattedStartDate) return
 
     if (ganttEvent.isTimeSpan) {
-      const formattedEndDate = ganttEvent.formatDateForContextMenu(calConfig, 'end')
+      const formattedEndDate = DateFormatter.forContextMenu(ganttEvent, calConfig, 'end')
       menu.addItem(item => item.setIcon('calendar-arrow-down').setTitle(formattedStartDate).setDisabled(true))
       menu.addItem(item => item.setIcon('calendar-arrow-up').setTitle(formattedEndDate).setDisabled(true))
     } else {
@@ -221,9 +222,8 @@ export class ContextMenuBuilder {
   private addMenuItem_ChangeShape(menu: Menu,
                                   ganttEvent: GanttItem,
                                   x: number, y: number) {
-    const {isTimeSpan} = ganttEvent
 
-    const shapedAndIcons: Record<string, string> = isTimeSpan
+    const shapedAndIcons: Record<string, string> = ganttEvent.isTimeSpan
       ?
       {bar: 'lucide-chart-bar', era: 'lucide-chart-bar-big'}
       : {

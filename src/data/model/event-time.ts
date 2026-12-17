@@ -1,11 +1,11 @@
 import {Fraction, TimeOfDay} from '../types/event-types'
 
-export const NO_TIME_OF_DAY: TimeOfDay = {input: '', value: 0, timeOfDayFractions: []}
+export const NO_TIME_OF_DAY: TimeOfDay = {rawInput: '', fractionOfDay: 0, timeOfDayFractions: []}
 
 export class TimeOfDayImpl implements TimeOfDay {
 
-  constructor(readonly input: string,
-              readonly value: number,
+  constructor(readonly rawInput: string,
+              readonly fractionOfDay: number,
               readonly timeOfDayFractions: Fraction[]) {
   }
 

@@ -171,7 +171,7 @@ export const knownErrors: Record<string, ErrorDef> = {
   invalidFormatTodayDate: {
     level: 'info',
     type: 'date',
-    messageTemplate: `Can't parse {date}. Invalid format.`
+    messageTemplate: `Can't parse date '{date}'. Invalid format.`
   },
   invalid1BasedPositionalDateContainsZero: {
     level: 'warn',
