@@ -1,28 +1,24 @@
-import {SettingsContext} from '../context/settings-context'
 import {GroupOrCalendarSettings} from '../data/types/settings-types'
-import {CalendarColor, CalendarColors, CalendarConfig} from '../data/types/calendar-types'
+import {CalendarColor, CalendarColors} from '../data/types/calendar-types'
 
 export function isValidColor(c?: string): c is string {
   return !!c && (c === 'none' || CSS.supports('color', c))
 }
 
-/* TODO write tests for this */
-export function getCalendarColors(settings: SettingsContext,
-                                  calendarConfig: CalendarConfig,
-                                  config?: GroupOrCalendarSettings): CalendarColors {
-  let axis: CalendarColor = (settings.colorCodeCalendarAxes ? config?.color : null) ?? 'currentColor'
+export function getCalendarColors(useCalColorForCalAxis: boolean,
+                                  calendarConfigColors: string | Partial<CalendarColors> | undefined,
+                                  calendarSettings?: GroupOrCalendarSettings): CalendarColors {
+  let axis: CalendarColor = (useCalColorForCalAxis ? calendarSettings?.color : null) ?? 'currentColor'
   let ticks: CalendarColor = 'currentColor'
   let dates: CalendarColor = 'currentColor'
 
-  const {colors} = calendarConfig
+  const colors = calendarConfigColors
 
   if (colors) {
-    if (typeof colors === 'string') {
-      if (colors === 'none' || CSS.supports('color', colors)) {
-        axis = colors
-        ticks = colors
-        dates = colors
-      }
+    if (typeof colors === 'string' && isValidColor(colors)) { // colors === 'none' || CSS.supports('color', colors)
+      axis = colors
+      ticks = colors
+      dates = colors
     } else if (typeof colors === 'object') {
       if (isValidColor(colors.axis)) axis = colors.axis
       if (isValidColor(colors.dates)) {

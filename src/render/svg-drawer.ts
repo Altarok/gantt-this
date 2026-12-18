@@ -439,7 +439,8 @@ export class GanttRenderEngine {
       if (!calendarConfig) return // continue to next axis
 
       const calBadgeTextContent = calendarConfig.displayName ?? calendarConfig.name ?? calType
-      const calendarColors: CalendarColors = getCalendarColors(this.settings, calendarConfig, this.settings.getCalendarConfig(calType))
+      const calendarColors: CalendarColors = getCalendarColors(this.settings.colorCodeCalendarAxes,
+        calendarConfig.colors, this.settings.getCalendarConfig(calType))
 
       const calStart = calendarConfig.startDay as number ?? -Infinity
       const calEnd = calendarConfig.endDay as number ?? Infinity

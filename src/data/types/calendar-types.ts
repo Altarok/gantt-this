@@ -102,11 +102,7 @@ type BaseCalendarConfig = {
   /** Current date in fantasy world. MUST match the calendar's date format. */
   today?: number
   weekdays?: Weekdays
-  colors?: CalendarColor | {
-    axis?: CalendarColor
-    dates?: CalendarColor
-    ticks?: CalendarColor
-  }
+  colors?: CalendarColor | Partial<CalendarColors>
   timeOfDay?: TimeOfDay
 }
 
