@@ -58,6 +58,7 @@ const baseGregorian: RuleBasedCalendarConfig = {
   ruleBasedDetails: GregorianCalendar.ruleBasedDetails
 }
 
+
 const gregorianNaturalWithoutYearZero: RuleBasedCalendarConfig = {
   ...baseGregorian,
   ruleBasedDetails: {
@@ -78,6 +79,35 @@ const gregorianWithTimeOfDay: RuleBasedCalendarConfig = {
     {unit: 'second', count: 60, names: []}
   ]
 }
+
+/**
+ * Add default time-of-day to gregorian base calendar.
+ * Format: `HH:mm:ss`
+ */
+const fullGregorian: RuleBasedCalendarConfig = {
+  ...gregorianWithTimeOfDay,
+  ruleBasedDetails: {
+    ...gregorianWithTimeOfDay.ruleBasedDetails,
+    format: ['year', 'month', 'day'],
+    outputFormat: ['day', 'month', 'year']
+  },
+  weekdays: {
+    dayCount: 7,
+    offset: 0,
+    days: [
+      {short: 'Mon', name: 'Monday'},
+      {short: 'Tue', name: 'Tuesday'},
+      {short: 'Wed', name: 'Wednesday'},
+      {short: 'Thu', name: 'Thursday'},
+      {short: 'Fri', name: 'Friday'},
+      {short: 'Sat', name: 'Saturday'},
+      {short: 'Sun', name: 'Sunday'}
+    ]
+  },
+  bcSuffix: 'BCE',
+  adSuffix: 'CE'
+}
+
 
 /**
  * Add custom time-of-day to gregorian base calendar.
@@ -221,6 +251,20 @@ const moonCalculationTestConfigs = {
   withMediumCycle_20: {...baseGregorian, moons: [{cycle: 20, offset: 0, color: '#ff0000'}]}
 }
 
+/**
+ * Multiple moon calculation calendar configurations.
+ */
+const weekdayCalculationTestConfigs = {
+  realWorldWeekdays: fullGregorian,
+  withInvalidBcAndAdSuffixes: {...fullGregorian, bcSuffix: '', adSuffix: undefined},
+  withEmptyWeekdayArray: {...fullGregorian, weekdays: {dayCount: 0, offset: 0, days: []}},
+  withInvalidDayCount: {...fullGregorian, weekdays: {dayCount: 7, offset: 0, days: [{name: 'OnlyOne'}]}},
+  withDaysPartiallyMissingAShortName: {
+    ...fullGregorian,
+    weekdays: {dayCount: 2, offset: 0, days: [{name: 'First day'}, {name: 'Second day', short: 'Sec'}]}
+  },
+
+}
 
 export const TestCalendarConfigs = {
   /** Base rule-based  CalendarConfig mock */
@@ -234,6 +278,7 @@ export const TestCalendarConfigs = {
   gregorianWithTimeOfDay, // adds time-of-day
   gregorianWithCustomTimeOfDay, // adds custom time-of-day
   gregorianNaturalWithoutYearZero, // natural time-measuring without year zero
+  fullGregorian, // includes time-of-day and weekdays
 
   sciFi,
 
@@ -252,7 +297,10 @@ export const TestCalendarConfigs = {
   zotaranZeroBasedWithoutLeadingZeros,
 
   /** Record containing multiple moon calculation calendar configurations. */
-  moonCalculationTestConfigs
+  moonCalculationTestConfigs,
+
+  /** Record containing multiple weekday calculation calendar configurations. */
+  weekdayCalculationTestConfigs
 }
 
 export function getModifiableBullshitConfig(): RuleBasedCalendarConfig {
@@ -291,8 +339,7 @@ export function createPositionalConfig(overrides: Partial<PositionalCalendarConf
 
 export function createGregorianRuleConfig(overrides: Partial<RuleBasedCalendarConfig> = {}): RuleBasedCalendarConfig {
   return {
-    ...baseRuleBasedCalendarMock,
-    ...GregorianCalendar,
+    ...fullGregorian,
     ...overrides
   }
 }

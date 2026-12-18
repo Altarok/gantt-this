@@ -153,8 +153,8 @@ function parseDateWithPositionalConfig(date: string,
                                        calendarConfig: PositionalCalendarConfig): ParsedDate {
   const {delimiter} = calendarConfig
   const units = calendarConfig.positionalUnits ?? []
-  const hideLeadingUnit = calendarConfig.positionalDetails?.hideLeadingUnits ?? false
-  const oneBased = calendarConfig.positionalDetails?.oneBased ?? false
+  const hideLeadingUnit = calendarConfig.positionalDetails.hideLeadingUnits
+  const oneBased = calendarConfig.positionalDetails.oneBased
   const emptyValue = oneBased ? '1' : '0'
 
   /*

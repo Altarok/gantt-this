@@ -46,17 +46,10 @@ function parsePositionalDateSegments(date: ParsedDate,
 
   const unitsCount = config.positionalUnits.length
   if (unitsCount === 0) return null
-  // let localDays = days - config.offsetToDayZero
-  //
-  // let sign = ''
-  // if (localDays < 1) {
-  //   sign = '-'
-  //   localDays = Math.abs(localDays - 1)
-  // }
   const sign = date.days - config.offsetToDayZero < 1 ? '-' : ''
 
-  let hideLeadingUnit = config.positionalDetails?.hideLeadingUnits ?? false
-  const isOneBased: boolean = config.positionalDetails?.oneBased ?? false /* as opposed to zero-based */
+  let hideLeadingUnit = config.positionalDetails.hideLeadingUnits
+  const isOneBased: boolean = config.positionalDetails.oneBased /* as opposed to zero-based */
   const segments: { digit: number, color?: string }[] = []
 
   const unhideThreshold = isOneBased ? 1 : 0

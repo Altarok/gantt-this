@@ -15,8 +15,21 @@ export type Weekday = {
 }
 
 export type Weekdays = {
+  /**
+   * Moves start of week relative to calendar.
+   * Positive values move the week's start into the future (right),
+   * while negative values move the week's start into the past (left).
+   * 0 means the calendar's first day's weekday equals the first entry in the {@link Weekdays#days} array.
+   * 2 means the calendar's third day's weekday equals the first entry in the {@link Weekdays#days} array.
+   */
   offset: number
+  /**
+   * Size of {@link Weekdays#days} array.
+   */
   dayCount: number
+  /**
+   * Names of weekdays in order of appearance.
+   */
   days: Weekday[]
 }
 
@@ -118,7 +131,7 @@ export type RuleBasedCalendarConfig = BaseCalendarConfig & {
 export type PositionalCalendarConfig = BaseCalendarConfig & {
   type: 'positional',
   positionalUnits: PositionalUnit[]
-  positionalDetails?: PositionalDetails
+  positionalDetails: PositionalDetails
 }
 
 

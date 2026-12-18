@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest'
 import {PositionalCalendarConfig} from '../src/data/types/calendar-types'
 import {DateParser} from "../src/data/parser/string-to-date-parser";
 import {DateCreationOptions} from "../src/data/types/parameter-option-types";
-import {parseDaysToPositionalDateString} from "../src/data/parser/day-to-positional-date-parser";
+import {parseDaysToPositionalDateString} from "../src/data/parser/day-to-positional-sdate-parser";
 import {TestCalendarConfigs} from "./test-configs"
 
 const zotaranOneBasedConfig = TestCalendarConfigs.zotaranOneBased

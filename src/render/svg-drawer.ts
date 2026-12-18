@@ -24,7 +24,7 @@ import {getCalendarColors} from '../util/calendar-utils'
 import {LaneAssigner} from './vertical-lane-assigner'
 import {StateMachine} from '../ctrl/state-machine'
 import {DateFormatter} from "../data/parser/date-to-string-parser";
-import {parseDaysToPositionalDateStringWithColor} from "../data/parser/day-to-positional-date-parser";
+import {parseDaysToPositionalDateStringWithColor} from "../data/parser/day-to-positional-sdate-parser";
 
 export class GanttRenderEngine {
   readonly svgDrawerUtil: SvgDrawerUtil
@@ -503,7 +503,7 @@ export class GanttRenderEngine {
         }
 
         if (calendarColors.dates !== 'none' && xPos - lastTextX > 80) {
-          if (calendarConfig.type === 'positional' && calendarConfig.positionalDetails?.colorAxisDates) {
+          if (calendarConfig.type === 'positional' && calendarConfig.positionalDetails.colorAxisDates) {
             const coloredDateData: ColoredDateData | null = parseDaysToPositionalDateStringWithColor(currDays, calendarConfig)
             if (coloredDateData) this.view.drawColouredCalAxisDate(ticksG, coloredDateData, xPos)
             lastTextX = xPos

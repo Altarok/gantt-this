@@ -1,7 +1,8 @@
-import {DateFormatComponent, RuleBasedCalendarConfig, RuleBasedDetails} from "../types/calendar-types";
+import {DateFormatComponent, RuleBasedCalendarConfig} from "../types/calendar-types";
 import {DateCreationOptions} from "../types/parameter-option-types";
 import {isCustomLeapYear, isGregorianLeapYear} from "../../calculations/leap-year-calc";
 import {shortenLargeNumber} from "../../util/math-util";
+import {ParseUtilsRuleBased} from "../../util/parser-util";
 
 /**
  * Calculates days from 0001-01-01 (Day 1) to Jan 1st of `year`.
@@ -155,18 +156,12 @@ function mergeOutputFormatDateElements(absDays: number,
                                        calConfig: RuleBasedCalendarConfig,
                                        year: number, month?: string, day?: number) {
 
-  const format: DateFormatComponent[] = getDateFormat(options.forceInputFormat, calConfig.ruleBasedDetails)
+  const format: DateFormatComponent[] = ParseUtilsRuleBased.getDateFormat(options, calConfig)
 
   const displayedYear: { year: number, sign: '-' | '' } = shiftYearIfNeeded(year, calConfig.ruleBasedDetails.noYearZero)
 
-  let weekdayStr: string | undefined = undefined
-  if (!options.hideWeekdays) if (!options.forceInputFormat && !options.hideDays && calConfig.weekdays) {
-    const totalDays = absDays - calConfig.offsetToDayZero - calConfig.weekdays?.offset - 1 /* -1 for human to array shift */
-    const dayCount = calConfig.weekdays.dayCount
-    const dayIndex = ((totalDays % dayCount) + dayCount) % dayCount
-    const weekday = calConfig.weekdays?.days[dayIndex]
-    weekdayStr = options.useFullWeekdayNames ? weekday?.name : (weekday?.short ?? weekday?.name)
-  }
+
+  let weekdayStr: string = ParseUtilsRuleBased.resolveWeekdayLabel(absDays, options, calConfig)
 
   const outputParts: string[] = format.map(component => {
     if (component === 'year') return shortenLargeNumber(displayedYear.year, true, 0)
@@ -175,25 +170,16 @@ function mergeOutputFormatDateElements(absDays: number,
     return ''
   })
 
-  const epochSuffix = getEpochSuffix(absDays, calConfig)
-  const dayPrefix = weekdayStr ? `${weekdayStr}, ` : ''
-  return dayPrefix
+  const epochSuffix = ParseUtilsRuleBased.getEpochSuffix(absDays, calConfig)
+  return weekdayStr
     + (!epochSuffix ? displayedYear.sign : '')
     + outputParts.filter(Boolean).join(calConfig.delimiter)
     + epochSuffix
 }
 
-function getDateFormat(useInput: boolean, ruleBasedDetails: RuleBasedDetails): DateFormatComponent[] {
-  return useInput ? ruleBasedDetails.format : ruleBasedDetails.outputFormat
-}
 
 function shiftYearIfNeeded(yearValue: number, noYearZero: boolean | undefined): { year: number, sign: '-' | '' } {
   const y = (noYearZero === true && yearValue <= 0) ? yearValue - 1 : yearValue
   return {year: Math.abs(y), sign: y < 0 ? '-' : ''}
-}
-
-function getEpochSuffix(days: number, config: RuleBasedCalendarConfig) {
-  const suffixRaw = days < 1 ? config.bcSuffix : config.adSuffix
-  return suffixRaw ? ` ${suffixRaw}` : ''
 }
 

@@ -2,6 +2,7 @@ import {
   CalendarConfig,
   DateFormatComponent,
   PositionalCalendarConfig,
+  PositionalDetails,
   RuleBasedCalendarConfig
 } from '../data/types/calendar-types'
 import {runOffsetCalculations} from '../calculations/calendar-offset-calc'
@@ -69,15 +70,22 @@ function safetyCheckPositionalConfig(config: PositionalCalendarConfig): void {
 }
 
 /**
- * Check user YAML input for validity, default nonsense to false
+ * Normalizes optional positional detail flags from parsed YAML so non-boolean values become false.
+ *
+ * @param config - Positional calendar configuration object to mutate in place
  */
 function extendPositionalConfigDetails(config: PositionalCalendarConfig): void {
-  const {positionalDetails: details} = config
-  if (!details) return
+  const rawDetailsInput: Partial<Record<keyof PositionalDetails, unknown>> =
+    typeof config.positionalDetails === 'object' && config.positionalDetails !== null
+      ? config.positionalDetails
+      : {}
 
-  details.oneBased ??= false
-  details.colorAxisDates ??= false
-  details.hideLeadingUnits ??= false
+  /* If it was not missing, create each parameter missed by the user */
+  config.positionalDetails = {
+    oneBased: rawDetailsInput.oneBased === true,
+    hideLeadingUnits: rawDetailsInput.hideLeadingUnits === true,
+    colorAxisDates: rawDetailsInput.colorAxisDates === true
+  }
 }
 
 /**
