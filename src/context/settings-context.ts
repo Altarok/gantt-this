@@ -10,7 +10,6 @@ import {GanttItemDisplayTypeTimespans, GanttItemDisplayTypeTimestamp, ParsedDate
 import {ChartContext} from './chart-context'
 import {GanttError} from '../data/model/gantt-error'
 import {CalendarConfig} from '../data/types/calendar-types'
-import {createFallbackGroupConfig} from '../util/types-util'
 import {DateParser} from '../data/parser/string-to-date-parser'
 
 export class SettingsContext implements GanttChartSources {
@@ -78,14 +77,9 @@ export class SettingsContext implements GanttChartSources {
   }
 
   getOrCreateGroupConfig(id: string): GroupOrCalendarSettings {
-    // let grpConfig = this.getGroupConfig(id)
-    // if (!grpConfig) {
-    //   grpConfig = createFallbackGroupConfig(id)
-    //   this.local.grpConfigs[id] = grpConfig
-    // }
-    // return grpConfig
     return (this.local.grpConfigs[id] ??= createFallbackGroupConfig(id))
   }
+
 
   getCalendarConfig(id: string): GroupOrCalendarSettings | undefined {
     return this.local.calConfigs[id]
@@ -392,4 +386,16 @@ export class SettingsContext implements GanttChartSources {
     return
   }
 
+}
+
+/**
+ * Creates an empty group definition. Used for groups not pre-defined by user.
+ * @param id name of unknown group
+ */
+function createFallbackGroupConfig(id: string): GroupOrCalendarSettings {
+  return {
+    id,
+    visible: true,
+    unknown: true
+  }
 }
