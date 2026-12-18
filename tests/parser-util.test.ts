@@ -1,22 +1,11 @@
 import {describe, expect, it} from 'vitest'
-import {RuleBasedCalendarConfig} from '../src/data/types/calendar-types'
 import {ParseUtilsRuleBased} from '../src/util/parser-util'
 import {createOptions} from './test-utils'
-import {createGregorianRuleConfig, TestCalendarConfigs} from './test-configs'
+import {TestCalendarConfigs} from './test-configs'
 
 const weekdayCalculationTestConfigs = TestCalendarConfigs.weekdayCalculationTestConfigs
 const defaultCalendarConfig = weekdayCalculationTestConfigs.realWorldWeekdays
 const defaultDateCreationOptions = createOptions()
-
-/**
- * Builds a minimal RuleBasedCalendarConfig fixture for unit tests.
- *
- * @param overrides - Partial fields to override defaults
- * @returns Test calendar configuration
- */
-function createConfig(overrides: Partial<RuleBasedCalendarConfig> = {}): RuleBasedCalendarConfig {
-  return createGregorianRuleConfig(overrides)
-}
 
 
 describe('ParseUtilsRuleBased', () => {
@@ -78,21 +67,7 @@ describe('ParseUtilsRuleBased', () => {
     })
 
     it('applies weekday offset', () => {
-      const config = createConfig({
-        weekdays: {
-          dayCount: 7,
-          offset: 3,
-          days: [
-            {name: 'Monday', short: 'Mon'},
-            {name: 'Tuesday', short: 'Tue'},
-            {name: 'Wednesday', short: 'Wed'},
-            {name: 'Thursday', short: 'Thu'},
-            {name: 'Friday', short: 'Fri'},
-            {name: 'Saturday', short: 'Sat'},
-            {name: 'Sunday', short: 'Sun'}
-          ]
-        }
-      })
+      const config = weekdayCalculationTestConfigs.withWeekdayOffset3
 
       /* Day 1 no longer a Monday */
       expect(ParseUtilsRuleBased.resolveWeekdayLabel(1, defaultDateCreationOptions, config)).toBe('Fri, ')
@@ -101,22 +76,7 @@ describe('ParseUtilsRuleBased', () => {
     })
 
     it('applies offsetToDayZero and weekday offset', () => {
-      const config = createConfig({
-        offsetToDayZero: 10,
-        weekdays: {
-          dayCount: 7,
-          offset: 2,
-          days: [
-            {name: 'Monday', short: 'Mon'},
-            {name: 'Tuesday', short: 'Tue'},
-            {name: 'Wednesday', short: 'Wed'},
-            {name: 'Thursday', short: 'Thu'},
-            {name: 'Friday', short: 'Fri'},
-            {name: 'Saturday', short: 'Sat'},
-            {name: 'Sunday', short: 'Sun'}
-          ]
-        }
-      })
+      const config = weekdayCalculationTestConfigs.withWeekdayOffset2AndCalOffset10
 
       expect(ParseUtilsRuleBased.resolveWeekdayLabel(13, defaultDateCreationOptions, config)).toBe('Mon, ')
       expect(ParseUtilsRuleBased.resolveWeekdayLabel(14, defaultDateCreationOptions, config)).toBe('Tue, ')
@@ -142,7 +102,7 @@ describe('ParseUtilsRuleBased', () => {
       expect(ParseUtilsRuleBased.resolveWeekdayLabel(1, createOptions({hideWeekdays: true}), config)).toBe('')
       expect(ParseUtilsRuleBased.resolveWeekdayLabel(1, createOptions({forceInputFormat: true}), config)).toBe('')
       expect(ParseUtilsRuleBased.resolveWeekdayLabel(1, createOptions({hideDays: true}), config)).toBe('')
-      expect(ParseUtilsRuleBased.resolveWeekdayLabel(1, defaultDateCreationOptions, createConfig({weekdays: undefined}))).toBe('')
+      expect(ParseUtilsRuleBased.resolveWeekdayLabel(1, defaultDateCreationOptions, weekdayCalculationTestConfigs.withoutWeekdays)).toBe('')
     })
 
     it('returns empty string for invalid dayCount, non-finite day, or missing entry', () => {

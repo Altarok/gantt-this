@@ -256,14 +256,19 @@ const moonCalculationTestConfigs = {
  */
 const weekdayCalculationTestConfigs = {
   realWorldWeekdays: fullGregorian,
+  withoutWeekdays: {...fullGregorian, weekdays: undefined},
   withInvalidBcAndAdSuffixes: {...fullGregorian, bcSuffix: '', adSuffix: undefined},
   withEmptyWeekdayArray: {...fullGregorian, weekdays: {dayCount: 0, offset: 0, days: []}},
   withInvalidDayCount: {...fullGregorian, weekdays: {dayCount: 7, offset: 0, days: [{name: 'OnlyOne'}]}},
   withDaysPartiallyMissingAShortName: {
     ...fullGregorian,
     weekdays: {dayCount: 2, offset: 0, days: [{name: 'First day'}, {name: 'Second day', short: 'Sec'}]}
-  },
 
+  },
+  withWeekdayOffset3: {...fullGregorian, weekdays: {...fullGregorian.weekdays!, offset: 3}},
+  withWeekdayOffset2AndCalOffset10: {
+    ...fullGregorian, offsetToDayZero: 10, weekdays: {...fullGregorian.weekdays!, offset: 2}
+  },
 }
 
 export const TestCalendarConfigs = {
