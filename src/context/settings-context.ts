@@ -12,6 +12,31 @@ import {GanttError} from '../data/model/gantt-error'
 import {CalendarConfig} from '../data/types/calendar-types'
 import {DateParser} from '../data/parser/string-to-date-parser'
 
+const OVERWRITABLE_KEYS = [
+  /* General settings */ 'uxShowMoons', 'uxUseCalColorForCalAxis', 'uxMakeCalAxesSticky', 'uxScrollingWithMouseWheel',
+  /* Toolbar settings */ 'uxMakeToolbarSticky', 'uxMoveToolbarBelowChart', 'showPanAndZoomButtonsInToolbar',
+  /* Tooltip + hover effect settings */ 'mouseOverEventShowBox', 'uxHighlightRelatedEvents',
+  'mouseOverEventShowVerticalLine', 'uxConnectRelatedEvents'
+] as const
+
+// const _GLOBAL_PASSTHROUGH_KEYS = [
+//   'frontMatterProperty_gantt_this_optional', 'frontMatterProperty_event_time_start',
+//   'frontMatterProperty_event_time_end', 'frontMatterProperty_event_time_of_day',
+//   'frontMatterProperty_calendar_name', 'frontMatterProperty_gantt_this',
+//   'frontMatterProperty_event_calendar', 'frontMatterProperty_event_color',
+//   'frontMatterProperty_event_name', 'frontMatterProperty_event_group',
+//   'frontMatterProperty_event_icon_name', 'frontMatterProperty_event_icon_color',
+//   'frontMatterProperty_event_symbol', 'frontMatterProperty_note_header',
+//   'frontMatterProperty_event_predecessors', 'frontMatterProperty_event_successors',
+//   'defaultCalendar', 'defaultGroup', 'uxDefaultTimespanEventSymbol',
+//   'uxDefaultTimestampEventSymbol', 'fallbackColorForIcons', 'fallbackColor',
+//   'calendars', 'viewEventRowHeight', 'viewEventShapeHeight', 'viewEventIconHeight',
+//   'uxVerticalLineEventWidth', 'showButtonsToHideGroups', 'uxVerticalOverlayColor',
+//   'uxAddDaySuffixToTooltipTitle', 'rerenderCooldownSeconds',
+//   'useFilenameAsFallbackStartDate', 'autoRestrictZoom', 'uxZoomButton', 'uxPanButton'
+// ] as const
+// type tGLOBAL_PASSTHROUGH_KEYS = typeof _GLOBAL_PASSTHROUGH_KEYS[number]
+
 export class SettingsContext implements GanttChartSources {
 
   /**
@@ -40,32 +65,20 @@ export class SettingsContext implements GanttChartSources {
     this.updateGrpAndCalData()
   }
 
-
   /**
    * Copy global plugin settings to local chart settings when overwritable by toolbar dropdown.
    */
   copyOverwritableGlobalSettings(): void {
-    const keys = [
-      /* General settings */
-      'uxShowMoons',
-      'uxUseCalColorForCalAxis',
-      'uxMakeCalAxesSticky',
-      'uxScrollingWithMouseWheel',
-      /* Toolbar settings */
-      'uxMakeToolbarSticky',
-      'uxMoveToolbarBelowChart',
-      'showPanAndZoomButtonsInToolbar',
-      /* Tooltip + hover effect settings */
-      'mouseOverEventShowBox',
-      'uxHighlightRelatedEvents',
-      'mouseOverEventShowVerticalLine',
-      'uxConnectRelatedEvents'
-    ] as const
-
-    for (const key of keys) {
-      this.local[key] = this.global[key]
-    }
+    for (const key of OVERWRITABLE_KEYS) this.local[key] = this.global[key]
   }
+
+  // private fromGlobal<K extends tGLOBAL_PASSTHROUGH_KEYS & keyof PluginSettings>(key: K): PluginSettings[K] {
+  //   return this.global[key]
+  // }
+  //
+  // private localOrGlobal<K extends keyof LocalChartSettings & keyof PluginSettings>(key: K): PluginSettings[K] {
+  //   return (this.local[key] as PluginSettings[K] | undefined) ?? this.global[key]
+  // }
 
   updateGrpAndCalData(): void {
     this.local.grpConfigs = Object.fromEntries(this.global.groups.map(g => [g.id, {...g}]))
@@ -79,7 +92,6 @@ export class SettingsContext implements GanttChartSources {
   getOrCreateGroupConfig(id: string): GroupOrCalendarSettings {
     return (this.local.grpConfigs[id] ??= createFallbackGroupConfig(id))
   }
-
 
   getCalendarConfig(id: string): GroupOrCalendarSettings | undefined {
     return this.local.calConfigs[id]

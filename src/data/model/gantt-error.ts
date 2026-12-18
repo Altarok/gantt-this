@@ -1,7 +1,8 @@
 import {TFile} from 'obsidian'
 import {ErrorId, ErrorSeverity, ErrorType, knownErrors} from '../types/error-types'
 
-export function formatErrorMessage(template: string, params?: Record<string, string | number>): string {
+export function formatErrorMessage(template: string,
+                                   params?: Record<string, string | number>): string {
   if (!params) return template
   return template.replace(/\{(\w+)}/g, (_, key: string) => {
     return key in params ? String(params[key]) : `{${key}}`

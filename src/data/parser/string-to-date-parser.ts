@@ -23,9 +23,13 @@ export type DateParseOptions = {
 
 /** Parses any dates (in string format) to {@link ParsedDate} objects. */
 export const DateParser = {
-  /** Parses raw frontmatter date. Includes repetitions, time of day and more.*/
+  /*
+   * Raw frontmatter input to ParsedDate.
+   */
   fromRawFrontmatter,
-  /** Parses clean date. Includes repetitions, time of day and more.*/
+  /*
+   * Clean date to ParsedDate.
+   */
   fromCleanDate
 }
 
