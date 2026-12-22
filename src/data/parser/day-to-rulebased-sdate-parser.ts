@@ -1,8 +1,8 @@
-import {DateFormatComponent, RuleBasedCalendarConfig} from "../types/calendar-types";
-import {DateCreationOptions} from "../types/parameter-option-types";
-import {isCustomLeapYear, isGregorianLeapYear} from "../../calculations/leap-year-calc";
-import {shortenLargeNumber} from "../../util/math-util";
-import {ParseUtilsRuleBased} from "../../util/parser-util";
+import {RuleBasedCalendarConfig} from "../types/calendar-types"
+import {DateCreationOptions} from "../types/parameter-option-types"
+import {isCustomLeapYear, isGregorianLeapYear} from "../../calculations/leap-year-calc"
+import {ParseUtilsRuleBased} from "../../util/parser-util"
+import {Sign} from "../types/types";
 
 /**
  * Calculates days from 0001-01-01 (Day 1) to Jan 1st of `year`.
@@ -56,14 +56,8 @@ export function parseDaysToGregorianDateString(days: number,
     year += 1
   }
 
-  let monthFinal: string | undefined
-  let dayFinal: number | undefined
-
-  if (!options.hideMonths) {
-    const monthDef = details.months?.[month - 1]
-    monthFinal = monthDef?.shortname ?? monthDef?.name ?? month.toString().padStart(2, '0')
-    if (!options.hideDays) dayFinal = remainingDays
-  }
+  const monthFinal: string | undefined = ParseUtilsRuleBased.resolveMonthLabel(options, details, month)
+  const dayFinal: number | undefined = (!options.hideMonths && !options.hideDays) ? remainingDays : undefined
 
   return mergeOutputFormatDateElements(days, options, config, year, monthFinal, dayFinal)
 }
@@ -150,35 +144,21 @@ export function parseDaysToNonGregorianDateString(days: number,
   return mergeOutputFormatDateElements(days, options, config, year, monthFinal, dayFinal)
 }
 
+
 /** Construct date based on calConfig.ruleBasedDetails.format */
 function mergeOutputFormatDateElements(absDays: number,
                                        options: DateCreationOptions,
                                        calConfig: RuleBasedCalendarConfig,
-                                       year: number, month?: string, day?: number) {
-
-  const format: DateFormatComponent[] = ParseUtilsRuleBased.getDateFormat(options, calConfig)
-
-  const displayedYear: { year: number, sign: '-' | '' } = shiftYearIfNeeded(year, calConfig.ruleBasedDetails.noYearZero)
-
-
-  let weekdayStr: string = ParseUtilsRuleBased.resolveWeekdayLabel(absDays, options, calConfig)
-
-  const outputParts: string[] = format.map(component => {
-    if (component === 'year') return shortenLargeNumber(displayedYear.year, true, 0)
-    if (component === 'month' && (options.forceInputFormat || !options.hideMonths)) return month ?? ''
-    if (component === 'day' && (options.forceInputFormat || !options.hideDays)) return day?.toString().padStart(2, '0') ?? ''
-    return ''
-  })
-
+                                       year: number,
+                                       month?: string,
+                                       day?: number): string {
+  const displayedYear: { year: number, sign: Sign } = shiftYearIfNeeded(year, calConfig.ruleBasedDetails.noYearZero)
   const epochSuffix = ParseUtilsRuleBased.getEpochSuffix(absDays, calConfig)
-  return weekdayStr
-    + (!epochSuffix ? displayedYear.sign : '')
-    + outputParts.filter(Boolean).join(calConfig.delimiter)
-    + epochSuffix
+
+  return ParseUtilsRuleBased.createDate(options, calConfig, absDays, epochSuffix, displayedYear, month, day)
 }
 
-
-function shiftYearIfNeeded(yearValue: number, noYearZero: boolean | undefined): { year: number, sign: '-' | '' } {
+function shiftYearIfNeeded(yearValue: number, noYearZero?: boolean): { year: number, sign: Sign } {
   const y = (noYearZero === true && yearValue <= 0) ? yearValue - 1 : yearValue
   return {year: Math.abs(y), sign: y < 0 ? '-' : ''}
 }

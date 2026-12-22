@@ -1,8 +1,8 @@
-import {DatePart, ParsedDate} from "../types/event-types";
-import {DateFormatComponent, RuleBasedCalendarConfig, RuleBasedDetails} from "../types/calendar-types";
+import {DatePart, ParsedDate} from "../types/event-types"
+import {RuleBasedCalendarConfig} from "../types/calendar-types"
 import {DateCreationOptions} from "../types/parameter-option-types"
-import {shortenLargeNumber} from "../../util/math-util"
 import {ParseUtilsRuleBased} from "../../util/parser-util"
+import {Sign} from "../types/types";
 
 /**
  * Extracts a numeric unit value from `ganttEvent.details` by unit name.
@@ -19,60 +19,34 @@ export function parseRuleBasedDate_v2(date: ParsedDate,
 
   const details = calConfig.ruleBasedDetails
   const year = getUnitValue(dateParts, 'year') ?? 1
-  const month = getUnitValue(date.details, 'month')
+  const month = getUnitValue(date.details, 'month') // TODO backup to 1?
   const day = getUnitValue(date.details, 'day')
 
-  const monthFinal = !options.hideMonths ? resolveMonthLabel(month, details) : undefined
+  const monthFinal: string | undefined = ParseUtilsRuleBased.resolveMonthLabel(options, details, month)
   const dayFinal = !options.hideMonths && !options.hideDays ? day : undefined
 
-  const weekdayPrefix = dayFinal ? ParseUtilsRuleBased.resolveWeekdayLabel(date.days, options, calConfig) : ''
-
-  return mergeOutputFormatDateElements(options, calConfig, weekdayPrefix, year, monthFinal, dayFinal)
+  return mergeOutputFormatDateElements(date.days, options, calConfig, year, monthFinal, dayFinal)
 }
 
 /**
  * Formats year, month, and day components according to `calConfig.ruleBasedDetails`.
  */
-function mergeOutputFormatDateElements(options: DateCreationOptions,
+function mergeOutputFormatDateElements(absDays: number,
+                                       options: DateCreationOptions,
                                        calConfig: RuleBasedCalendarConfig,
-                                       weekdayPrefix: string,
                                        year: number,
                                        month?: string,
                                        day?: number): string {
-  const format: DateFormatComponent[] = ParseUtilsRuleBased.getDateFormat(options, calConfig)
-  const displayedYear = shiftYearIfNeeded(year, calConfig.ruleBasedDetails.noYearZero)
-
-  const outputParts: string[] = format.map(component => {
-    if (component === 'year') return shortenLargeNumber(displayedYear.year, true, 0)
-    if (component === 'month' && (options.forceInputFormat || !options.hideMonths)) return month ?? ''
-    if (component === 'day' && (options.forceInputFormat || !options.hideDays)) {
-      return day !== undefined ? day.toString().padStart(2, '0') : ''
-    }
-    return ''
-  })
-
+  const displayedYear: { year: number, sign: Sign } = shiftYearIfNeeded(year, calConfig.ruleBasedDetails.noYearZero)
   const epochSuffix = ParseUtilsRuleBased.getEpochSuffix(year, calConfig)
 
-  return weekdayPrefix
-    + (!epochSuffix ? displayedYear.sign : '')
-    + outputParts.filter(Boolean).join(calConfig.delimiter)
-    + epochSuffix
+  return ParseUtilsRuleBased.createDate(options, calConfig, absDays, epochSuffix, displayedYear, month, day)
 }
 
-
-function shiftYearIfNeeded(yearValue: number, noYearZero: boolean | undefined): { year: number, sign: '-' | '' } {
-  // const y = (noYearZero === true && yearValue <= 0) ? yearValue - 1 : yearValue
+function shiftYearIfNeeded(yearValue: number, noYearZero?: boolean): { year: number, sign: Sign } {
   const isNegative = noYearZero ? yearValue < 1 : yearValue < 0
   return {year: Math.abs(yearValue), sign: isNegative ? '-' : ''}
 }
 
 
-/**
- * Resolves month label from calendar config or falls back to a zero-padded month number.
- */
-function resolveMonthLabel(monthIndex: number | undefined, details: RuleBasedDetails): string | undefined {
-  if (monthIndex === undefined) return undefined
-  const monthDef = details.months?.[monthIndex - 1]
-  return monthDef?.shortname ?? monthDef?.name ?? monthIndex.toString().padStart(2, '0')
-}
 
