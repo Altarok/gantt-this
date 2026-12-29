@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest'
 import {TestCalendarConfigs} from './test-configs'
 import {runOffsetCalculations} from '../src/calculations/calendar-offset-calc'
+import {EpochOffsetDefinition} from "../src/data/types/calendar-types";
 
 const calendarWithoutMonths = TestCalendarConfigs.gregorianWithoutMonths
 const gregorianCalConfig = TestCalendarConfigs.baseGregorian
@@ -10,10 +11,14 @@ const frenchRevolutionCalConfig = TestCalendarConfigs.frenchRevolution
 
 describe('Calendar offset calculations are done correctly for', () => {
 
-  it('gregorian calendar', () => {
-    const calculatedOffsetToDayZero = runOffsetCalculations(gregorianCalConfig.sharedOffset)
-    expect(calculatedOffsetToDayZero).toBe(gregorianCalConfig.offsetToDayZero)
-    expect(calculatedOffsetToDayZero).toBe(0)
+  it('calendar with YMD offset', () => {
+    const calculatedOffsetToDayZero = runOffsetCalculations({month: 2, day: 3} as unknown as EpochOffsetDefinition)
+    expect(calculatedOffsetToDayZero).toBe(34)
+  })
+
+  it('calendar with day-only offset', () => {
+    const calculatedOffsetToDayZero = runOffsetCalculations(50)
+    expect(calculatedOffsetToDayZero).toBe(50)
   })
 
 
