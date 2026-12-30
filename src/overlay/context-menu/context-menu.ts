@@ -207,12 +207,14 @@ export class ContextMenuBuilder {
       const currentGroupConfigs = this.viewModel.distinctGroupConfigs
 
       for (const group of currentGroupConfigs) {
-        submenu.addItem(subItem => subItem.setTitle(group.id).setChecked(group.id === ganttEvent.fmGroup)
-        .onClick(() => this.frontmatterWriter.changeEventGroup(ganttEvent, group.id)))
+        submenu.addItem(subItem => subItem.setTitle(group.id)
+          .setChecked(group.id === ganttEvent.fmGroup)
+          .onClick(() => this.frontmatterWriter.changeEventGroup(ganttEvent, group.id)))
       }
       submenu.addSeparator()
-      submenu.addItem(subItem => subItem.setIcon('x').setTitle('Remove')
-      .onClick(() => this.frontmatterWriter.changeEventGroup(ganttEvent)))
+      submenu.addItem(subItem => subItem.setIcon('x')
+        .setTitle('Remove')
+        .onClick(() => this.frontmatterWriter.changeEventGroup(ganttEvent)))
     })
   }
 
@@ -245,20 +247,21 @@ export class ContextMenuBuilder {
       if (!submenu) return
 
       Object.keys(shapedAndIcons).forEach(key => {
-        submenu.addItem((subItem) => subItem.setIcon(shapedAndIcons[key] ?? '')
-        .setTitle(key).setChecked(key === ganttEvent.displayType)
-        .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent, key)))
+        submenu.addItem(subItem => subItem.setIcon(shapedAndIcons[key] ?? '')
+          .setTitle(key).setChecked(key === ganttEvent.displayType)
+          .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent, key)))
       })
 
       submenu.addSeparator()
-      submenu.addItem((subItem) => {
+      submenu.addItem(subItem => {
         subItem.setIcon('palette').setTitle('Color').onClick(
           () => openColorPicker(ganttEvent.svgIconColor,
             (hexColor?: string) => void this.frontmatterWriter.changeEventShapeColor(ganttEvent, hexColor), x, y)
         )
       })
-      submenu.addItem((subItem) => subItem.setIcon('x').setTitle('Remove')
-      .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent)))
+      submenu.addItem(subItem => subItem.setIcon('x')
+        .setTitle('Remove')
+        .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent)))
     })
   }
 
@@ -274,25 +277,25 @@ export class ContextMenuBuilder {
       const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
       if (!submenu) return
 
-      submenu.addItem((subItem) => subItem
-      .setIcon('pencil').setTitle('Icon')
-      .onClick(() => {
-        const iconPickerOptions: IconPickerModalOptions = {
-          iconIds: getAvailableIconIds(),
-          initialValue: ganttEvent.svgIconID,
-          onSelect: (iconId: string) => void this.frontmatterWriter.changeEventIcon(ganttEvent, iconId)
-        }
-        new IconPickerModal(this.plugin.app, iconPickerOptions).open()
-      }))
+      submenu.addItem(subItem => subItem.setIcon('pencil')
+        .setTitle('Icon')
+        .onClick(() => {
+          const iconPickerOptions: IconPickerModalOptions = {
+            iconIds: getAvailableIconIds(),
+            initialValue: ganttEvent.svgIconID,
+            onSelect: (iconId: string) => void this.frontmatterWriter.changeEventIcon(ganttEvent, iconId)
+          }
+          new IconPickerModal(this.plugin.app, iconPickerOptions).open()
+        }))
       submenu.addSeparator()
-      submenu.addItem((subItem) => {
-        subItem.setIcon('palette').setTitle('Color')
+      submenu.addItem(subItem => subItem.setIcon('palette')
+        .setTitle('Color')
         .onClick(() => openColorPicker(ganttEvent.svgIconColor,
           (hexColor?: string) => void this.frontmatterWriter.changeEventIconColor(ganttEvent, hexColor), x, y)
         )
-      })
-      submenu.addItem((subItem) => subItem.setIcon('x').setTitle('Remove')
-      .onClick(() => this.frontmatterWriter.changeEventIcon(ganttEvent)))
+      )
+      submenu.addItem(subItem => subItem.setIcon('x').setTitle('Remove')
+        .onClick(() => this.frontmatterWriter.changeEventIcon(ganttEvent)))
     })
   }
 
