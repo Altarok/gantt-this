@@ -172,25 +172,25 @@ export class ContextMenuBuilder {
 
   /** Menu option: Open in new tab */
   private addMenuItem_OpenInNewTab(menu: Menu, ganttEventFilePath: string) {
-    menu.addItem((item) =>
-      item.setIcon('file-plus').setTitle('Open in new tab').onClick(
-        () => this.chartContext.openInNewTab(ganttEventFilePath))
+    menu.addItem(item => item.setIcon('file-plus')
+      .setTitle('Open in new tab')
+      .onClick(() => this.chartContext.openInNewTab(ganttEventFilePath))
     )
   }
 
   /** Menu item: Open file in a split view to the right */
   private addMenuItem_OpenToTheRight(menu: Menu, ganttEventFilePath: string) {
-    menu.addItem((item) =>
-      item.setIcon('separator-vertical').setTitle('Open to the right').onClick(
-        () => this.chartContext.openToTheRight(ganttEventFilePath))
+    menu.addItem(item => item.setIcon('separator-vertical')
+      .setTitle('Open to the right')
+      .onClick(() => this.chartContext.openToTheRight(ganttEventFilePath))
     )
   }
 
   /** Menu item: Open file in a new window */
   private addMenuItem_OpenInNewWindow(menu: Menu, ganttEventFilePath: string) {
-    menu.addItem((item) =>
-      item.setIcon('picture-in-picture-2').setTitle('Open in new window').onClick(
-        () => this.chartContext.openInNewWindow(ganttEventFilePath))
+    menu.addItem(item => item.setIcon('picture-in-picture-2')
+      .setTitle('Open in new window')
+      .onClick(() => this.chartContext.openInNewWindow(ganttEventFilePath))
     )
   }
 
@@ -198,8 +198,7 @@ export class ContextMenuBuilder {
   private addMenuItem_ChangeGroup(menu: Menu, ganttEvent: GanttItem) {
     if (this.chartContext.hasBasesContext && this.chartContext.bases?.areQueryResultsGrouped()) return
 
-    menu.addItem((item) => {
-
+    menu.addItem(item => {
       item.setIcon('timeline').setTitle('Group')
       const submenu = (item as MenuItemWithSubmenu).setSubmenu?.()
       if (!submenu) return
@@ -224,8 +223,7 @@ export class ContextMenuBuilder {
                                   x: number, y: number) {
 
     const shapedAndIcons: Record<string, string> = ganttEvent.isTimeSpan
-      ?
-      {bar: 'lucide-chart-bar', era: 'lucide-chart-bar-big'}
+      ? {bar: 'lucide-chart-bar', era: 'lucide-chart-bar-big'}
       : {
         point: 'circle',
         triangle: 'triangle',
@@ -248,17 +246,18 @@ export class ContextMenuBuilder {
 
       Object.keys(shapedAndIcons).forEach(key => {
         submenu.addItem(subItem => subItem.setIcon(shapedAndIcons[key] ?? '')
-          .setTitle(key).setChecked(key === ganttEvent.displayType)
+          .setTitle(key)
+          .setChecked(key === ganttEvent.displayType)
           .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent, key)))
       })
 
       submenu.addSeparator()
-      submenu.addItem(subItem => {
-        subItem.setIcon('palette').setTitle('Color').onClick(
-          () => openColorPicker(ganttEvent.svgIconColor,
-            (hexColor?: string) => void this.frontmatterWriter.changeEventShapeColor(ganttEvent, hexColor), x, y)
+      submenu.addItem(subItem => subItem.setIcon('palette')
+        .setTitle('Color')
+        .onClick(() => openColorPicker(ganttEvent.svgIconColor,
+          (hexColor?: string) => void this.frontmatterWriter.changeEventShapeColor(ganttEvent, hexColor), x, y)
         )
-      })
+      )
       submenu.addItem(subItem => subItem.setIcon('x')
         .setTitle('Remove')
         .onClick(() => this.frontmatterWriter.changeEventShape(ganttEvent)))
@@ -294,16 +293,17 @@ export class ContextMenuBuilder {
           (hexColor?: string) => void this.frontmatterWriter.changeEventIconColor(ganttEvent, hexColor), x, y)
         )
       )
-      submenu.addItem(subItem => subItem.setIcon('x').setTitle('Remove')
+      submenu.addItem(subItem => subItem.setIcon('x')
+        .setTitle('Remove')
         .onClick(() => this.frontmatterWriter.changeEventIcon(ganttEvent)))
     })
   }
 
   /** Menu item: Open file in a new window */
   private addMenuItem_ShowInSystemExplorer(menu: Menu, ganttEventFilePath: string) {
-    menu.addItem((item) =>
-      item.setIcon('arrow-up-right').setTitle('Show in system explorer').onClick(
-        () => this.chartContext.showInSystemExplorer(ganttEventFilePath))
+    menu.addItem(item => item.setIcon('arrow-up-right')
+      .setTitle('Show in system explorer')
+      .onClick(() => this.chartContext.showInSystemExplorer(ganttEventFilePath))
     )
   }
 
