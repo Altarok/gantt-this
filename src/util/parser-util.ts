@@ -19,8 +19,8 @@ function createDate(options: DateCreationOptions,
                     displayedYear: { year: number; sign: Sign },
                     month: string | undefined,
                     day: number | undefined) {
-  const weekdayPrefix = ParseUtilsRuleBased.resolveWeekdayLabel(options, calConfig, absDays)
-  const format: DateFormatComponent[] = ParseUtilsRuleBased.getDateFormat(options, calConfig)
+  const weekdayPrefix = day === undefined ? '' : resolveWeekdayLabel(options, calConfig, absDays)
+  const format: DateFormatComponent[] = getDateFormat(options, calConfig)
   const outputParts = sortDateElementsInOrder(format, displayedYear, options, month, day)
   return weekdayPrefix
     + (!epochSuffix ? displayedYear.sign : '')
@@ -91,8 +91,8 @@ function resolveMonthLabel(options: DateCreationOptions,
  */
 function resolveWeekdayLabel(options: DateCreationOptions,
                              calConfig: RuleBasedCalendarConfig,
-                             absoluteDay?: number): string {
-  if (absoluteDay === undefined || options.hideWeekdays || options.forceInputFormat || options.hideDays || !calConfig.weekdays)
+                             absoluteDay: number): string {
+  if (absoluteDay === undefined || !Number.isFinite(absoluteDay) || options.hideWeekdays || options.forceInputFormat || options.hideDays || !calConfig.weekdays)
     return ''
 
   const dayIndex = getWeekdayIndex(absoluteDay, calConfig)
