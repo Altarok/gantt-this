@@ -20,7 +20,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_gantt_this,
         disabled: () => settings.frontMatterProperty_gantt_this_optional,
         validate: testFrontMatterInput
-      },
+      }
     },
     {
       name: 'Make Gantt event marker optional',
@@ -38,7 +38,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         placeholder: DEFAULT_SETTINGS.frontMatterProperty_calendar_name,
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_calendar_name,
         validate: testFrontMatterInput
-      },
+      }
     },
     {
       name: 'Event calendar',
@@ -48,7 +48,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         placeholder: DEFAULT_SETTINGS.frontMatterProperty_event_calendar,
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_event_calendar,
         validate: testFrontMatterInput
-      },
+      }
     },
     {
       name: 'Event name',
@@ -58,7 +58,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         placeholder: DEFAULT_SETTINGS.frontMatterProperty_event_name,
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_event_name,
         validate: testFrontMatterInput
-      },
+      }
     },
     {
       name: 'Event start date',
@@ -68,7 +68,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         placeholder: DEFAULT_SETTINGS.frontMatterProperty_event_time_start,
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_event_time_start,
         validate: testFrontMatterInput
-      },
+      }
     },
     {
       name: 'Event end date',
@@ -78,7 +78,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         placeholder: DEFAULT_SETTINGS.frontMatterProperty_event_time_end,
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_event_time_end,
         validate: testFrontMatterInput
-      },
+      }
     },
     {
       name: 'Event color',
@@ -88,7 +88,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         placeholder: DEFAULT_SETTINGS.frontMatterProperty_event_color,
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_event_color,
         validate: testFrontMatterInput
-      },
+      }
     },
     {
       name: 'Event group',
@@ -98,7 +98,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         placeholder: DEFAULT_SETTINGS.frontMatterProperty_event_group,
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_event_group,
         validate: testFrontMatterInput
-      },
+      }
     },
     {
       name: 'Event symbol',
@@ -108,7 +108,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         placeholder: DEFAULT_SETTINGS.frontMatterProperty_event_symbol,
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_event_symbol,
         validate: testFrontMatterInput
-      },
+      }
     },
     {
       name: 'Event icon name',
@@ -118,7 +118,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         placeholder: DEFAULT_SETTINGS.frontMatterProperty_event_icon_name,
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_event_icon_name,
         validate: testFrontMatterInput
-      },
+      }
     },
     {
       name: 'Event icon color',
@@ -159,7 +159,7 @@ export function createFrontMatterSettingDefinitions(settings: PluginSettings): S
         defaultValue: DEFAULT_SETTINGS.frontMatterProperty_event_successors,
         validate: testFrontMatterInput
       }
-    },
+    }
 
     /*
      * WNM #hide-setting-groups

@@ -130,7 +130,7 @@ export default class TooltipManager implements HoverParent {
   private showNativePreview(event: MouseEvent, target: HTMLElement, linktext: string): void {
     try {
       this.chartCtx.workspace.trigger('hover-link', {
-        event, target, linktext, source: 'gantt-this', hoverParent: this.engine.view.container,
+        event, target, linktext, source: 'gantt-this', hoverParent: this.engine.view.container
       })
     } catch (err) {
       Popup.nok('Failed to show native preview', err)

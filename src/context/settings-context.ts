@@ -58,7 +58,7 @@ export class SettingsContext implements GanttChartSources {
       calendarPathSearchRecursive: rawChartInput.calendarPathSearchRecursive,
 
       grpConfigs: {},
-      calConfigs: {},
+      calConfigs: {}
     }
 
     this.copyOverwritableGlobalSettings()

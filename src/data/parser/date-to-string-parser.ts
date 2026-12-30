@@ -9,7 +9,7 @@ import {parseDaysToGregorianDateString, parseDaysToNonGregorianDateString} from 
 
 const defaultOptions: DateCreationOptions = {
   forceInputFormat: false, useFullWeekdayNames: false, isEstimate: false,
-  hideDays: false, hideMonths: false, hideWeekdays: false,
+  hideDays: false, hideMonths: false, hideWeekdays: false
 }
 
 /**

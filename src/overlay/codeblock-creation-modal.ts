@@ -95,6 +95,6 @@ function defineInput(pluginSettings: PluginSettings): UserInput[] {
           current: pluginSettings.calendarPathSearchRecursive
         }
       ]
-    },
+    }
   ]
 }

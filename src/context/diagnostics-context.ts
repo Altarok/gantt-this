@@ -1,7 +1,7 @@
 import {formatErrorMessage, GanttError} from '../data/model/gantt-error'
 import {ChartDiagnostics, ErrorEntry, ErrorId, ErrorSeverity, ErrorType, knownErrors} from '../data/types/error-types'
 
-const severity: Record<ErrorSeverity, number> = {fatal: 0, error: 1, warn: 2, info: 3,}
+const severity: Record<ErrorSeverity, number> = {fatal: 0, error: 1, warn: 2, info: 3}
 
 function sortLogsBySeverity(logs: ErrorEntry[]): ErrorEntry[] {
   return logs.sort((a, b) => severity[a.level] - severity[b.level])

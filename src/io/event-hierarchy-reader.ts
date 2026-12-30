@@ -72,9 +72,9 @@ function resolveLinkedItems(app: App,
                             sourcePath: string,
                             itemsByFilePath: Record<string, GanttItem[]>): GanttItem[] | undefined {
   const linkPath = stripObsidianLinkBrackets(rawLink)
-  .split('|')[0]!
-  .split('#')[0]!
-  .trim()
+    .split('|')[0]!
+    .split('#')[0]!
+    .trim()
   if (!linkPath) return
 
   const targetFile = app.metadataCache.getFirstLinkpathDest(linkPath, sourcePath)

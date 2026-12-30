@@ -20,10 +20,7 @@ export class IconSuggest extends AbstractInputSuggest<IconEntry> {
               onSelectIcon: (iconId: string) => void,
               maxResults = 60) {
     super(app, inputEl)
-    this.entries = iconIds.map(id => ({
-      id,
-      searchText: id.toLowerCase().replace(/[-_]+/g, ' '),
-    }))
+    this.entries = iconIds.map(id => ({id, searchText: id.toLowerCase().replace(/[-_]+/g, ' ')}))
     this.onSelectIcon = onSelectIcon
     this.maxResults = maxResults
   }

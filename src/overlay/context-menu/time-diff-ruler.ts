@@ -318,8 +318,8 @@ function formatLargestUnitEstimate(absoluteDays: number,
 
   if (calConfig.type === 'positional') {
     const sortedUnits = [...calConfig.positionalUnits]
-    .filter((u) => u.days > 0)
-    .sort((a, b) => b.days - a.days)
+      .filter((u) => u.days > 0)
+      .sort((a, b) => b.days - a.days)
 
     if (sortedUnits.length === 0) {
       return `${sign}${remaining} days`

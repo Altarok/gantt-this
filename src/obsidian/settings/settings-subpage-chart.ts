@@ -55,7 +55,7 @@ export function createChartSettingDefinition(settings: PluginSettings): SettingD
             min: 0, max: 30, step: 1,
             defaultValue: DEFAULT_SETTINGS.uxRerenderCooldownSeconds
           }
-        },
+        }
       ]
     },
     {
@@ -103,7 +103,7 @@ export function createChartSettingDefinition(settings: PluginSettings): SettingD
           }
         }
       ]
-    },
+    }
 
     /*
      * WNM #hide-setting-groups

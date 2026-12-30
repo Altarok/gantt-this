@@ -44,35 +44,35 @@ export abstract class BaseEntryModificationModal extends Modal {
     const idSetting = new Setting(contentEl).setName('ID').setDesc(DESCRIPTION)
     idSetting.addText(text => {
       text.setValue(output.id)
-      .onChange(value => {
-        output.id = value.trim()
-        this.evaluateIdInput(output.id, userInput.id, idSetting)
-        this.toggleButtonEnabled(addButton)
-      })
+        .onChange(value => {
+          output.id = value.trim()
+          this.evaluateIdInput(output.id, userInput.id, idSetting)
+          this.toggleButtonEnabled(addButton)
+        })
     })
 
     this.evaluateIdInput(output.id, userInput.id, idSetting)
 
     new Setting(contentEl).setDesc('Choose a color').addColorPicker(c =>
       c.setValue(output.color!)
-      .onChange(v => {
-        output.color = v
-        this.isChangedColor = v !== userInput.color
-        this.toggleButtonEnabled(addButton)
-      }))
+        .onChange(v => {
+          output.color = v
+          this.isChangedColor = v !== userInput.color
+          this.toggleButtonEnabled(addButton)
+        }))
 
     new Setting(contentEl).addButton(btn => {
       btn.setButtonText(this.buttonDescription)
-      .setCta()
-      .onClick(() => {
-        if (!output.id || addButton.disabled) {
-          new Notice('Please enter a valid, unique ID.')
-          return
-        }
+        .setCta()
+        .onClick(() => {
+          if (!output.id || addButton.disabled) {
+            new Notice('Please enter a valid, unique ID.')
+            return
+          }
 
-        this.close()
-        onSubmit(output)
-      })
+          this.close()
+          onSubmit(output)
+        })
 
       addButton = btn.buttonEl
       addButton.disabled = true // Initially disabled until user types a valid ID or changes color

@@ -237,7 +237,7 @@ export const knownErrors: Record<string, ErrorDef> = {
     level: 'warn',
     type: 'calendar',
     messageTemplate: `Can't parse calendar {id}. {description}`
-  },
+  }
 
 
 } as const // = immutable

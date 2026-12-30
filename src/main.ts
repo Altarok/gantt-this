@@ -74,7 +74,7 @@ export default class FantasyGanttPlugin extends Plugin {
       ...DEFAULT_SETTINGS,
       ...loadedData,
       calendars: Array.isArray(loadedData?.calendars) ? loadedData?.calendars : (Array.isArray(DEFAULT_SETTINGS.calendars) ? DEFAULT_SETTINGS.calendars : []),
-      groups: Array.isArray(loadedData?.groups) ? loadedData?.groups : (Array.isArray(DEFAULT_SETTINGS.groups) ? DEFAULT_SETTINGS.groups : []),
+      groups: Array.isArray(loadedData?.groups) ? loadedData?.groups : (Array.isArray(DEFAULT_SETTINGS.groups) ? DEFAULT_SETTINGS.groups : [])
     }
 
     this.settings.useFilenameAsFallbackStartDate = false

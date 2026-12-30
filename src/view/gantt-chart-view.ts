@@ -258,7 +258,7 @@ export class GanttChartView {
       }
 
       const digitTspan = textSvg.createSvg('tspan', {
-        attr: {fill: segment.color ?? 'currentColor'},
+        attr: {fill: segment.color ?? 'currentColor'}
       })
       digitTspan.textContent = String(segment.digit)
     })

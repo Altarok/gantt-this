@@ -156,6 +156,6 @@ function registerCustomIcons() {
 
 export const ManualSvg = {
   addManualSvgsToObsidianCache: registerCustomIcons,
-  addArrowTipAsSvgDef: appendArrowMarkerDefinition,
+  addArrowTipAsSvgDef: appendArrowMarkerDefinition
 }
 

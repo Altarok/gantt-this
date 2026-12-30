@@ -98,23 +98,23 @@ export class ToolbarView implements Destroyable {
   private createLocalChartSettingsDropdown(button: HTMLButtonElement, settings: SettingsContext) {
     this.createDropdownMenu(button, 'Changes only affect local chart', (menu: ChartDropdownMenu) => {
       menu
-      .addSettingRow('Moons', () => settings.showMoons, (b: boolean) => settings.showMoons = b)
-      .addSettingRow('Calendars: Color-code axes', () => settings.colorCodeCalendarAxes, (b: boolean) => settings.colorCodeCalendarAxes = b)
-      .addSettingRow('Mouse-wheel scrolling', () => settings.scrollingWithMouseWheel, (b: boolean) => settings.scrollingWithMouseWheel = b)
-      .addSeparator()  /* separator for hover effects */
-      .addSettingRow('Hover: Highlight event', () => settings.highlightHoveredEvent, (b: boolean) => settings.highlightHoveredEvent = b)
-      .addSettingRow('Hover: Highlight related events', () => settings.highlightRelatedEvents, (b: boolean) => settings.highlightRelatedEvents = b)
-      .addSettingRow('Hover: Draw vertical line', () => settings.drawVerticalLineOnHover, (b: boolean) => settings.drawVerticalLineOnHover = b)
-      .addSettingRow('Hover: Draw arrows', () => settings.drawArrows, (b: boolean) => settings.drawArrows = b)
-      .addSeparator()  /* separator for toolbar */
-      .addSettingRow('Toolbar: Sticky', () => settings.stickyToolbar, (b: boolean) => settings.stickyToolbar = b,
-        RedrawOption.ManualReload)
-      .addSettingRow('Toolbar: At bottom', () => settings.toolbarBelowChart, (b: boolean) => settings.toolbarBelowChart = b,
-        RedrawOption.ManualReload)
-      .addSettingRow('Toolbar: Zoom/Pan buttons', () => settings.showPanAndZoomButtonsInToolbar, (b: boolean) => settings.showPanAndZoomButtonsInToolbar = b,
-        RedrawOption.ManualReload)
-      .addSeparator()
-      .addResetCallbackRow(() => this.chartCtx.settings.copyOverwritableGlobalSettings())
+        .addSettingRow('Moons', () => settings.showMoons, (b: boolean) => settings.showMoons = b)
+        .addSettingRow('Calendars: Color-code axes', () => settings.colorCodeCalendarAxes, (b: boolean) => settings.colorCodeCalendarAxes = b)
+        .addSettingRow('Mouse-wheel scrolling', () => settings.scrollingWithMouseWheel, (b: boolean) => settings.scrollingWithMouseWheel = b)
+        .addSeparator()  /* separator for hover effects */
+        .addSettingRow('Hover: Highlight event', () => settings.highlightHoveredEvent, (b: boolean) => settings.highlightHoveredEvent = b)
+        .addSettingRow('Hover: Highlight related events', () => settings.highlightRelatedEvents, (b: boolean) => settings.highlightRelatedEvents = b)
+        .addSettingRow('Hover: Draw vertical line', () => settings.drawVerticalLineOnHover, (b: boolean) => settings.drawVerticalLineOnHover = b)
+        .addSettingRow('Hover: Draw arrows', () => settings.drawArrows, (b: boolean) => settings.drawArrows = b)
+        .addSeparator()  /* separator for toolbar */
+        .addSettingRow('Toolbar: Sticky', () => settings.stickyToolbar, (b: boolean) => settings.stickyToolbar = b,
+          RedrawOption.ManualReload)
+        .addSettingRow('Toolbar: At bottom', () => settings.toolbarBelowChart, (b: boolean) => settings.toolbarBelowChart = b,
+          RedrawOption.ManualReload)
+        .addSettingRow('Toolbar: Zoom/Pan buttons', () => settings.showPanAndZoomButtonsInToolbar, (b: boolean) => settings.showPanAndZoomButtonsInToolbar = b,
+          RedrawOption.ManualReload)
+        .addSeparator()
+        .addResetCallbackRow(() => this.chartCtx.settings.copyOverwritableGlobalSettings())
     })
   }
 

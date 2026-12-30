@@ -26,7 +26,7 @@ export const Css = {
     logInfo: 'gt-log-info',
     logWarn: 'gt-log-warn',
     logError: 'gt-log-error',
-    logFatal: 'gt-log-fatal',
+    logFatal: 'gt-log-fatal'
   },
   toolbar: {
     /** Main container of the toolbar */
@@ -42,7 +42,7 @@ export const Css = {
     /** Separator line between button groups */
     separator: 'gt-toolbar-separator', /* Separates button groups */
     /** Fold/unfold button in the minimized state */
-    foldButton: 'gt-minimized-toolbar-btn',
+    foldButton: 'gt-minimized-toolbar-btn'
   },
   /** Label for form inputs */
   inputLabel: 'gt-input-label',
@@ -67,7 +67,7 @@ export const Css = {
     /** End-cap marker at start and end days */
     capMarker: 'gt-calendar-cap-marker',
     /** Reign epoch title over the axis */
-    calReignTitle: 'gt-calendar-reign-title',
+    calReignTitle: 'gt-calendar-reign-title'
   },
   item: {
     /** Base CSS class for all event SVG elements */
@@ -89,13 +89,13 @@ export const Css = {
     /** Visual vertical hover overlay */
     verticalOverlay: 'gt-item vertical-overlay',
     /** Container for icons inside events */
-    iconContainer: 'gt-item icon-container',
+    iconContainer: 'gt-item icon-container'
   },
   itemLayer: {
     /** SVG layer for eras */
     era: 'gt-layers-eras',
     /** SVG layer for repeaters */
-    repeater: 'gt-layers-repeaters',
+    repeater: 'gt-layers-repeaters'
   },
   group: {
     /** Text for group badges */
@@ -105,7 +105,7 @@ export const Css = {
     /** Background row (even) */
     rowEven: 'gt-group-row-even',
     /** Background row (odd) */
-    rowOdd: 'gt-group-row-odd',
+    rowOdd: 'gt-group-row-odd'
   },
   hover: {
     /** Highlight for the directly hovered event */
@@ -129,23 +129,23 @@ export const Css = {
     /** Value inside the repetition row */
     suffixRow: 'gt-repeat-value',
     /** Connection line/arrow class */
-    arrows: 'gt-dependency-arrow',
+    arrows: 'gt-dependency-arrow'
   },
   svg: {
     /** Main element of the SVG canvas */
-    canvas: 'gt-svg-canvas',
+    canvas: 'gt-svg-canvas'
   },
   /* obsidian native classes */
   theme: {
     /** Dark Obsidian theme */
     dark: 'theme-dark',
     /** Light Obsidian theme */
-    light: 'theme-light',
+    light: 'theme-light'
   },
   /** Width for specific modals. Raises width to 90vw */
   modalWidth: 'gt-modal-width',
   /** Obsidian native classes */
-  modWarning: 'is-destructive',
+  modWarning: 'is-destructive'
 
 } as const
 
@@ -162,5 +162,5 @@ export const Consts = {
   ROOT_PATH_NORMALIZED: '',
   DIR_SEPARATOR: '/',
   AXIS_TICK_DIFF_TO_HIDE_DAYS: 365,
-  AXIS_TICK_DIFF_TO_HIDE_MONTHS: 730,
+  AXIS_TICK_DIFF_TO_HIDE_MONTHS: 730
 } as const

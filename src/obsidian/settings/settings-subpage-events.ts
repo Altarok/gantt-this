@@ -61,7 +61,7 @@ export function createEventSettings(settings: PluginSettings): SettingDefinition
               defaultValue: DEFAULT_SETTINGS.useFilenameAsFallbackStartDate,
               disabled: true
             }
-          },
+          }
         ]
       },
       {
@@ -158,8 +158,8 @@ export function createEventSettings(settings: PluginSettings): SettingDefinition
           {
             name: 'Color', desc: 'Color for overlay.',
             control: {
-              type: 'color', key: 'uxVerticalOverlayColor', defaultValue: DEFAULT_SETTINGS.uxVerticalOverlayColor,
-            },
+              type: 'color', key: 'uxVerticalOverlayColor', defaultValue: DEFAULT_SETTINGS.uxVerticalOverlayColor
+            }
           },
           {
             name: 'Tooltip: Opacity', desc: '',
@@ -178,7 +178,7 @@ export function createEventSettings(settings: PluginSettings): SettingDefinition
             }
           }
         ]
-      },
+      }
     ]
   }
 }

@@ -115,7 +115,7 @@ export class GanttItemImpl implements GanttItem {
   getTimeOfDay(whichDate: StartOrEnd): TimeOfDay | undefined {
     return whichDate === 'start' ? this.startTimeOfDay : this.endTimeOfDay
   }
-  
+
   get svgIconID(): string | undefined {
     return this.displayIcon
   }

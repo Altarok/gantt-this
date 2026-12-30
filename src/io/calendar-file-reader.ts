@@ -99,7 +99,7 @@ async function loadCalendar(chartCtx: ChartContext, calendarID: string, file?: T
 }
 
 
-function fallbackIfGregorian(calendarId: string, chartCtx: ChartContext,): void {
+function fallbackIfGregorian(calendarId: string, chartCtx: ChartContext): void {
   if (calendarId === DEFAULT_FALLBACK_CALENDAR) {
     new Notice(`Failed to load 'gregorian' calendar. Will use pre-set fallback.`)
     chartCtx.calendarCache.set(calendarId, GregorianCalendar)

@@ -34,7 +34,7 @@ export class IconPickerModal extends Modal {
     const inputEl = contentEl.createEl('input', {
       type: 'search',
       placeholder: 'Type to filter icons...',
-      cls: 'gantt-icon-picker-input',
+      cls: 'gantt-icon-picker-input'
     })
 
     if (this.initialValue) {

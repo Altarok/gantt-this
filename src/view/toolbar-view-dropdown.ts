@@ -20,13 +20,13 @@ export class ChartDropdownMenu extends Menu {
     debug.log(`Add dropdown option: ${title} = ${getValue()}`)
     this.addItem((item) => {
       item.setTitle(title)
-      .setChecked(getValue())
-      .onClick((_e) => {
-        const next = !getValue()
-        debug.log(`Set dropdown option: ${title} -> ${next}`)
-        onChange(next)
-        void this.refreshChartCallback(redraw)
-      })
+        .setChecked(getValue())
+        .onClick((_e) => {
+          const next = !getValue()
+          debug.log(`Set dropdown option: ${title} -> ${next}`)
+          onChange(next)
+          void this.refreshChartCallback(redraw)
+        })
     })
     return this
   }

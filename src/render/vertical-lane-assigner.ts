@@ -28,8 +28,8 @@ export class LaneAssigner {
 
     const eraEvents = items.filter(i => i.displayType === 'era')
     const sortableEvents = items
-    .filter(i => i.displayType !== 'era' && !i.isRecurringInstance)
-    .sort((a, b) => a.startDayWithTimeOfDay - b.startDayWithTimeOfDay)
+      .filter(i => i.displayType !== 'era' && !i.isRecurringInstance)
+      .sort((a, b) => a.startDayWithTimeOfDay - b.startDayWithTimeOfDay)
 
     const laneIndexByEventId = new Map<string, number>()
     const lanes: GanttItem[][] = []
