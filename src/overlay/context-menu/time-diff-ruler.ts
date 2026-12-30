@@ -139,7 +139,6 @@ export class TimeDistanceRuler {
     }
   }
 
-
   private handleClick(e: MouseEvent): void {
     e.preventDefault()
     e.stopPropagation()

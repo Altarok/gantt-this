@@ -1,8 +1,8 @@
-import {DatePart, ParsedDate} from "../types/event-types"
-import {RuleBasedCalendarConfig} from "../types/calendar-types"
-import {DateCreationOptions} from "../types/parameter-option-types"
-import {ParseUtilsRuleBased} from "../../util/parser-util"
-import {Sign} from "../types/types";
+import {DatePart, ParsedDate} from '../types/event-types'
+import {RuleBasedCalendarConfig} from '../types/calendar-types'
+import {DateCreationOptions} from '../types/parameter-option-types'
+import {ParseUtilsRuleBased} from '../../util/parser-util'
+import {Sign} from '../types/types'
 
 /**
  * Extracts a numeric unit value from `ganttEvent.details` by unit name.
