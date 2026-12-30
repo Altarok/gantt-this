@@ -94,23 +94,16 @@ export class FantasyGanttSettingTab extends PluginSettingTab {
       /* Group list */
       this.createGroupList(),
 
-      {
-        heading: 'Default Values', type: 'group'
-      },
+      {heading: 'Default Values', type: 'group'},
 
       createEventSettings(this.settings),
 
-      {
-        heading: 'Controls', type: 'group'
-      },
+      {heading: 'Controls', type: 'group'},
 
       /* Advanced UX settings */
       createChartSettingDefinition(this.settings),
 
-      {
-        heading: 'Advanced',
-        type: 'group'
-      },
+      {heading: 'Advanced', type: 'group'},
 
       /* FrontMatter property names */
       createFrontMatterSettingDefinitions(this.settings),
@@ -227,35 +220,32 @@ export class FantasyGanttSettingTab extends PluginSettingTab {
                         target: 'groups' | 'calendars',
                         item: GroupOrCalendarSettings): void {
     let cc: ColorComponent
-    setting
-      .addButton(btn => btn.setIcon('pen').setTooltip('Rename', {delay: -1})
-        .onClick(async () => {
-          this.openRenameForm(target, item)
-          await this.plugin.saveSettings()
-        })
-      )
-      .addButton(btn => btn.setIcon(item.visible ? VISIBLE_ICON : INVISIBLE_ICON).setTooltip('Click to toggle visibility', {delay: -1})
+    setting.addButton(btn => btn.setIcon('pen')
+      .setTooltip('Rename', {delay: -1})
+      .onClick(async () => {
+        this.openRenameForm(target, item)
+        await this.plugin.saveSettings()
+      }))
+      .addButton(btn => btn.setIcon(item.visible ? VISIBLE_ICON : INVISIBLE_ICON)
+        .setTooltip('Click to toggle visibility', {delay: -1})
         .onClick(async () => {
           item.visible = !item.visible
           void btn.setIcon(item.visible ? VISIBLE_ICON : INVISIBLE_ICON)
           await this.plugin.saveSettings()
-        })
-      )
-      .addColorPicker(c => cc = c
-        .setValue(item.color ?? this.settings.fallbackColor)
+        }))
+      .addColorPicker(c => cc = c.setValue(item.color ?? this.settings.fallbackColor)
         .onChange(async (value) => {
             item.color = value
             await this.plugin.saveSettings()
           }
-        )
-      )
-      .addButton(btn => btn.setIcon('rotate-ccw').setTooltip('Reset color', {delay: -1})
+        ))
+      .addButton(btn => btn.setIcon('rotate-ccw')
+        .setTooltip('Reset color', {delay: -1})
         .onClick(async () => {
           cc.setValue(this.settings.fallbackColor)
           item.color = this.settings.fallbackColor
           await this.plugin.saveSettings()
-        })
-      )
+        }))
   }
 
 }
