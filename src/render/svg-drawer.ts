@@ -689,6 +689,26 @@ export class GanttRenderEngine {
     return Math.round(this.viewModel.minDays + (percentage * this.viewModel.totalDaysSpan))
   }
 
+  /**
+   * Pixel -> Group index
+   * Converts an SVG y-coordinate back into the corresponding group index.
+   *
+   * @param y - Vertical coordinate within the chart SVG space
+   */
+  getGroupFromPosition(y: number): string | undefined {
+    const groups = this.viewModel.activeGroupNames
+    if (!groups || groups.length === 0) return
+
+    const scaledRowHeight = this.viewModel.calendarAxisRowHeight
+    if (scaledRowHeight <= 0) return
+
+    const relativeY = y - this.viewModel.panTranslateY
+    const index = Math.floor(relativeY / scaledRowHeight)
+
+    if (index < 0 || index >= groups.length) return
+    return groups[index] ?? undefined
+  }
+
   getStartXPosition(event: GanttItem): number {
     return this.settings.moveEventsByTimeOfDay ? this.getXPosition(event.startDayWithTimeOfDay) : this.getXPosition(event.startDay)
   }

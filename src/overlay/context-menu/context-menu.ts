@@ -9,6 +9,7 @@ import {IconPickerModal, IconPickerModalOptions} from './icon-picker-modal'
 import {getAvailableIconIds} from './icon-id-provider'
 import {openColorPicker} from './color-picker'
 import {DateFormatter} from '../../data/parser/date-to-string-parser'
+import {Point} from '../../data/types/types'
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu
@@ -81,7 +82,10 @@ export class ContextMenuBuilder {
         this.addMenuItem_ShowInSystemExplorer(menu, ganttEvent.filepath)
         this.addSeparator(menu)
 
+      } else {
+        this.tryToAddCreateEventButton(menu, event)
       }
+
       this.addCopySvgAsPngMenuItem(menu)
 
       menu.showAtPosition({x: event.clientX, y: event.clientY})
@@ -305,6 +309,20 @@ export class ContextMenuBuilder {
       .setTitle('Show in system explorer')
       .onClick(() => this.chartContext.showInSystemExplorer(ganttEventFilePath))
     )
+  }
+
+  private tryToAddCreateEventButton(menu: Menu, mouseEvent: MouseEvent) {
+    const rect = this.renderEngine.view.eventSvg.getBoundingClientRect()
+    const svgPoint: Point = {x: mouseEvent.clientX - rect.left, y: mouseEvent.clientY - rect.top}
+    const dayFromPosition = this.renderEngine.getDayFromPosition(svgPoint.x)
+    const groupFromPosition = this.renderEngine.getGroupFromPosition(svgPoint.y)
+    menu.addItem(item => item.setIcon('calendar')
+      .setTitle(`Right clicked day: ${dayFromPosition}`)
+      .setDisabled(true))
+    menu.addItem(item => item.setIcon('calendar')
+      .setTitle(`Right clicked group: ${groupFromPosition}`)
+      .setDisabled(true))
+
   }
 
   private addSeparator(menu: Menu) {
