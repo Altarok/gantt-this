@@ -23,8 +23,8 @@ import {MoonDrawData} from '../data/types/moon-types'
 import {getCalendarColors} from '../util/calendar-utils'
 import {LaneAssigner} from './vertical-lane-assigner'
 import {StateMachine} from '../ctrl/state-machine'
-import {DateFormatter} from "../data/parser/date-to-string-parser";
-import {parseDaysToPositionalDateStringWithColor} from "../data/parser/day-to-positional-sdate-parser";
+import {DateFormatter} from '../data/parser/date-to-string-parser'
+import {parseDaysToPositionalDateStringWithColor} from '../data/parser/day-to-positional-sdate-parser'
 
 export class GanttRenderEngine {
   readonly svgDrawerUtil: SvgDrawerUtil
@@ -690,23 +690,15 @@ export class GanttRenderEngine {
   }
 
   /**
-   * Pixel -> Group index
-   * Converts an SVG y-coordinate back into the corresponding group index.
+   * Pixel -> Group
+   * Converts an SVG y-coordinate back into the corresponding group.
    *
    * @param y - Vertical coordinate within the chart SVG space
    */
   getGroupFromPosition(y: number): string | undefined {
-    const groups = this.viewModel.activeGroupNames
-    if (!groups || groups.length === 0) return
-
-    const scaledRowHeight = this.viewModel.calendarAxisRowHeight
-    if (scaledRowHeight <= 0) return
-
-    const relativeY = y - this.viewModel.panTranslateY
-    const index = Math.floor(relativeY / scaledRowHeight)
-
-    if (index < 0 || index >= groups.length) return
-    return groups[index] ?? undefined
+    if (!this.groups?.length) return undefined
+    const relativeY = y + this.viewModel.panTranslateY
+    return this.groups.find(g => relativeY >= g.yOffset && relativeY <= g.yOffset + g.height)?.name
   }
 
   getStartXPosition(event: GanttItem): number {

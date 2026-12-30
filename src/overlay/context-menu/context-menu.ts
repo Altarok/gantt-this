@@ -84,6 +84,7 @@ export class ContextMenuBuilder {
 
       } else {
         this.tryToAddCreateEventButton(menu, event)
+        this.addSeparator(menu)
       }
 
       this.addCopySvgAsPngMenuItem(menu)
