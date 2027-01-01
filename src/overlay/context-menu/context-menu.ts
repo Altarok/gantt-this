@@ -10,6 +10,7 @@ import {getAvailableIconIds} from './icon-id-provider'
 import {openColorPicker} from './color-picker'
 import {DateFormatter} from '../../data/parser/date-to-string-parser'
 import {Point} from '../../data/types/types'
+import {FileCreationModal} from '../file-creation-modal'
 
 type MenuItemWithSubmenu = MenuItem & {
   setSubmenu?: () => Menu
@@ -316,14 +317,24 @@ export class ContextMenuBuilder {
     const rect = this.renderEngine.view.eventSvg.getBoundingClientRect()
     const svgPoint: Point = {x: mouseEvent.clientX - rect.left, y: mouseEvent.clientY - rect.top}
     const dayFromPosition = this.renderEngine.getDayFromPosition(svgPoint.x)
+    const calConfig = this.chartContext.mainCalendarConfig
+    const dateFromPosition = DateFormatter.forAxis(dayFromPosition, calConfig)
     const groupFromPosition = this.renderEngine.getGroupFromPosition(svgPoint.y)
+      ?? this.chartContext.settings.defaultGroup
     menu.addItem(item => item.setIcon('calendar')
-      .setTitle(`Right clicked day: ${dayFromPosition}`)
+      .setTitle(`Right-clicked day: ${dateFromPosition} (${dayFromPosition})`)
       .setDisabled(true))
     menu.addItem(item => item.setIcon('calendar')
-      .setTitle(`Right clicked group: ${groupFromPosition}`)
+      .setTitle(`Right-clicked group: ${groupFromPosition}`)
+      .setDisabled(true))
+    menu.addItem(item => item.setIcon('calendar')
+      .setTitle(`Calendars: ${this.renderEngine.viewModel.activeCalendarNames}`)
       .setDisabled(true))
 
+    menu.addItem(item => item.setIcon('file-plus-corner')
+      .setTitle(`Create event`)
+      .onClick(() => new FileCreationModal(this.plugin, this.renderEngine, this.chartContext,
+        dayFromPosition, groupFromPosition).open()))
   }
 
   private addSeparator(menu: Menu) {

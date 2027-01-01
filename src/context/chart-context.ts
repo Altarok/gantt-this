@@ -16,6 +16,7 @@ import {StateMachine} from '../ctrl/state-machine'
 import {TimeDistanceRuler} from '../overlay/context-menu/time-diff-ruler'
 import {GanttRenderEngine} from '../render/svg-drawer'
 import {GanttItem} from '../data/types/event-types'
+import {GregorianCalendar} from '../data/fallback-calendar'
 
 /**
  * Each chart has 1 of these
@@ -94,6 +95,12 @@ export class ChartContext {
 
   get calendarCache(): Map<string, CalendarConfig> {
     return this.plugin.calendarConfigsCache
+  }
+
+  get mainCalendarConfig(): CalendarConfig {
+    return this.plugin.calendarConfigsCache.get(this.settings.rawChartInput.calendar ?? '')
+      ?? this.plugin.calendarConfigsCache.get(this.settings.defaultCalendar)
+      ?? GregorianCalendar
   }
 
   get frontmatterWriter(): FrontmatterWriter {

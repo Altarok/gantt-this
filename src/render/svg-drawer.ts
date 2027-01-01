@@ -698,7 +698,8 @@ export class GanttRenderEngine {
   getGroupFromPosition(y: number): string | undefined {
     if (!this.groups?.length) return undefined
     const relativeY = y + this.viewModel.panTranslateY
-    return this.groups.find(g => relativeY >= g.yOffset && relativeY <= g.yOffset + g.height)?.name
+    return this.groups.find(g =>
+      g.height > 0 && relativeY >= g.yOffset && relativeY <= g.yOffset + g.height)?.name
   }
 
   getStartXPosition(event: GanttItem): number {
