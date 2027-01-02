@@ -328,7 +328,7 @@ export class ContextMenuBuilder {
       .setTitle(`Right-clicked group: ${groupFromPosition}`)
       .setDisabled(true))
     menu.addItem(item => item.setIcon('calendar')
-      .setTitle(`Calendars: ${this.renderEngine.viewModel.activeCalendarNames}`)
+      .setTitle(`Calendars: ${String(this.renderEngine.viewModel.activeCalendarNames)}`)
       .setDisabled(true))
 
     menu.addItem(item => item.setIcon('file-plus-corner')
